@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring Rate Calculator - Compression Spring Design</title>
+<meta name="description" content="Free compression spring rate calculator with Wahl correction factor. Calculate spring rate, shear stress, deflection, and solid height. Supports imperial and metric units with common wire gauge presets.">
+<meta property="og:title" content="Spring Rate Calculator">
+<meta property="og:description" content="Calculate compression spring rate, shear stress with Wahl correction, deflection, and solid height for helical springs.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706;
+    --section-bg: #f1f5f9; --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24;
+      --section-bg: #162032; --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; color: var(--muted); }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font-size: 0.95rem; font-family: inherit; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .results-card { background: var(--card); border: 2px solid var(--accent); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .results-card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; color: var(--accent); }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .result-box { background: var(--section-bg); border-radius: 10px; padding: 16px; text-align: center; }
+  .result-box .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .result-box .value { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .result-box .secondary { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .result-box.full { grid-column: 1 / -1; }
+  .note-box { margin-top: 16px; padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; line-height: 1.5; }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+  .note-warn { background: #fef3c7; color: #92400e; }
+  @media (prefers-color-scheme: dark) { .note-warn { background: #422006; color: var(--warn); } }
+  .tabs { display: flex; gap: 0; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .tab { flex: 1; padding: 12px; text-align: center; font-size: 0.95rem; font-weight: 500; cursor: pointer; background: var(--card); border: none; color: var(--muted); font-family: inherit; }
+  .tab.active { background: var(--accent); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { font-weight: 600; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Spring Rate Calculator</h1>
+    <p>Calculate spring rate, shear stress, and deflection for helical compression springs with Wahl correction.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setUnit('imp')">Imperial (in, lb)</button>
+    <button class="tab" onclick="setUnit('met')">Metric (mm, N)</button>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">🔧</span> Spring Geometry</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Wire Diameter (d) <span class="unit" id="dUnit">(in)</span></label>
+        <input type="number" id="wireDia" value="0.0625" step="any">
+        <div class="help">Common: 0.0625" (#16), 0.080" (#12), 0.1055" (#8)</div>
+      </div>
+      <div class="field">
+        <label>Mean Coil Diameter (D) <span class="unit" id="DUnit">(in)</span></label>
+        <input type="number" id="coilDia" value="0.5" step="any">
+        <div class="help">D = OD - d</div>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Total Coils (Nt)</label>
+        <input type="number" id="totalCoils" value="10" step="any">
+      </div>
+      <div class="field">
+        <label>End Type</label>
+        <select id="endType">
+          <option value="cg">Closed & Ground (most common)</option>
+          <option value="c">Closed (not ground)</option>
+          <option value="o">Open</option>
+          <option value="og">Open & Ground</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Free Length (Lf) <span class="unit" id="lfUnit">(in)</span></label>
+      <input type="number" id="freeLen" value="1.5" step="any">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">⚙️</span> Material & Load</h2>
+    <div class="field">
+      <label>Wire Material</label>
+      <select id="material">
+        <option value="music">Music Wire (G = 11.5 Msi / 79.3 GPa)</option>
+        <option value="chrome">Chrome Vanadium (G = 11.2 Msi / 77.2 GPa)</option>
+        <option value="ss302">Stainless 302 (G = 10.0 Msi / 69.0 GPa)</option>
+        <option value="phosphor">Phosphor Bronze (G = 6.0 Msi / 41.4 GPa)</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Shear Modulus (G) <span class="unit" id="gUnit">(psi)</span></label>
+      <input type="number" id="shearMod" value="11500000" step="any">
+    </div>
+    <div class="field">
+      <label>Applied Force (F) <span class="unit" id="fUnit">(lb)</span></label>
+      <input type="number" id="force" value="5" step="any">
+      <div class="help">Leave at 0 to calculate spring rate only</div>
+    </div>
+  </div>
+
+  <div class="results-card">
+    <h2>Results</h2>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">Spring Rate (k)</div>
+        <div class="value" id="rate">—</div>
+        <div class="secondary" id="rateSec"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Deflection at Load</div>
+        <div class="value" id="deflection">—</div>
+        <div class="secondary" id="deflSec"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Shear Stress (τ, corrected)</div>
+        <div class="value" id="stress">—</div>
+        <div class="secondary" id="stressSec"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Wahl Factor (Kw)</div>
+        <div class="value" id="wahl">—</div>
+        <div class="secondary" id="wahlSec"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Spring Index (C = D/d)</div>
+        <div class="value" id="index">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Active Coils (Na)</div>
+        <div class="value" id="active">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Solid Height</div>
+        <div class="value" id="solid">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Loaded Length</div>
+        <div class="value" id="loaded">—</div>
+      </div>
+    </div>
+    <div class="note-box note-warn" id="warnBox" style="display:none;"></div>
+    <div class="note-box note-info" id="noteBox" style="display:none;"></div>
+  </div>
+
+  <!-- Reference -->
+  <div class="card">
+    <h2>Common Wire Gauges (Music Wire)</h2>
+    <table>
+      <thead><tr><th>Gauge</th><th>Diameter (in)</th><th>Diameter (mm)</th></tr></thead>
+      <tbody>
+        <tr><td>#20</td><td>0.045</td><td>1.14</td></tr>
+        <tr><td>#16</td><td>0.0625</td><td>1.59</td></tr>
+        <tr><td>#14</td><td>0.080</td><td>2.03</td></tr>
+        <tr><td>#12</td><td>0.1055</td><td>2.68</td></tr>
+        <tr><td>#10</td><td>0.1350</td><td>3.43</td></tr>
+        <tr><td>#8</td><td>0.162</td><td>4.11</td></tr>
+        <tr><td>#6</td><td>0.192</td><td>4.88</td></tr>
+        <tr><td>#4</td><td>0.2253</td><td>5.72</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>Compression Spring Design Guide</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Helical compression springs are the most common type of spring in engineering, found in everything from ballpoint pens to automotive suspensions. The spring rate (also called spring constant) defines how much force is needed per unit of deflection: k = Gd⁴ / (8D³Na), where G is the shear modulus, d is the wire diameter, D is the mean coil diameter, and Na is the number of active coils. This formula assumes the spring operates within its elastic range.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Wahl Correction Factor</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The basic shear stress formula τ = 8FD/(πd³) gives an average stress that ignores the curvature effect. The inner surface of a curved coil sees higher stress than the outer surface. The Wahl correction factor accounts for both the curvature effect and the direct shear: Kw = (4C-1)/(4C-4) + 0.615/C, where C = D/d is the spring index. For a spring index of 6, the Wahl factor is about 1.25, meaning the actual peak stress is 25% higher than the uncorrected value. This is critical for fatigue life calculations.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Spring Index Guidelines</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The spring index C = D/d should typically fall between 4 and 12. Below 4, the spring is very tight and difficult to manufacture — coiling tools may crack the wire, and stress correction factors become very large. Above 12, the spring becomes floppy and may tangle or buckle. The ideal range for most applications is 6 to 10. Springs with an index of 5 or below typically require special tooling and are more expensive to produce.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">End Conditions</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The end type affects the number of active coils and the solid height. Closed and ground ends are the most common for precision springs because they provide a flat seating surface. The dead coils (inactive coils at each end) reduce the active coil count: closed and ground ends have 2 dead coils, closed ends have 2, open ends have 0, and open and ground ends have 1. The solid height is Nt × d for closed and ground springs, and (Nt + 1) × d for closed but not ground springs.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Buckling and Stability</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      A compression spring can buckle like a column if its free length to mean diameter ratio is too large. As a general rule, springs with a free length greater than 4 times the mean coil diameter should be guided by a rod or bore to prevent buckling. The critical deflection ratio depends on the end conditions: springs fixed at both ends can tolerate a higher free-length-to-diameter ratio before buckling than springs with one free end. For critical applications, the spring should operate at no more than 80% of its maximum deflection to solid height.
+    </p>
+  </div>
+
+  <footer>
+    <p>Spring rate: k = Gd⁴/(8D³Na). Stress with Wahl correction: τ = Kw × 8FD/(πd³). Verify with spring manufacturer data.</p>
+    <p style="margin-top:4px;">Free tools for the engineering community.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let unitSys = 'imp';
+
+const mats = {
+  music: {imp: 11500000, met: 79300},
+  chrome: {imp: 11200000, met: 77200},
+  ss302: {imp: 10000000, met: 69000},
+  phosphor: {imp: 6000000, met: 41400},
+};
+
+function setUnit(u) {
+  unitSys = u;
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0&&u==='imp')||(i===1&&u==='met')));
+  const lu = u==='imp'?'in':'mm';
+  const fu = u==='imp'?'lb':'N';
+  const gu = u==='imp'?'psi':'MPa';
+  $('dUnit').textContent='('+lu+')';
+  $('DUnit').textContent='('+lu+')';
+  $('lfUnit').textContent='('+lu+')';
+  $('fUnit').textContent='('+fu+')';
+  $('gUnit').textContent='('+gu+')';
+  updateMat();
+  calc();
+}
+
+function updateMat() {
+  const m = $('material').value;
+  if (m !== 'custom') {
+    $('shearMod').value = mats[m][unitSys];
+  }
+}
+
+// End type: dead coils and solid height factor
+function getEndProps() {
+  const e = $('endType').value;
+  switch(e) {
+    case 'cg': return {dead: 2, solidFactor: 'nt'}; // Ls = Nt * d
+    case 'c':  return {dead: 2, solidFactor: 'nt1'}; // Ls = (Nt+1) * d
+    case 'o':  return {dead: 0, solidFactor: 'nt1'}; // Ls = (Nt+1) * d
+    case 'og': return {dead: 1, solidFactor: 'nt'}; // Ls = Nt * d
+  }
+}
+
+function calc() {
+  const d = parseFloat($('wireDia').value);
+  const D = parseFloat($('coilDia').value);
+  const Nt = parseFloat($('totalCoils').value);
+  const Lf = parseFloat($('freeLen').value);
+  const G = parseFloat($('shearMod').value);
+  const F = parseFloat($('force').value) || 0;
+
+  if (!d || !D || !Nt || !Lf || !G) return;
+
+  const ep = getEndProps();
+  const Na = Nt - ep.dead;
+  if (Na <= 0) return;
+
+  const C = D / d;
+  const Kw = (4*C - 1) / (4*C - 4) + 0.615 / C;
+
+  // Spring rate
+  const k = (G * Math.pow(d, 4)) / (8 * Math.pow(D, 3) * Na);
+
+  // Solid height
+  const Ls = ep.solidFactor === 'nt' ? Nt * d : (Nt + 1) * d;
+
+  // Max deflection to solid
+  const maxDefl = Lf - Ls;
+
+  // Under load
+  const defl = F > 0 ? F / k : 0;
+  const loadedLen = Lf - defl;
+
+  // Shear stress (with Wahl correction)
+  const tau = F > 0 ? Kw * 8 * F * D / (Math.PI * Math.pow(d, 3)) : 0;
+
+  const lu = unitSys === 'imp' ? 'in' : 'mm';
+  const fu = unitSys === 'imp' ? 'lb' : 'N';
+  const su = unitSys === 'imp' ? 'psi' : 'MPa';
+
+  $('rate').textContent = k.toFixed(3) + ' ' + fu + '/' + lu;
+  if (unitSys === 'imp') {
+    $('rateSec').textContent = (k * 175.127).toFixed(1) + ' N/m';
+  } else {
+    $('rateSec').textContent = (k / 175.127).toFixed(4) + ' lb/in';
+  }
+
+  if (F > 0) {
+    $('deflection').textContent = defl.toFixed(4) + ' ' + lu;
+    $('deflSec').textContent = ((defl / maxDefl) * 100).toFixed(1) + '% of max travel';
+    $('stress').textContent = tau.toFixed(0) + ' ' + su;
+    if (unitSys === 'imp') {
+      $('stressSec').textContent = (tau / 1000).toFixed(2) + ' ksi | ' + (tau * 0.00689476).toFixed(2) + ' MPa';
+    } else {
+      $('stressSec').textContent = (tau * 145.038).toFixed(0) + ' psi';
+    }
+  } else {
+    $('deflection').textContent = '—';
+    $('deflSec').textContent = 'Enter a force to calculate';
+    $('stress').textContent = '—';
+    $('stressSec').textContent = 'Enter a force to calculate';
+  }
+
+  $('wahl').textContent = Kw.toFixed(4);
+  $('wahlSec').textContent = 'Stress is ' + ((Kw - 1) * 100).toFixed(1) + '% higher than uncorrected';
+
+  $('index').textContent = C.toFixed(2);
+  $('active').textContent = Na.toFixed(1);
+  $('solid').textContent = Ls.toFixed(4) + ' ' + lu;
+  $('loaded').textContent = F > 0 ? loadedLen.toFixed(4) + ' ' + lu : '—';
+
+  // Warnings
+  const warns = [];
+  if (C < 4) warns.push('⚠️ Spring index < 4: very tight coiling, difficult to manufacture. Consider increasing D or decreasing d.');
+  else if (C > 12) warns.push('⚠️ Spring index > 12: spring may buckle or tangle. Consider decreasing D or increasing d.');
+  if (Lf / D > 4) warns.push('⚠️ Free length / mean diameter > 4: spring may buckle. Consider using a guide rod or bore.');
+  if (F > 0 && defl > maxDefl) warns.push('⚠️ Spring is compressed past solid height! Reduce load or increase free length.');
+  else if (F > 0 && defl > 0.8 * maxDefl) warns.push('⚠️ Deflection exceeds 80% of max travel. For fatigue applications, stay below 80%.');
+  if (F > 0 && loadedLen < Ls) warns.push('⚠️ Loaded length is below solid height. The spring is fully compressed (coil-bound).');
+
+  $('warnBox').style.display = warns.length ? 'block' : 'none';
+  $('warnBox').innerHTML = warns.join('<br>');
+
+  $('noteBox').style.display = 'block';
+  $('noteBox').textContent = 'ℹ️ Max deflection to solid: ' + maxDefl.toFixed(4) + ' ' + lu + '. Max force to solid: ' + (k * maxDefl).toFixed(2) + ' ' + fu + '. OD: ' + (D + d).toFixed(4) + ' ' + lu + '. ID: ' + (D - d).toFixed(4) + ' ' + lu + '.';
+}
+
+$('material').addEventListener('change', () => { updateMat(); calc(); });
+$('endType').addEventListener('change', calc);
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>

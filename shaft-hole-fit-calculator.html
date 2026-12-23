@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shaft &amp; Hole Fit Calculator - ISO 286 Tolerances</title>
+<meta name="description" content="Free shaft and hole fit calculator. Find clearance, transition, and interference fits using ISO 286 tolerance grades and fundamental deviations. Includes fit type identification.">
+<meta property="og:title" content="Shaft & Hole Fit Calculator - ISO 286">
+<meta property="og:description" content="Calculate shaft and hole fits with ISO 286 tolerances. Clearance, transition, and interference fit identification.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.2rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+  .fit-tag { display:inline-block; padding:6px 16px; border-radius:20px; font-weight:700; font-size:0.9rem; margin-top:16px; }
+  .fit-clearance { background:#dcfce7; color:#166534; }
+  .fit-transition { background:#fef9c3; color:#854d0e; }
+  .fit-interference { background:#fecaca; color:#991b1b; }
+  @media (prefers-color-scheme: dark) {
+    .fit-clearance { background:#14532d; color:#86efac; }
+    .fit-transition { background:#713f12; color:#fde047; }
+    .fit-interference { background:#7f1d1d; color:#fca5a5; }
+  }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Shaft &amp; Hole Fit Calculator</h1>
+    <p>ISO 286 tolerance fits for shafts and holes.</p>
+  </header>
+
+  <div class="card">
+    <h2>Define the Fit</h2>
+    <div class="row">
+      <div><label>Nominal Diameter (mm)</label><input type="number" id="nominal" value="25" step="0.5" min="1" max="500"></div>
+      <div><label>Common Fit Preset</label>
+        <select id="preset" onchange="applyPreset()">
+          <option value="">Custom</option>
+          <option value="H7/g6">H7/g6 - Sliding fit</option>
+          <option value="H7/h6">H7/h6 - Location (snug)</option>
+          <option value="H7/k6">H7/k6 - Location transition</option>
+          <option value="H7/n6">H7/n6 - Light press</option>
+          <option value="H7/p6" selected>H7/p6 - Press fit</option>
+          <option value="H7/s6">H7/s6 - Heavy press</option>
+          <option value="H8/f7">H8/f7 - Close running</option>
+          <option value="H9/d9">H9/d9 - Free running</option>
+          <option value="H11/c11">H11/c11 - Loose running</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Hole Tolerance (e.g. H7)</label><input type="text" id="holeTol" value="H7" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; text-transform:uppercase;"></div>
+      <div><label>Shaft Tolerance (e.g. p6)</label><input type="text" id="shaftTol" value="p6" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem;"></div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate Fit</button>
+    <div id="results" style="display:none">
+      <div style="text-align:center;">
+        <span class="fit-tag" id="fitTag">-</span>
+      </div>
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rHoleMax">-</div><div class="lbl">Hole Max (mm)</div></div>
+        <div class="result-item"><div class="val" id="rHoleMin">-</div><div class="lbl">Hole Min (mm)</div></div>
+        <div class="result-item"><div class="val" id="rShaftMax">-</div><div class="lbl">Shaft Max (mm)</div></div>
+        <div class="result-item"><div class="val" id="rShaftMin">-</div><div class="lbl">Shaft Min (mm)</div></div>
+        <div class="result-item"><div class="val" id="rMaxCl">-</div><div class="lbl">Max Clearance (mm)</div></div>
+        <div class="result-item"><div class="val" id="rMinCl">-</div><div class="lbl">Min Clearance (mm)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding ISO 286 Fits</h2>
+    <p>ISO 286 defines a system of limits and fits for shafts and holes. A fit is the relationship between a hole and a shaft before assembly. The fit type is determined by the combination of the hole and shaft tolerance zones.</p>
+
+    <h3>Fit Types</h3>
+    <ul>
+      <li><strong>Clearance Fit:</strong> The shaft is always smaller than the hole. The parts slide or rotate freely. Examples: H7/g6 (sliding), H9/d9 (free running).</li>
+      <li><strong>Transition Fit:</strong> The shaft may be slightly larger or smaller than the hole depending on actual sizes. Used for accurate location. Examples: H7/k6, H7/n6.</li>
+      <li><strong>Interference Fit:</strong> The shaft is always larger than the hole. Assembly requires force or thermal expansion. Examples: H7/p6 (press), H7/s6 (heavy press).</li>
+    </ul>
+
+    <h3>Hole Basis System</h3>
+    <p>The most common convention is the "hole basis" system, where the hole has an H designation (lower deviation = 0) and the shaft letter changes to control the fit type. This is standard because holes are harder to adjust after machining than shafts.</p>
+
+    <h3>Tolerance Grades (IT)</h3>
+    <p>The number in the designation (H7, g6, etc.) is the IT grade, which controls how much size variation is allowed. Lower numbers mean tighter tolerances and higher manufacturing cost. IT6 and IT7 are common for precision fits. IT8-IT11 are used where precision is less critical.</p>
+
+    <h3>Common Engineering Fits</h3>
+    <ul>
+      <li>H7/g6: Sliding fit for precision location with easy assembly</li>
+      <li>H7/h6: Snug fit, parts can be assembled by hand with light pressure</li>
+      <li>H7/k6: Light transition fit for accurate location</li>
+      <li>H7/p6: Standard press fit requiring force or a press for assembly</li>
+      <li>H9/d9: Free running fit for general purpose bearings and shafts</li>
+    </ul>
+  </div>
+
+  <footer>Free tool. Built for engineers and machinists.</footer>
+</div>
+<script>
+// ISO 286 fundamental deviations and IT grades (simplified for common sizes)
+// Size ranges [min, max] in mm
+const sizeRanges = [
+  [1, 3], [3, 6], [6, 10], [10, 18], [18, 30], [30, 50],
+  [50, 80], [80, 120], [120, 180], [180, 250], [250, 315], [315, 400], [400, 500]
+];
+
+// IT grade tolerances in microns per size range
+// Grades: IT5, IT6, IT7, IT8, IT9, IT10, IT11
+const itGrades = {
+  5: [4, 5, 6, 8, 9, 11, 13, 15, 18, 20, 23, 25, 27],
+  6: [6, 8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40],
+  7: [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],
+  8: [14, 18, 22, 27, 33, 39, 46, 54, 63, 72, 81, 89, 97],
+  9: [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 155],
+  10: [40, 48, 58, 70, 84, 100, 120, 140, 160, 185, 210, 230, 250],
+  11: [60, 75, 90, 110, 130, 160, 190, 220, 250, 290, 320, 360, 400],
+};
+
+// Fundamental deviations (lower deviation for shafts, upper deviation for holes) in microns
+// Letters: c, d, f, g, h, k, n, p, s
+const shaftDeviations = {
+  c: [-60, -70, -80, -95, -110, -120, -140, -170, -200, -240, -280, -310, -340],
+  d: [-20, -30, -40, -50, -65, -80, -100, -120, -145, -170, -190, -210, -230],
+  f: [-6, -10, -13, -16, -20, -25, -30, -36, -43, -50, -56, -62, -68],
+  g: [-2, -4, -5, -6, -7, -9, -10, -12, -14, -15, -17, -18, -20],
+  h: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  k: [0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5],
+  n: [4, 8, 10, 12, 15, 17, 20, 23, 27, 31, 34, 37, 40],
+  p: [6, 12, 15, 18, 22, 26, 32, 37, 43, 50, 56, 62, 68],
+  s: [14, 19, 23, 28, 35, 43, 53, 59, 68, 79, 88, 98, 108],
+};
+
+// Hole deviations (H = lower deviation of 0, upper = +IT)
+const holeDeviations = {
+  H: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+};
+
+function getSizeIndex(d) {
+  for (let i = 0; i < sizeRanges.length; i++) {
+    if (d > sizeRanges[i][0] && d <= sizeRanges[i][1]) return i;
+  }
+  if (d <= 1) return 0;
+  return sizeRanges.length - 1;
+}
+
+function parseTol(str) {
+  str = str.trim();
+  const letter = str.charAt(0);
+  const grade = parseInt(str.substring(1));
+  return { letter, grade };
+}
+
+function applyPreset() {
+  const preset = document.getElementById('preset').value;
+  if (!preset) return;
+  const parts = preset.split('/');
+  document.getElementById('holeTol').value = parts[0];
+  document.getElementById('shaftTol').value = parts[1];
+}
+
+function calculate() {
+  const nom = +document.getElementById('nominal').value;
+  const holeStr = document.getElementById('holeTol').value.trim();
+  const shaftStr = document.getElementById('shaftTol').value.trim();
+
+  const hole = parseTol(holeStr);
+  const shaft = parseTol(shaftStr);
+  const idx = getSizeIndex(nom);
+
+  // Get IT tolerances
+  const holeIT = itGrades[hole.grade] ? itGrades[hole.grade][idx] : 0;
+  const shaftIT = itGrades[shaft.grade] ? itGrades[shaft.grade][idx] : 0;
+
+  if (!holeIT || !shaftIT) {
+    alert('Unsupported tolerance grade. Use IT5-IT11.');
+    return;
+  }
+
+  // Hole: H basis = lower dev 0, upper dev = +IT
+  const holeLetter = hole.letter.toUpperCase();
+  if (holeLetter !== 'H') {
+    alert('This calculator currently supports hole-basis (H) fits only.');
+    return;
+  }
+  const holeLower = 0; // microns
+  const holeUpper = holeIT; // microns
+
+  // Shaft: fundamental deviation + IT grade
+  const shaftLetter = shaft.letter.toLowerCase();
+  const devTable = shaftDeviations[shaftLetter];
+  if (!devTable) {
+    alert('Unsupported shaft designation. Use c, d, f, g, h, k, n, p, or s.');
+    return;
+  }
+
+  let shaftUpper, shaftLower;
+  const fundDev = devTable[idx]; // in microns
+
+  // For letters a-h: fundamental deviation is upper deviation (negative or zero), lower = upper - IT
+  // For letters k-z: fundamental deviation is lower deviation (positive), upper = lower + IT
+  if ('cdfgh'.includes(shaftLetter)) {
+    shaftUpper = fundDev;
+    shaftLower = fundDev - shaftIT;
+  } else {
+    // k, n, p, s: fundDev is the lower deviation
+    shaftLower = fundDev;
+    shaftUpper = fundDev + shaftIT;
+  }
+
+  // Convert to mm
+  const holeMax = nom + holeUpper / 1000;
+  const holeMin = nom + holeLower / 1000;
+  const shaftMax = nom + shaftUpper / 1000;
+  const shaftMin = nom + shaftLower / 1000;
+
+  const maxClearance = holeMax - shaftMin;
+  const minClearance = holeMin - shaftMax;
+
+  document.getElementById('rHoleMax').textContent = holeMax.toFixed(4);
+  document.getElementById('rHoleMin').textContent = holeMin.toFixed(4);
+  document.getElementById('rShaftMax').textContent = shaftMax.toFixed(4);
+  document.getElementById('rShaftMin').textContent = shaftMin.toFixed(4);
+  document.getElementById('rMaxCl').textContent = (maxClearance >= 0 ? '+' : '') + maxClearance.toFixed(4);
+  document.getElementById('rMinCl').textContent = (minClearance >= 0 ? '+' : '') + minClearance.toFixed(4);
+
+  const tag = document.getElementById('fitTag');
+  if (minClearance > 0) {
+    tag.textContent = 'Clearance Fit';
+    tag.className = 'fit-tag fit-clearance';
+  } else if (maxClearance < 0) {
+    tag.textContent = 'Interference Fit';
+    tag.className = 'fit-tag fit-interference';
+  } else {
+    tag.textContent = 'Transition Fit';
+    tag.className = 'fit-tag fit-transition';
+  }
+
+  document.getElementById('results').style.display = '';
+}
+
+applyPreset();
+</script>
+</body>
+</html>

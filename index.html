@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>50 Free Engineering Calculators - CNC, Structural, Electrical, Automotive, Materials & More</title>
+<meta name="description" content="50 free online engineering calculators for machinists, designers, and makers. CNC feeds/speeds, beam deflection, bolt torque, wire gauge, hardness, gear ratios, motor sizing, pipe flow, and more. No sign-up required.">
+<meta property="og:title" content="50 Free Engineering Calculators">
+<meta property="og:description" content="50 free engineering calculators for machinists, designers, and makers. No sign-up, works on any device.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --border: #e5e7eb;
+    --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-light: #1e3a5f;
+      --border: #334155;
+      --section-bg: #162032;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .cat-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin: 28px 0 12px;
+    padding-left: 4px;
+  }
+  .tool-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+    text-decoration: none;
+    color: var(--text);
+    display: block;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .tool-card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+  }
+  .tool-card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--accent);
+  }
+  .tool-card p {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .about-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 32px;
+  }
+  .about-section h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .about-section p {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .about-section p:last-child { margin-bottom: 0; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 24px 0;
+  }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>50 Free Engineering Calculators</h1>
+    <p>Open-source tools for engineers, machinists, and makers. No sign-up required.</p>
+  </header>
+
+  <!-- 3D PRINTING -->
+  <div class="cat-label">3D Printing</div>
+  <a href="3d-print-cost-calculator.html" class="tool-card">
+    <h2>3D Print Cost Calculator</h2>
+    <p>True cost per print: material, electricity, depreciation, labor, failure rate, and profit markup. Supports 9 filament types plus custom.</p>
+  </a>
+
+  <!-- FASTENERS -->
+  <div class="cat-label">Fasteners</div>
+  <a href="bolt-torque-calculator.html" class="tool-card">
+    <h2>Bolt Torque Calculator</h2>
+    <p>Tightening torque and clamp force for metric and imperial fasteners. 5 metric classes, 3 SAE grades, 5 lubrication conditions.</p>
+  </a>
+  <a href="tap-drill-chart.html" class="tool-card">
+    <h2>Tap Drill Size Calculator</h2>
+    <p>Drill size for any tapped hole. Metric M1.6-M36 and imperial #0-80 through 1-1/4-7. Adjustable thread engagement percentage.</p>
+  </a>
+  <a href="thread-dimensions-calculator.html" class="tool-card">
+    <h2>Thread Dimensions Calculator</h2>
+    <p>Major, minor, and pitch diameters for UN (UNC/UNF) and Metric threads. Includes tap drill and clearance drill sizes.</p>
+  </a>
+  <a href="bolt-pattern-calculator.html" class="tool-card">
+    <h2>Bolt Pattern Calculator</h2>
+    <p>X,Y coordinates for bolt circles. Enter BCD and number of holes, or reverse-calculate BCD from existing hole positions.</p>
+  </a>
+
+  <!-- STRUCTURAL -->
+  <div class="cat-label">Structural</div>
+  <a href="beam-deflection-calculator.html" class="tool-card">
+    <h2>Beam Deflection Calculator</h2>
+    <p>Max deflection, bending stress, and moment for simply supported and cantilever beams. Point loads and distributed loads, 4 cross sections.</p>
+  </a>
+  <a href="column-buckling-calculator.html" class="tool-card">
+    <h2>Column Buckling Calculator (Euler)</h2>
+    <p>Critical buckling load with 4 end conditions. Round, square, rectangular, tube, and I-beam cross sections. Slenderness ratio classification.</p>
+  </a>
+  <a href="moment-of-inertia-calculator.html" class="tool-card">
+    <h2>Moment of Inertia Calculator</h2>
+    <p>Ix, Iy, section modulus, and radius of gyration for 8 cross-section shapes. Rectangle, circle, tube, I-beam, C-channel, T, L-angle, hollow rect.</p>
+  </a>
+  <a href="torsion-calculator.html" class="tool-card">
+    <h2>Torsion / Shear Stress Calculator</h2>
+    <p>Shear stress and angle of twist for solid and hollow shafts. Polar moment of inertia with material presets.</p>
+  </a>
+  <a href="weld-strength-calculator.html" class="tool-card">
+    <h2>Weld Strength Calculator</h2>
+    <p>Fillet and butt weld capacity. Forward and reverse solve: enter load to get minimum leg size, or enter dimensions to get capacity.</p>
+  </a>
+  <a href="spring-rate-calculator.html" class="tool-card">
+    <h2>Spring Rate Calculator</h2>
+    <p>Compression spring rate, shear stress (Wahl corrected), solid height, max deflection, spring index, and buckling check.</p>
+  </a>
+
+  <!-- CNC / MACHINING -->
+  <div class="cat-label">CNC / Machining</div>
+  <a href="cnc-feed-speed-calculator.html" class="tool-card">
+    <h2>CNC Feed & Speed Calculator</h2>
+    <p>Spindle RPM, feed rate, MRR, and estimated HP for milling. 7 material presets, carbide/HSS/ceramic tooling.</p>
+  </a>
+  <a href="turning-speed-feed-calculator.html" class="tool-card">
+    <h2>Turning Speed & Feed Calculator</h2>
+    <p>Lathe RPM and feed rate for turning operations. Roughing vs finishing modes with 7 material presets.</p>
+  </a>
+  <a href="surface-finish-calculator.html" class="tool-card">
+    <h2>Surface Finish Calculator</h2>
+    <p>Theoretical surface finish (Ra) from cutting parameters. Turning and ball-end milling modes with N-grade output.</p>
+  </a>
+  <a href="drill-bit-size-chart.html" class="tool-card">
+    <h2>Drill Bit Size Chart</h2>
+    <p>Searchable chart of number, letter, fractional, and metric drill sizes with decimal equivalents. Filter by any size format.</p>
+  </a>
+  <a href="keyway-size-calculator.html" class="tool-card">
+    <h2>Keyway & Key Size Calculator</h2>
+    <p>Standard key and keyway dimensions from shaft diameter (ANSI B17.1). Includes shear and compressive stress check.</p>
+  </a>
+
+  <!-- SHEET METAL -->
+  <div class="cat-label">Sheet Metal</div>
+  <a href="press-brake-tonnage-calculator.html" class="tool-card">
+    <h2>Press Brake Tonnage Calculator</h2>
+    <p>Required tonnage for air bending. 6 materials, auto die opening, minimum flange length, and inside bend radius.</p>
+  </a>
+  <a href="bend-allowance-calculator.html" class="tool-card">
+    <h2>Bend Allowance Calculator</h2>
+    <p>Bend allowance, bend deduction, outside setback, and flat pattern length. K-factor presets with multi-bend flat blank calculation.</p>
+  </a>
+  <a href="sheet-metal-weight-calculator.html" class="tool-card">
+    <h2>Sheet Metal Weight Calculator</h2>
+    <p>Weight from dimensions and gauge or thickness. 6 material presets with built-in gauge-to-thickness conversion.</p>
+  </a>
+  <a href="tube-bending-calculator.html" class="tool-card">
+    <h2>Tube Bending Calculator</h2>
+    <p>Arc length, wall thinning, min CLR recommendation, and total tube length for multi-bend parts.</p>
+  </a>
+
+  <!-- HYDRAULICS & PNEUMATICS -->
+  <div class="cat-label">Hydraulics & Pneumatics</div>
+  <a href="cylinder-force-calculator.html" class="tool-card">
+    <h2>Cylinder Force Calculator</h2>
+    <p>Push/pull force and speed for hydraulic and pneumatic cylinders. Auto pressure defaults for each system type.</p>
+  </a>
+  <a href="pipe-flow-calculator.html" class="tool-card">
+    <h2>Pipe Flow / Pressure Drop Calculator</h2>
+    <p>Darcy-Weisbach pressure drop with Colebrook friction factor. Water, oil, and air at multiple temperatures. 5 pipe materials.</p>
+  </a>
+  <a href="pump-calculator.html" class="tool-card">
+    <h2>Pump Head & Power Calculator</h2>
+    <p>Hydraulic HP, brake HP, and motor sizing to next standard NEMA size. Flow rate and total dynamic head inputs.</p>
+  </a>
+  <a href="orifice-flow-calculator.html" class="tool-card">
+    <h2>Orifice Flow Calculator</h2>
+    <p>Flow rate from differential pressure across an orifice plate. Beta ratio check with permanent pressure loss estimate.</p>
+  </a>
+  <a href="reynolds-number-calculator.html" class="tool-card">
+    <h2>Reynolds Number Calculator</h2>
+    <p>Pipe flow and flat plate modes. 7 fluid presets with laminar/transition/turbulent flow regime classification.</p>
+  </a>
+
+  <!-- ELECTRICAL -->
+  <div class="cat-label">Electrical</div>
+  <a href="wire-gauge-calculator.html" class="tool-card">
+    <h2>Wire Gauge & Voltage Drop Calculator</h2>
+    <p>Voltage drop and power loss for copper and aluminum, 14 AWG to 4/0. Single-phase and three-phase with NEC recommendations.</p>
+  </a>
+  <a href="ohms-law-calculator.html" class="tool-card">
+    <h2>Ohm's Law Calculator</h2>
+    <p>Solve for voltage, current, resistance, or power from any two known values. Full power triangle with all formulas displayed.</p>
+  </a>
+  <a href="resistor-color-code-calculator.html" class="tool-card">
+    <h2>Resistor Color Code Calculator</h2>
+    <p>4-band and 5-band resistor decoding. Forward (bands to value) and reverse (value to bands) modes with tolerance display.</p>
+  </a>
+  <a href="motor-sizing-calculator.html" class="tool-card">
+    <h2>Motor Sizing Calculator</h2>
+    <p>Required HP from torque and speed. Full load amps at 230V and 460V, NEMA frame suggestion, and service factor adjustment.</p>
+  </a>
+  <a href="led-resistor-calculator.html" class="tool-card">
+    <h2>LED Resistor Calculator</h2>
+    <p>Required resistance and wattage for LED circuits. Color presets with forward voltage, series LED support, nearest standard value.</p>
+  </a>
+  <a href="power-calculator.html" class="tool-card">
+    <h2>Electrical Power Calculator</h2>
+    <p>Watts, amps, volts, ohms from any two values. Single-phase and three-phase modes with power factor and kW-to-HP conversion.</p>
+  </a>
+
+  <!-- MATERIALS -->
+  <div class="cat-label">Materials</div>
+  <a href="hardness-converter.html" class="tool-card">
+    <h2>Hardness Converter</h2>
+    <p>HRC, HRB, Brinell, Vickers, Shore D conversion using ASTM E140 tables. Approximate tensile strength for steels.</p>
+  </a>
+  <a href="metal-weight-calculator.html" class="tool-card">
+    <h2>Metal Weight Calculator</h2>
+    <p>Weight for round bar, square bar, flat, tube, hex bar, and sheet in 8 metals. Output in lbs and kg.</p>
+  </a>
+  <a href="thermal-expansion-calculator.html" class="tool-card">
+    <h2>Thermal Expansion Calculator</h2>
+    <p>Length change from temperature change. 8 material CTE presets plus custom. Output in inches, mm, and thou.</p>
+  </a>
+  <a href="surface-roughness-converter.html" class="tool-card">
+    <h2>Surface Roughness Converter</h2>
+    <p>Convert between Ra, Rz, RMS, CLA, and ISO N-grade. Includes machining process suggestions for target finishes.</p>
+  </a>
+  <a href="gauge-thickness-chart.html" class="tool-card">
+    <h2>Gauge Thickness Chart</h2>
+    <p>Interactive chart for steel, stainless, aluminum, and galvanized gauges. Thickness in inches and mm, weight per sq ft.</p>
+  </a>
+  <a href="material-properties-chart.html" class="tool-card">
+    <h2>Material Properties Chart</h2>
+    <p>Searchable, sortable table of 14 engineering materials. Yield, UTS, modulus, elongation, hardness, and machinability. Click to compare.</p>
+  </a>
+
+  <!-- GD&T / TOLERANCING -->
+  <div class="cat-label">GD&T / Tolerancing</div>
+  <a href="shaft-hole-fit-calculator.html" class="tool-card">
+    <h2>Shaft & Hole Fit Calculator</h2>
+    <p>ISO 286 clearance, transition, and interference fits. 9 presets from loose running to heavy press, 1mm to 500mm.</p>
+  </a>
+
+  <!-- AUTOMOTIVE -->
+  <div class="cat-label">Automotive</div>
+  <a href="gear-ratio-calculator.html" class="tool-card">
+    <h2>Gear Ratio & Vehicle Speed Calculator</h2>
+    <p>Overall gear ratio and speed from RPM. Transmission, axle, and transfer case ratios with speed-at-RPM table.</p>
+  </a>
+  <a href="horsepower-torque-converter.html" class="tool-card">
+    <h2>HP / Torque Converter</h2>
+    <p>Convert between horsepower, torque, and RPM. ft-lbs, Nm, kW, and PS (metric HP) unit support.</p>
+  </a>
+  <a href="tire-size-calculator.html" class="tool-card">
+    <h2>Tire Size Comparison Calculator</h2>
+    <p>Side-by-side tire comparison: diameter, circumference, sidewall, revs per mile, and speedometer error.</p>
+  </a>
+  <a href="engine-displacement-calculator.html" class="tool-card">
+    <h2>Engine Displacement Calculator</h2>
+    <p>CID, liters, and cc from bore, stroke, and cylinder count. 8 preset engines including LS3, 2JZ, Coyote, Hemi.</p>
+  </a>
+  <a href="compression-ratio-calculator.html" class="tool-card">
+    <h2>Compression Ratio Calculator</h2>
+    <p>Static compression ratio from chamber volume, gasket thickness, piston dome/dish, and deck clearance. Fuel compatibility table.</p>
+  </a>
+  <a href="quarter-mile-calculator.html" class="tool-card">
+    <h2>Quarter Mile ET & Speed Calculator</h2>
+    <p>Estimated ET and trap speed from HP and weight. Crank vs wheel HP with drivetrain loss percentage.</p>
+  </a>
+
+  <!-- HEAT TRANSFER -->
+  <div class="cat-label">Heat Transfer</div>
+  <a href="heat-transfer-calculator.html" class="tool-card">
+    <h2>Heat Transfer Calculator</h2>
+    <p>Conduction (multi-layer), convection, and radiation modes. Material presets for thermal conductivity, h-values, and emissivity.</p>
+  </a>
+  <a href="btu-calculator.html" class="tool-card">
+    <h2>BTU Calculator</h2>
+    <p>Heating and cooling load estimation. Fluid heating (Q=mcΔT) and room heating by sq ft with insulation quality factors.</p>
+  </a>
+  <a href="ideal-gas-law-calculator.html" class="tool-card">
+    <h2>Ideal Gas Law Calculator</h2>
+    <p>Solve PV=nRT for any variable. Combined gas law mode (P1V1/T1 = P2V2/T2). Multiple unit systems with auto R-value selection.</p>
+  </a>
+
+  <!-- GENERAL MECHANICAL -->
+  <div class="cat-label">General Mechanical</div>
+  <a href="pulley-belt-calculator.html" class="tool-card">
+    <h2>Pulley & Belt Calculator</h2>
+    <p>Driven RPM, belt speed, and belt length for single and two-stage pulley systems. Reverse-calc for target output RPM.</p>
+  </a>
+  <a href="bearing-life-calculator.html" class="tool-card">
+    <h2>Bearing Life (L10) Calculator</h2>
+    <p>L10 life in hours and millions of revolutions. Ball and roller bearings with reliability factors and equivalent load calculation.</p>
+  </a>
+  <a href="gear-sprocket-calculator.html" class="tool-card">
+    <h2>Gear & Sprocket Calculator</h2>
+    <p>Spur gear dimensions (pitch diameter, OD, root, center distance) and roller chain sprocket pitch diameters.</p>
+  </a>
+
+  <div class="about-section">
+    <h2>About These Calculators</h2>
+    <p>
+      50 free, single-purpose engineering tools built to give you a quick, accurate answer without paywalls or account requirements. Every calculator runs entirely in your browser and works on any device.
+    </p>
+    <p>
+      Built for engineers, machinists, hobbyists, and anyone who works with fasteners, 3D printers, CNC machines, hydraulics, sheet metal, or structural design. Each calculator includes reference charts and explanations of the formulas used.
+    </p>
+    <p>
+      Covering 12 categories: 3D printing, fasteners, structural analysis, CNC machining, sheet metal, hydraulics and pneumatics, electrical, materials science, GD&T tolerancing, automotive, heat transfer, and general mechanical engineering.
+    </p>
+  </div>
+
+  <footer>
+    <p>Free tools for the engineering community.</p>
+  </footer>
+</div>
+</body>
+</html>

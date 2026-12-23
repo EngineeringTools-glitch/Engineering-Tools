@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weld Strength Calculator - Fillet & Butt Weld Capacity</title>
+<meta name="description" content="Free weld strength calculator for fillet and butt welds. Calculate weld capacity, minimum leg size, and throat thickness. Supports E60xx, E70xx, and E80xx electrodes per AWS D1.1.">
+<meta property="og:title" content="Weld Strength Calculator">
+<meta property="og:description" content="Calculate fillet and butt weld strength. Determine minimum weld leg size from required load. Includes electrode strength reference.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706;
+    --section-bg: #f1f5f9; --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24;
+      --section-bg: #162032; --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .tabs { display: flex; gap: 0; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .tab { flex: 1; padding: 12px; text-align: center; font-size: 0.95rem; font-weight: 500; cursor: pointer; background: var(--card); border: none; color: var(--muted); font-family: inherit; }
+  .tab.active { background: var(--accent); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; color: var(--muted); }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font-size: 0.95rem; font-family: inherit; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .results-card { background: var(--card); border: 2px solid var(--accent); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .results-card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; color: var(--accent); }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .result-box { background: var(--section-bg); border-radius: 10px; padding: 16px; text-align: center; }
+  .result-box .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .result-box .value { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .result-box .secondary { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .result-box.full { grid-column: 1 / -1; }
+  .note-box { margin-top: 16px; padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; line-height: 1.5; }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+  .solve-toggle { display: flex; gap: 0; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .solve-btn { flex: 1; padding: 8px; text-align: center; font-size: 0.85rem; cursor: pointer; background: var(--card); border: none; color: var(--muted); font-family: inherit; }
+  .solve-btn.active { background: var(--accent); color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { font-weight: 600; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Weld Strength Calculator</h1>
+    <p>Calculate fillet and butt weld load capacity, or find the minimum weld size for a required load.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setWeldType('fillet')">Fillet Weld</button>
+    <button class="tab" onclick="setWeldType('butt')">Butt Weld (Full Pen)</button>
+  </div>
+
+  <!-- Fillet Weld -->
+  <div id="filletSection">
+    <div class="card">
+      <h2><span class="icon">🔧</span> Solve For</h2>
+      <div class="solve-toggle">
+        <button class="solve-btn active" onclick="setFilletMode('capacity')">Weld Capacity → Load</button>
+        <button class="solve-btn" onclick="setFilletMode('size')">Required Load → Min Leg Size</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="icon">🔩</span> Fillet Weld Details</h2>
+      <div class="field">
+        <label>Electrode</label>
+        <select id="electrode">
+          <option value="60">E60xx (60 ksi UTS)</option>
+          <option value="70" selected>E70xx (70 ksi UTS)</option>
+          <option value="80">E80xx (80 ksi UTS)</option>
+          <option value="90">E90xx (90 ksi UTS)</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field" id="legField">
+          <label>Leg Size <span class="unit">(in)</span></label>
+          <input type="number" id="legSize" value="0.25" step="any">
+          <div class="help">Common: 3/16" (0.1875), 1/4" (0.25), 5/16" (0.3125)</div>
+        </div>
+        <div class="field">
+          <label>Weld Length <span class="unit">(in)</span></label>
+          <input type="number" id="weldLength" value="6" step="any">
+        </div>
+      </div>
+      <div class="field" id="reqLoadField" style="display:none;">
+        <label>Required Load <span class="unit">(lb)</span></label>
+        <input type="number" id="reqLoad" value="10000" step="any">
+      </div>
+      <div class="field">
+        <label>Number of Weld Lines</label>
+        <select id="weldLines">
+          <option value="1">1 (single weld)</option>
+          <option value="2" selected>2 (both sides)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Butt Weld -->
+  <div id="buttSection" style="display:none;">
+    <div class="card">
+      <h2><span class="icon">🔩</span> Butt Weld Details</h2>
+      <div class="field">
+        <label>Electrode</label>
+        <select id="buttElectrode">
+          <option value="60">E60xx (60 ksi UTS)</option>
+          <option value="70" selected>E70xx (70 ksi UTS)</option>
+          <option value="80">E80xx (80 ksi UTS)</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Plate Thickness <span class="unit">(in)</span></label>
+          <input type="number" id="plateThk" value="0.5" step="any">
+        </div>
+        <div class="field">
+          <label>Weld Length <span class="unit">(in)</span></label>
+          <input type="number" id="buttLength" value="6" step="any">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-card">
+    <h2>Results</h2>
+    <div class="result-grid" id="resultGrid">
+      <div class="result-box">
+        <div class="label" id="r1Label">Weld Capacity</div>
+        <div class="value" id="r1Val">—</div>
+        <div class="secondary" id="r1Sec"></div>
+      </div>
+      <div class="result-box">
+        <div class="label" id="r2Label">Throat Thickness</div>
+        <div class="value" id="r2Val">—</div>
+        <div class="secondary" id="r2Sec"></div>
+      </div>
+      <div class="result-box">
+        <div class="label" id="r3Label">Allowable Stress</div>
+        <div class="value" id="r3Val">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label" id="r4Label">Capacity per Inch</div>
+        <div class="value" id="r4Val">—</div>
+      </div>
+    </div>
+    <div class="note-box note-info" id="noteBox" style="display:none;"></div>
+  </div>
+
+  <!-- Reference -->
+  <div class="card">
+    <h2>Fillet Weld Capacity Quick Reference (E70xx, per inch of weld)</h2>
+    <table>
+      <thead><tr><th>Leg Size</th><th>Throat</th><th>Capacity (lb/in)</th><th>Capacity (kN/m)</th></tr></thead>
+      <tbody id="refTable"></tbody>
+    </table>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>Understanding Weld Strength Calculations</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Weld strength calculations determine the load-carrying capacity of welded joints. The two most common weld types in structural and machine design are fillet welds and groove (butt) welds. Each type has different strength characteristics and design formulas. Understanding these calculations is essential for designing safe and efficient welded connections.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Fillet Weld Throat Calculation</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      A fillet weld's strength is based on its effective throat dimension, not the leg size. For an equal-leg fillet weld, the throat thickness is 0.707 times the leg size (the hypotenuse of a 45° right triangle inscribed in the weld cross section). The weld's shear capacity is then: Capacity = 0.707 × leg size × weld length × allowable shear stress. The allowable shear stress on the weld metal is typically 0.6 times the electrode's tensile strength (per AISC), giving 0.6 × 70 ksi = 42 ksi for E70xx electrodes.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Butt Weld Strength</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      A complete joint penetration (CJP) groove weld, commonly called a butt weld, is considered to have the full strength of the thinner plate being joined. The effective area is the plate thickness times the weld length, and the allowable stress matches the base metal's allowable stress in tension. This makes butt welds the strongest type of welded joint, but they require more preparation (beveling) and inspection than fillet welds.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">AWS D1.1 Basics</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      AWS D1.1 Structural Welding Code governs the design, fabrication, and inspection of welded steel structures. It specifies minimum weld sizes based on the thicker plate being joined: 3/16" for plates up to 1/4", 1/4" for plates 1/4" to 1/2", 5/16" for plates 1/2" to 3/4", and 3/8" for plates over 3/4". The minimum effective weld length is 4 times the leg size or 1.5 inches, whichever is greater. These minimums ensure adequate heat input for fusion and prevent cracking.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Electrode Classification</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      Welding electrode designations like E70xx tell you the electrode's properties. The E means electric arc, the first two digits (70) give the minimum tensile strength in ksi, and the remaining digits indicate position and coating type. E7018 is the most common structural electrode: 70 ksi tensile strength, all-position, low-hydrogen iron powder coating. E6013 is common for general-purpose work. Matching electrode strength to base metal strength is critical — using an understrength electrode creates a weak link at the joint.
+    </p>
+  </div>
+
+  <footer>
+    <p>Calculations per AISC/AWS methods. Fillet weld shear on effective throat. Apply appropriate safety factors.</p>
+    <p style="margin-top:4px;">Free tools for the engineering community.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let weldType = 'fillet';
+let filletMode = 'capacity';
+
+function setWeldType(t) {
+  weldType = t;
+  document.querySelectorAll('.tab').forEach((tab,i) => tab.classList.toggle('active', (i===0&&t==='fillet')||(i===1&&t==='butt')));
+  $('filletSection').style.display = t==='fillet' ? '' : 'none';
+  $('buttSection').style.display = t==='butt' ? '' : 'none';
+  calc();
+}
+
+function setFilletMode(m) {
+  filletMode = m;
+  document.querySelectorAll('.solve-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&m==='capacity')||(i===1&&m==='size')));
+  $('legField').style.display = m==='capacity' ? '' : 'none';
+  $('reqLoadField').style.display = m==='size' ? '' : 'none';
+  calc();
+}
+
+function calc() {
+  if (weldType === 'fillet') calcFillet();
+  else calcButt();
+}
+
+function calcFillet() {
+  const fexx = parseFloat($('electrode').value) * 1000; // ksi to psi
+  const allowShear = 0.6 * fexx; // psi
+  const lines = parseInt($('weldLines').value);
+
+  if (filletMode === 'capacity') {
+    const leg = parseFloat($('legSize').value);
+    const len = parseFloat($('weldLength').value);
+    if (!leg || !len) return;
+
+    const throat = 0.707 * leg;
+    const capPerInch = throat * allowShear;
+    const totalCap = capPerInch * len * lines;
+
+    $('r1Label').textContent = 'Total Weld Capacity';
+    $('r1Val').textContent = totalCap.toFixed(0) + ' lb';
+    $('r1Sec').textContent = (totalCap / 1000).toFixed(2) + ' kips | ' + (totalCap * 4.44822 / 1000).toFixed(2) + ' kN';
+
+    $('r2Label').textContent = 'Effective Throat';
+    $('r2Val').textContent = throat.toFixed(4) + ' in';
+    $('r2Sec').textContent = (throat * 25.4).toFixed(2) + ' mm';
+
+    $('r3Label').textContent = 'Allowable Shear Stress';
+    $('r3Val').textContent = (allowShear / 1000).toFixed(1) + ' ksi';
+
+    $('r4Label').textContent = 'Capacity per Inch';
+    $('r4Val').textContent = capPerInch.toFixed(0) + ' lb/in';
+
+    $('noteBox').style.display = 'block';
+    $('noteBox').textContent = 'ℹ️ ' + lines + ' weld line(s) × ' + len + '" = ' + (len * lines).toFixed(1) + '" total weld. Minimum weld length per AWS D1.1: ' + Math.max(4 * leg, 1.5).toFixed(2) + ' in.';
+  } else {
+    const reqLoad = parseFloat($('reqLoad').value);
+    const len = parseFloat($('weldLength').value);
+    if (!reqLoad || !len) return;
+
+    const loadPerLine = reqLoad / lines;
+    const reqThroat = loadPerLine / (len * allowShear);
+    const reqLeg = reqThroat / 0.707;
+
+    // Round up to nearest 1/16"
+    const sixteenths = Math.ceil(reqLeg * 16);
+    const roundedLeg = sixteenths / 16;
+
+    $('r1Label').textContent = 'Minimum Leg Size (Exact)';
+    $('r1Val').textContent = reqLeg.toFixed(4) + ' in';
+    $('r1Sec').textContent = (reqLeg * 25.4).toFixed(2) + ' mm';
+
+    $('r2Label').textContent = 'Rounded Up (1/16")';
+    $('r2Val').textContent = roundedLeg.toFixed(4) + ' in';
+    $('r2Sec').textContent = sixteenths + '/16" = ' + toFraction(roundedLeg);
+
+    $('r3Label').textContent = 'Required Throat';
+    $('r3Val').textContent = reqThroat.toFixed(4) + ' in';
+
+    $('r4Label').textContent = 'Load per Weld Line';
+    $('r4Val').textContent = loadPerLine.toFixed(0) + ' lb';
+
+    $('noteBox').style.display = 'block';
+    $('noteBox').textContent = 'ℹ️ Use ' + toFraction(roundedLeg) + '" fillet weld (' + lines + ' lines × ' + len + '") to carry ' + reqLoad.toFixed(0) + ' lb with E' + ($('electrode').value) + 'xx electrode.';
+  }
+}
+
+function calcButt() {
+  const fexx = parseFloat($('buttElectrode').value) * 1000;
+  const thk = parseFloat($('plateThk').value);
+  const len = parseFloat($('buttLength').value);
+  if (!thk || !len) return;
+
+  const allowTension = 0.6 * fexx;
+  const capacity = thk * len * allowTension;
+
+  $('r1Label').textContent = 'Weld Capacity (Tension)';
+  $('r1Val').textContent = capacity.toFixed(0) + ' lb';
+  $('r1Sec').textContent = (capacity / 1000).toFixed(2) + ' kips | ' + (capacity * 4.44822 / 1000).toFixed(2) + ' kN';
+
+  $('r2Label').textContent = 'Effective Throat';
+  $('r2Val').textContent = thk.toFixed(3) + ' in';
+  $('r2Sec').textContent = '(= plate thickness for CJP)';
+
+  $('r3Label').textContent = 'Allowable Stress';
+  $('r3Val').textContent = (allowTension / 1000).toFixed(1) + ' ksi';
+
+  $('r4Label').textContent = 'Capacity per Inch';
+  $('r4Val').textContent = (thk * allowTension).toFixed(0) + ' lb/in';
+
+  $('noteBox').style.display = 'block';
+  $('noteBox').textContent = 'ℹ️ Full penetration butt weld. Effective throat equals the thinner plate thickness. CJP welds require volumetric inspection (UT or RT) for critical applications.';
+}
+
+function toFraction(dec) {
+  const sixteenths = Math.round(dec * 16);
+  if (sixteenths % 16 === 0) return (sixteenths / 16) + '';
+  if (sixteenths % 8 === 0) return (sixteenths / 8) + '/2';
+  if (sixteenths % 4 === 0) return (sixteenths / 4) + '/4';
+  if (sixteenths % 2 === 0) return (sixteenths / 2) + '/8';
+  return sixteenths + '/16';
+}
+
+// Build reference table
+function buildRef() {
+  const legs = [0.125, 0.1875, 0.25, 0.3125, 0.375, 0.5, 0.625, 0.75];
+  const labels = ['1/8"','3/16"','1/4"','5/16"','3/8"','1/2"','5/8"','3/4"'];
+  const fexx = 70000;
+  const allow = 0.6 * fexx;
+  let html = '';
+  legs.forEach((leg, i) => {
+    const throat = 0.707 * leg;
+    const cap = throat * allow;
+    html += `<tr><td>${labels[i]}</td><td>${throat.toFixed(3)}"</td><td>${cap.toFixed(0)}</td><td>${(cap * 0.17513).toFixed(1)}</td></tr>`;
+  });
+  $('refTable').innerHTML = html;
+}
+
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calc));
+buildRef();
+calc();
+</script>
+</body>
+</html>

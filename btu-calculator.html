@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTU Calculator - Heating &amp; Cooling Load Estimator</title>
+<meta name="description" content="Free BTU calculator for heating and cooling. Estimate room BTU requirements based on square footage, insulation, climate zone, and windows. Includes heat transfer Q=mcΔT calculator and ton-of-refrigeration converter.">
+<meta property="og:title" content="BTU Calculator — Heating & Cooling Load">
+<meta property="og:description" content="Calculate BTU/hr for room heating and cooling loads. Estimate furnace and AC sizing based on square footage, insulation, climate, and window area.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706;
+    --section-bg: #f1f5f9; --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24;
+      --section-bg: #162032; --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+</style>
+<style>
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .tabs { display: flex; gap: 0; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .tab { flex: 1; padding: 12px; text-align: center; font-size: 0.9rem; font-weight: 500; cursor: pointer; background: var(--card); border: none; color: var(--muted); transition: background 0.15s, color 0.15s; font-family: inherit; }
+  .tab.active { background: var(--accent); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; color: var(--muted); }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font-size: 0.95rem; font-family: inherit; transition: border-color 0.15s; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+</style>
+<style>
+  .results-card { background: var(--card); border: 2px solid var(--accent); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .results-card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; color: var(--accent); }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .result-box { background: var(--section-bg); border-radius: 10px; padding: 16px; text-align: center; }
+  .result-box .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .result-box .value { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .result-box .secondary { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .result-box.full { grid-column: 1 / -1; }
+  .note-box { margin-top: 16px; padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; line-height: 1.5; }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>BTU Calculator</h1>
+    <p>Estimate heating &amp; cooling load, or calculate heat transfer.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('room')">Room Load</button>
+    <button class="tab" onclick="setMode('heat')">Q = mcΔT</button>
+    <button class="tab" onclick="setMode('convert')">Converter</button>
+  </div>
+
+  <!-- Room Load Panel -->
+  <div id="panelRoom">
+    <div class="card">
+      <h2><span class="icon">🏠</span> Room Details</h2>
+      <div class="field-row">
+        <div class="field">
+          <label>Room Area (sq ft)</label>
+          <input type="number" id="rArea" value="250" step="1" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Ceiling Height (ft)</label>
+          <input type="number" id="rCeiling" value="8" step="0.5" oninput="calc()">
+        </div>
+      </div>
+      <div class="field">
+        <label>Climate Zone</label>
+        <select id="rClimate" oninput="calc()">
+          <option value="30">Zone 1 — Hot (FL, TX, AZ) ~30 BTU/sq ft</option>
+          <option value="35" selected>Zone 2 — Warm-Hot (GA, SC, LA) ~35 BTU/sq ft</option>
+          <option value="40">Zone 3 — Moderate (NC, TN, OK) ~40 BTU/sq ft</option>
+          <option value="45">Zone 4 — Cold (OH, IN, PA) ~45 BTU/sq ft</option>
+          <option value="50">Zone 5 — Very Cold (MN, WI, MI) ~50 BTU/sq ft</option>
+          <option value="60">Zone 6 — Extreme Cold (MT, ND, AK) ~60 BTU/sq ft</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Insulation Quality</label>
+        <select id="rInsul" oninput="calc()">
+          <option value="0.8">Good — newer home, well-sealed</option>
+          <option value="1.0" selected>Average — typical home</option>
+          <option value="1.2">Poor — older home, drafty</option>
+          <option value="1.4">Very Poor — no insulation, single-pane</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Windows Facing Sun</label>
+          <select id="rSun" oninput="calc()">
+            <option value="0">None / North-facing</option>
+            <option value="1000" selected>Some (1-2 windows)</option>
+            <option value="2000">Many (3-4 large windows)</option>
+            <option value="4000">Wall of windows / sunroom</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Occupants</label>
+          <input type="number" id="rPeople" value="2" min="0" step="1" oninput="calc()">
+          <div class="help">Each person adds ~600 BTU/hr</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Mode</label>
+        <select id="rMode" oninput="calc()">
+          <option value="heat">Heating</option>
+          <option value="cool">Cooling</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q=mcΔT Panel -->
+  <div id="panelHeat" style="display:none;">
+    <div class="card">
+      <h2><span class="icon">🔥</span> Heat Transfer: Q = m × Cp × ΔT</h2>
+      <div class="field-row">
+        <div class="field">
+          <label>Mass</label>
+          <input type="number" id="hMass" value="10" step="0.1" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Mass Unit</label>
+          <select id="hMassU" oninput="calc()">
+            <option value="lb" selected>lbs</option>
+            <option value="kg">kg</option>
+            <option value="gal_w">gallons (water)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Specific Heat (Cp)</label>
+        <select id="hCp" oninput="calc()">
+          <option value="1.000">Water — 1.000 BTU/(lb·°F)</option>
+          <option value="0.240">Air — 0.240</option>
+          <option value="0.220">Steel — 0.220</option>
+          <option value="0.215">Aluminum — 0.215</option>
+          <option value="0.093">Copper — 0.093</option>
+          <option value="0.500">Wood (avg) — 0.500</option>
+          <option value="0.200">Concrete — 0.200</option>
+          <option value="0.031">Lead — 0.031</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="field" id="cpCustom" style="display:none;">
+        <label>Custom Cp (BTU/(lb·°F))</label>
+        <input type="number" id="hCpVal" value="0.5" step="0.001" oninput="calc()">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Temperature Change (ΔT)</label>
+          <input type="number" id="hDT" value="50" step="1" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>ΔT Unit</label>
+          <select id="hDTU" oninput="calc()">
+            <option value="F">°F</option>
+            <option value="C">°C</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Time to Heat (optional, minutes)</label>
+        <input type="number" id="hTime" value="60" step="1" oninput="calc()">
+        <div class="help">Used to calculate BTU/hr rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Converter Panel -->
+  <div id="panelConvert" style="display:none;">
+    <div class="card">
+      <h2><span class="icon">🔄</span> BTU / Energy Converter</h2>
+      <div class="field-row">
+        <div class="field">
+          <label>Value</label>
+          <input type="number" id="cvVal" value="12000" step="1" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>From</label>
+          <select id="cvFrom" oninput="calc()">
+            <option value="btu">BTU</option>
+            <option value="btuh" selected>BTU/hr</option>
+            <option value="kw">kW</option>
+            <option value="hp">HP (mechanical)</option>
+            <option value="ton">Tons of Refrigeration</option>
+            <option value="kj">kJ</option>
+            <option value="cal">kcal</option>
+            <option value="wh">Wh</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-card">
+    <h2>📊 Results</h2>
+    <div id="results" class="result-grid"></div>
+    <div id="notes"></div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>What Is a BTU?</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      A British Thermal Unit (BTU) is the amount of heat required to raise the temperature of one pound of water by one degree Fahrenheit. While the metric world uses joules and kilowatts, BTUs remain the standard unit for sizing furnaces, air conditioners, water heaters, and other HVAC equipment in the United States. One BTU equals approximately 1,055 joules or 252 calories.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">BTU/hr and Equipment Sizing</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      HVAC equipment is rated in BTU per hour (BTU/hr or BTUH). A typical residential furnace is rated between 40,000 and 100,000 BTU/hr. Air conditioners are often rated in tons, where 1 ton = 12,000 BTU/hr — this originates from the amount of heat needed to melt one ton of ice in 24 hours. A typical window AC unit is 5,000-12,000 BTU/hr (about 0.5-1 ton), while a central air system for a 2,000 sq ft home might be 36,000-60,000 BTU/hr (3-5 tons).
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Heating Load Estimation</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The simplest rule of thumb for heating is 30-60 BTU per square foot, depending on climate zone. Southern states like Florida and Texas need about 30 BTU/sq ft, while northern states like Minnesota and Michigan need 50 or more. Insulation quality, ceiling height, number of windows, and sun exposure all modify this base figure. A proper Manual J calculation (the HVAC industry standard) considers many more factors including wall R-values, air infiltration rates, duct losses, and design temperatures — this calculator provides a quick estimate, not a replacement for a full Manual J.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">The Q = mcΔT Formula</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The fundamental heat transfer equation Q = m × Cp × ΔT calculates the total energy needed to change the temperature of a substance. Q is heat energy in BTU, m is mass in pounds, Cp is specific heat capacity in BTU/(lb·°F), and ΔT is the temperature change in °F. This formula is used to size water heaters (how many BTU to heat 50 gallons from 50°F to 120°F), industrial process heaters, heat exchangers, and quench tanks. Dividing Q by time gives the required heating rate in BTU/hr, which determines the burner or heater size needed.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Common Conversions</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      Key conversions used in HVAC and energy work: 1 kW = 3,412 BTU/hr, 1 ton of refrigeration = 12,000 BTU/hr, 1 therm = 100,000 BTU, 1 HP = 2,545 BTU/hr, and 1 kWh = 3,412 BTU. Natural gas is sold by the therm or MCF (1,000 cubic feet ≈ 1,030,000 BTU). Propane contains about 91,500 BTU per gallon, heating oil about 138,500 BTU per gallon, and a cord of hardwood about 20-24 million BTU. These conversions help compare fuel costs and choose the most economical heating source.
+    </p>
+  </div>
+
+  <footer>
+    <p>Room BTU estimates are approximate. For accurate HVAC sizing, consult an HVAC professional for a Manual J load calculation.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let mode = 'room';
+
+function setMode(m) {
+  mode = m;
+  $('panelRoom').style.display = m === 'room' ? '' : 'none';
+  $('panelHeat').style.display = m === 'heat' ? '' : 'none';
+  $('panelConvert').style.display = m === 'convert' ? '' : 'none';
+  document.querySelectorAll('.tabs .tab').forEach((t,i) => t.classList.toggle('active', (m==='room'&&i===0)||(m==='heat'&&i===1)||(m==='convert'&&i===2)));
+  calc();
+}
+
+$('hCp').addEventListener('change', () => {
+  $('cpCustom').style.display = $('hCp').value === 'custom' ? '' : 'none';
+  calc();
+});
+
+function fmt(n) {
+  if (n >= 10000) return Math.round(n).toLocaleString();
+  if (n >= 100) return n.toFixed(1);
+  return n.toFixed(3);
+}
+
+function calc() {
+  let html = '', notes = '';
+
+  if (mode === 'room') {
+    const area = parseFloat($('rArea').value) || 0;
+    const ceiling = parseFloat($('rCeiling').value) || 8;
+    const baseBtu = parseFloat($('rClimate').value);
+    const insul = parseFloat($('rInsul').value);
+    const sunGain = parseFloat($('rSun').value);
+    const people = parseInt($('rPeople').value) || 0;
+    const isCooling = $('rMode').value === 'cool';
+
+    const ceilingFactor = ceiling > 8 ? 1 + (ceiling - 8) * 0.04 : 1;
+    let btu = area * baseBtu * insul * ceilingFactor;
+
+    if (isCooling) {
+      btu = area * 25 * insul * ceilingFactor; // cooling base ~25 BTU/sqft
+      btu += sunGain;
+      btu += people * 600;
+    } else {
+      btu += people * 600 * 0.3; // people offset heating a bit
+    }
+
+    const tons = btu / 12000;
+    const kw = btu / 3412;
+
+    html = `
+      <div class="result-box full"><div class="label">${isCooling ? 'Cooling' : 'Heating'} Load</div><div class="value">${fmt(btu)} BTU/hr</div></div>
+      <div class="result-box"><div class="label">Tons</div><div class="value">${fmt(tons)}</div><div class="secondary">of refrigeration</div></div>
+      <div class="result-box"><div class="label">kW Equivalent</div><div class="value">${fmt(kw)}</div></div>
+    `;
+
+    if (isCooling) {
+      const acSize = Math.ceil(tons * 2) / 2; // round to nearest 0.5 ton
+      notes = `<div class="note-box note-info">ℹ️ Suggested AC size: ${acSize} ton unit (${fmt(acSize * 12000)} BTU/hr rated). Oversizing an AC causes short-cycling and poor humidity control.</div>`;
+    } else {
+      notes = `<div class="note-box note-info">ℹ️ Look for a furnace rated at or slightly above ${fmt(btu)} BTU/hr input. At 95% AFUE efficiency, that's ${fmt(btu / 0.95)} BTU/hr input rating.</div>`;
+    }
+
+  } else if (mode === 'heat') {
+    let mass = parseFloat($('hMass').value) || 0;
+    const massUnit = $('hMassU').value;
+    const cpSel = $('hCp').value;
+    const cp = cpSel === 'custom' ? (parseFloat($('hCpVal').value) || 0) : parseFloat(cpSel);
+    let dt = parseFloat($('hDT').value) || 0;
+    const dtUnit = $('hDTU').value;
+    const time = parseFloat($('hTime').value) || 0;
+
+    if (massUnit === 'kg') mass = mass * 2.20462;
+    if (massUnit === 'gal_w') mass = mass * 8.34; // 1 gal water = 8.34 lbs
+    if (dtUnit === 'C') dt = dt * 9/5;
+
+    const Q = mass * cp * dt;
+    const btuh = time > 0 ? Q / (time / 60) : 0;
+
+    html = `
+      <div class="result-box full"><div class="label">Total Heat Energy (Q)</div><div class="value">${fmt(Q)} BTU</div></div>
+      <div class="result-box"><div class="label">BTU/hr Required</div><div class="value">${time > 0 ? fmt(btuh) : '—'}</div><div class="secondary">${time > 0 ? 'over ' + time + ' minutes' : 'enter time'}</div></div>
+      <div class="result-box"><div class="label">kW Equivalent</div><div class="value">${time > 0 ? fmt(btuh / 3412) : '—'}</div></div>
+      <div class="result-box"><div class="label">kJ Equivalent</div><div class="value">${fmt(Q * 1.055)}</div></div>
+      <div class="result-box"><div class="label">Mass Used</div><div class="value">${fmt(mass)} lbs</div></div>
+    `;
+
+  } else {
+    const val = parseFloat($('cvVal').value) || 0;
+    const from = $('cvFrom').value;
+
+    // Convert everything to BTU first
+    let btu;
+    switch(from) {
+      case 'btu': btu = val; break;
+      case 'btuh': btu = val; break; // treat as BTU/hr for rate conversions
+      case 'kw': btu = val * 3412.14; break;
+      case 'hp': btu = val * 2544.43; break;
+      case 'ton': btu = val * 12000; break;
+      case 'kj': btu = val / 1.05506; break;
+      case 'cal': btu = val * 3.96832; break;
+      case 'wh': btu = val * 3.41214; break;
+    }
+
+    const isRate = ['btuh','kw','hp','ton'].includes(from);
+    const rateLabel = isRate ? '/hr' : '';
+
+    html = `
+      <div class="result-box"><div class="label">BTU${rateLabel}</div><div class="value">${fmt(btu)}</div></div>
+      <div class="result-box"><div class="label">kW</div><div class="value">${fmt(btu / 3412.14)}</div></div>
+      <div class="result-box"><div class="label">HP</div><div class="value">${fmt(btu / 2544.43)}</div></div>
+      <div class="result-box"><div class="label">Tons Refrig.</div><div class="value">${fmt(btu / 12000)}</div></div>
+      <div class="result-box"><div class="label">kJ</div><div class="value">${fmt(btu * 1.05506)}</div></div>
+      <div class="result-box"><div class="label">kcal</div><div class="value">${fmt(btu / 3.96832)}</div></div>
+      <div class="result-box"><div class="label">Watt-hours</div><div class="value">${fmt(btu / 3.41214)}</div></div>
+      <div class="result-box"><div class="label">Therms</div><div class="value">${fmt(btu / 100000)}</div></div>
+    `;
+  }
+
+  $('results').innerHTML = html;
+  $('notes').innerHTML = notes;
+}
+
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>

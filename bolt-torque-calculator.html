@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolt Torque Calculator - Metric and Imperial Fastener Specs</title>
+<meta name="description" content="Free bolt torque calculator for metric and imperial fasteners. Calculates tightening torque, clamp force, and preload. Supports Class 4.6-12.9, SAE Grade 2/5/8, dry and lubricated conditions.">
+<meta property="og:title" content="Bolt Torque Calculator">
+<meta property="og:description" content="Calculate bolt torque and clamp force for metric and imperial fasteners. Includes K-factor method, bolt grade reference, and lubrication adjustment.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --border: #e5e7eb;
+    --input-bg: #f9fafb;
+    --success: #059669;
+    --warn: #d97706;
+    --section-bg: #f1f5f9;
+    --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-light: #1e3a5f;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --section-bg: #162032;
+      --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+</style>
+<style>
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--card);
+    border: none;
+    color: var(--muted);
+    transition: background 0.15s, color 0.15s;
+    font-family: inherit;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+</style>
+<style>
+  .results-card {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .results-card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .result-box {
+    background: var(--section-bg);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .result-box .label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .result-box .value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-box .secondary {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .result-box.full { grid-column: 1 / -1; }
+  .note-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+  .note-warn { background: #fef3c7; color: #92400e; }
+  @media (prefers-color-scheme: dark) {
+    .note-warn { background: #422006; color: var(--warn); }
+  }
+
+  .ref-table { margin-top: 20px; }
+  .ref-table h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  .solve-toggle {
+    display: flex;
+    gap: 0;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .solve-btn {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    font-size: 0.85rem;
+    cursor: pointer;
+    background: var(--card);
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    transition: background 0.15s, color 0.15s;
+  }
+  .solve-btn.active { background: var(--accent); color: #fff; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 24px 0;
+  }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Bolt Torque Calculator</h1>
+    <p>Calculate tightening torque, clamp force, and preload for bolted joints.</p>
+  </header>
+
+  <!-- Unit System Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-unit="metric" id="tabMetric">Metric (mm, N&middot;m)</button>
+    <button class="tab" data-unit="imperial" id="tabImperial">Imperial (in, ft&middot;lb)</button>
+  </div>
+
+  <!-- Solve For -->
+  <div class="card">
+    <h2><span class="icon">🔧</span> Solve For</h2>
+    <div class="solve-toggle">
+      <button class="solve-btn active" data-solve="torque" id="solveTorque">Torque from Clamp Force</button>
+      <button class="solve-btn" data-solve="force" id="solveForce">Clamp Force from Torque</button>
+    </div>
+  </div>
+
+  <!-- Bolt Selection -->
+  <div class="card">
+    <h2><span class="icon">🔩</span> Bolt Details</h2>
+    <div class="field" id="metricSizeRow">
+      <label>Bolt Size (Metric)</label>
+      <select id="metricSize">
+        <option value="3">M3 (0.5 pitch)</option>
+        <option value="4">M4 (0.7 pitch)</option>
+        <option value="5" selected>M5 (0.8 pitch)</option>
+        <option value="6">M6 (1.0 pitch)</option>
+        <option value="8">M8 (1.25 pitch)</option>
+        <option value="10">M10 (1.5 pitch)</option>
+        <option value="12">M12 (1.75 pitch)</option>
+        <option value="14">M14 (2.0 pitch)</option>
+        <option value="16">M16 (2.0 pitch)</option>
+        <option value="20">M20 (2.5 pitch)</option>
+        <option value="24">M24 (3.0 pitch)</option>
+        <option value="30">M30 (3.5 pitch)</option>
+      </select>
+    </div>
+    <div class="field" id="imperialSizeRow" style="display:none;">
+      <label>Bolt Size (Imperial)</label>
+      <select id="imperialSize">
+        <option value="0.25">#1/4-20 UNC</option>
+        <option value="0.3125" selected>#5/16-18 UNC</option>
+        <option value="0.375">#3/8-16 UNC</option>
+        <option value="0.4375">#7/16-14 UNC</option>
+        <option value="0.5">#1/2-13 UNC</option>
+        <option value="0.5625">#9/16-12 UNC</option>
+        <option value="0.625">#5/8-11 UNC</option>
+        <option value="0.75">#3/4-10 UNC</option>
+        <option value="0.875">#7/8-9 UNC</option>
+        <option value="1.0">#1-8 UNC</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field" id="metricGradeRow">
+        <label>Bolt Grade (Metric)</label>
+        <select id="metricGrade">
+          <option value="4.6">Class 4.6</option>
+          <option value="5.8">Class 5.8</option>
+          <option value="8.8" selected>Class 8.8</option>
+          <option value="10.9">Class 10.9</option>
+          <option value="12.9">Class 12.9</option>
+        </select>
+      </div>
+      <div class="field" id="imperialGradeRow" style="display:none;">
+        <label>Bolt Grade (SAE)</label>
+        <select id="imperialGrade">
+          <option value="2">Grade 2</option>
+          <option value="5" selected>Grade 5</option>
+          <option value="8">Grade 8</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Lubrication</label>
+        <select id="lubrication">
+          <option value="0.20" selected>Dry / As-received (K=0.20)</option>
+          <option value="0.18">Zinc Plated (K=0.18)</option>
+          <option value="0.15">Oiled / Light Lube (K=0.15)</option>
+          <option value="0.12">Moly Paste (K=0.12)</option>
+          <option value="0.10">Anti-Seize (K=0.10)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="preloadPctRow">
+      <label>Preload Target <span class="unit">% of proof load</span></label>
+      <input type="number" id="preloadPct" value="75" min="10" max="100" step="5">
+      <p class="help">75% is standard. Use 50-60% for non-critical, 85-90% for angle-controlled.</p>
+    </div>
+    <div class="field" id="inputTorqueRow" style="display:none;">
+      <label>Applied Torque <span class="unit" id="torqueUnitLabel">N&middot;m</span></label>
+      <input type="number" id="inputTorque" value="10" min="0" step="0.1">
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-card">
+    <h2>Results</h2>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">Tightening Torque</div>
+        <div class="value" id="resTorque">-</div>
+        <div class="secondary" id="resTorqueAlt"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Clamp Force</div>
+        <div class="value" id="resForce">-</div>
+        <div class="secondary" id="resForceAlt"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Bolt Proof Load</div>
+        <div class="value" id="resProof">-</div>
+        <div class="secondary" id="resProofAlt"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Preload %</div>
+        <div class="value" id="resPreloadPct">-</div>
+        <div class="secondary" id="resPreloadNote"></div>
+      </div>
+    </div>
+    <div class="note-box note-info" id="noteBox" style="display:none;"></div>
+    <div class="note-box note-warn" id="warnBox" style="display:none;"></div>
+  </div>
+
+  <!-- Reference Table -->
+  <div class="card">
+    <div class="ref-table">
+      <h3 id="refTitle">Common Metric Bolt Torque Values (Class 8.8, Dry)</h3>
+      <table>
+        <thead><tr><th>Size</th><th>Proof Load</th><th>Torque (75%)</th><th>Clamp Force (75%)</th></tr></thead>
+        <tbody id="refBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>How Bolt Torque Works</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      When you tighten a bolt, the torque you apply with your wrench gets converted into clamp force, which is the axial tension that holds the joint together. The relationship between torque and clamp force depends on the bolt diameter, thread pitch, and friction. This calculator uses the nut factor method (also called the K-factor method) to estimate that relationship.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">The Torque Formula</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:4px;">
+      <strong>T = K x F x d</strong>
+    </p>
+    <ul style="font-size:0.92rem;color:var(--muted);line-height:1.8;margin:0 0 12px 20px;">
+      <li><strong>T</strong> = tightening torque (N&middot;m or ft&middot;lb)</li>
+      <li><strong>K</strong> = nut factor (accounts for friction, lubrication, and thread geometry)</li>
+      <li><strong>F</strong> = desired clamp force / preload (N or lbf)</li>
+      <li><strong>d</strong> = nominal bolt diameter (m or in)</li>
+    </ul>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The K-factor is the key variable. A dry steel bolt has a K around 0.20, meaning about 90% of your torque is lost to friction and only 10% becomes clamp force. Add oil and that drops to K = 0.15. Anti-seize paste brings it down to K = 0.10. This is why lubricated bolts require less torque to reach the same clamp force, and why you should never use dry torque specs on a lubricated bolt without adjusting.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Bolt Grades Explained</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Metric bolts are graded by class (4.6, 5.8, 8.8, 10.9, 12.9). The first number times 100 gives the ultimate tensile strength in MPa. The second number times the first times 10 gives the yield strength. So a Class 8.8 bolt has 800 MPa UTS and 640 MPa yield. SAE/imperial bolts use Grade 2 (low carbon, 74 ksi UTS), Grade 5 (medium carbon, 120 ksi UTS), and Grade 8 (alloy, 150 ksi UTS). Grade 5 is the most common in automotive applications. Grade 8 is used for critical structural joints, suspension, and drivetrain.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Preload Percentage</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Preload is how much of the bolt's proof load you actually use. The standard recommendation is 75% of proof load for reusable connections and up to 90% for permanent connections. Going above 100% means you are past the bolt's rated proof load, which risks permanent deformation (yield). This calculator warns you if your settings exceed proof load.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Common Mistakes</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      The most common torque mistake is using a spec meant for dry threads on a lubricated bolt. This can easily over-tighten the fastener by 30-50%, potentially yielding the bolt or stripping threads. Always match the lubrication condition to the torque spec. The second most common mistake is using a chrome socket on a torque wrench, which adds friction to the drive interface and reduces accuracy. Use plain impact sockets for torque-critical applications.
+    </p>
+  </div>
+
+  <footer>
+    <p>Calculated using T = K &times; F &times; d. Values are estimates. Torque wrench accuracy is typically &plusmn;25%. Always verify with manufacturer specs for critical applications.</p>
+  </footer>
+</div>
+
+<script>
+// Bolt data
+const metricBolts = {
+  3:  { d: 3,  pitch: 0.5,  At: 5.03 },
+  4:  { d: 4,  pitch: 0.7,  At: 8.78 },
+  5:  { d: 5,  pitch: 0.8,  At: 14.18 },
+  6:  { d: 6,  pitch: 1.0,  At: 20.1 },
+  8:  { d: 8,  pitch: 1.25, At: 36.6 },
+  10: { d: 10, pitch: 1.5,  At: 58.0 },
+  12: { d: 12, pitch: 1.75, At: 84.3 },
+  14: { d: 14, pitch: 2.0,  At: 115 },
+  16: { d: 16, pitch: 2.0,  At: 157 },
+  20: { d: 20, pitch: 2.5,  At: 245 },
+  24: { d: 24, pitch: 3.0,  At: 353 },
+  30: { d: 30, pitch: 3.5,  At: 561 }
+};
+// Proof stress in MPa for metric grades
+const metricGrades = {
+  '4.6': 225, '5.8': 380, '8.8': 580, '10.9': 830, '12.9': 970
+};
+
+const imperialBolts = {
+  0.25:   { d: 0.25,   tpi: 20, At: 0.0318 },
+  0.3125: { d: 0.3125, tpi: 18, At: 0.0524 },
+  0.375:  { d: 0.375,  tpi: 16, At: 0.0775 },
+  0.4375: { d: 0.4375, tpi: 14, At: 0.1063 },
+  0.5:    { d: 0.5,    tpi: 13, At: 0.1419 },
+  0.5625: { d: 0.5625, tpi: 12, At: 0.182 },
+  0.625:  { d: 0.625,  tpi: 11, At: 0.226 },
+  0.75:   { d: 0.75,   tpi: 10, At: 0.334 },
+  0.875:  { d: 0.875,  tpi: 9,  At: 0.462 },
+  1.0:    { d: 1.0,    tpi: 8,  At: 0.606 }
+};
+// Proof stress in psi for SAE grades
+const imperialGrades = {
+  '2': 55000, '5': 85000, '8': 120000
+};
+
+const $ = id => document.getElementById(id);
+let unitSystem = 'metric';
+let solveFor = 'torque';
+
+// Tab switching
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  t.classList.add('active');
+  unitSystem = t.dataset.unit;
+  $('metricSizeRow').style.display = unitSystem === 'metric' ? '' : 'none';
+  $('imperialSizeRow').style.display = unitSystem === 'imperial' ? '' : 'none';
+  $('metricGradeRow').style.display = unitSystem === 'metric' ? '' : 'none';
+  $('imperialGradeRow').style.display = unitSystem === 'imperial' ? '' : 'none';
+  $('torqueUnitLabel').textContent = unitSystem === 'metric' ? 'N\u00b7m' : 'ft\u00b7lb';
+  calc();
+}));
+
+// Solve toggle
+document.querySelectorAll('.solve-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.solve-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  solveFor = b.dataset.solve;
+  $('preloadPctRow').style.display = solveFor === 'torque' ? '' : 'none';
+  $('inputTorqueRow').style.display = solveFor === 'force' ? '' : 'none';
+  calc();
+}));
+
+function calc() {
+  let d_mm, At_mm2, proofStress_MPa, K, proofLoad_N, clampForce_N, torque_Nm;
+
+  K = parseFloat($('lubrication').value);
+
+  if (unitSystem === 'metric') {
+    const size = $('metricSize').value;
+    const bolt = metricBolts[size];
+    const grade = $('metricGrade').value;
+    d_mm = bolt.d;
+    At_mm2 = bolt.At;
+    proofStress_MPa = metricGrades[grade];
+    proofLoad_N = proofStress_MPa * At_mm2; // in N
+
+    if (solveFor === 'torque') {
+      const pct = parseFloat($('preloadPct').value) / 100;
+      clampForce_N = proofLoad_N * pct;
+      torque_Nm = K * clampForce_N * (d_mm / 1000); // T = K * F * d
+    } else {
+      torque_Nm = parseFloat($('inputTorque').value) || 0;
+      clampForce_N = torque_Nm / (K * (d_mm / 1000));
+    }
+  } else {
+    const size = $('imperialSize').value;
+    const bolt = imperialBolts[size];
+    const grade = $('imperialGrade').value;
+    const d_in = bolt.d;
+    const At_in2 = bolt.At;
+    const proofStress_psi = imperialGrades[grade];
+    const proofLoad_lbf = proofStress_psi * At_in2;
+
+    d_mm = d_in * 25.4;
+    At_mm2 = At_in2 * 645.16;
+    proofStress_MPa = proofStress_psi / 145.038;
+    proofLoad_N = proofLoad_lbf * 4.44822;
+
+    if (solveFor === 'torque') {
+      const pct = parseFloat($('preloadPct').value) / 100;
+      clampForce_N = proofLoad_N * pct;
+      torque_Nm = K * clampForce_N * (d_mm / 1000);
+    } else {
+      const inputVal = parseFloat($('inputTorque').value) || 0;
+      torque_Nm = inputVal * 1.35582; // ft-lb to Nm
+      clampForce_N = torque_Nm / (K * (d_mm / 1000));
+    }
+  }
+
+  const torque_ftlb = torque_Nm / 1.35582;
+  const clampForce_lbf = clampForce_N / 4.44822;
+  const proofLoad_lbf = proofLoad_N / 4.44822;
+  const actualPreloadPct = (clampForce_N / proofLoad_N) * 100;
+
+  // Display
+  if (unitSystem === 'metric') {
+    $('resTorque').textContent = torque_Nm.toFixed(1) + ' N\u00b7m';
+    $('resTorqueAlt').textContent = torque_ftlb.toFixed(2) + ' ft\u00b7lb';
+    $('resForce').textContent = (clampForce_N / 1000).toFixed(2) + ' kN';
+    $('resForceAlt').textContent = clampForce_lbf.toFixed(0) + ' lbf';
+    $('resProof').textContent = (proofLoad_N / 1000).toFixed(2) + ' kN';
+    $('resProofAlt').textContent = proofLoad_lbf.toFixed(0) + ' lbf';
+  } else {
+    $('resTorque').textContent = torque_ftlb.toFixed(1) + ' ft\u00b7lb';
+    $('resTorqueAlt').textContent = torque_Nm.toFixed(2) + ' N\u00b7m';
+    $('resForce').textContent = clampForce_lbf.toFixed(0) + ' lbf';
+    $('resForceAlt').textContent = (clampForce_N / 1000).toFixed(2) + ' kN';
+    $('resProof').textContent = proofLoad_lbf.toFixed(0) + ' lbf';
+    $('resProofAlt').textContent = (proofLoad_N / 1000).toFixed(2) + ' kN';
+  }
+
+  $('resPreloadPct').textContent = actualPreloadPct.toFixed(0) + '%';
+
+  // Warnings
+  $('warnBox').style.display = 'none';
+  $('noteBox').style.display = 'none';
+
+  if (actualPreloadPct > 100) {
+    $('warnBox').textContent = 'Warning: Clamp force exceeds bolt proof load. This risks yielding the bolt.';
+    $('warnBox').style.display = '';
+    $('resPreloadNote').textContent = 'OVER PROOF LOAD';
+    $('resPreloadNote').style.color = 'var(--danger)';
+  } else if (actualPreloadPct > 90) {
+    $('warnBox').textContent = 'Caution: Preload is above 90% of proof load. Use angle-controlled tightening for this range.';
+    $('warnBox').style.display = '';
+    $('resPreloadNote').textContent = 'High preload';
+    $('resPreloadNote').style.color = 'var(--warn)';
+  } else {
+    $('resPreloadNote').textContent = actualPreloadPct >= 70 ? 'Standard range' : 'Conservative';
+    $('resPreloadNote').style.color = 'var(--muted)';
+  }
+
+  $('noteBox').textContent = 'Formula: T = K \u00d7 F \u00d7 d, where K=' + K.toFixed(2) + ' (nut factor), F=clamp force, d=nominal diameter. Torque wrench accuracy is typically \u00b125%.';
+  $('noteBox').style.display = '';
+
+  buildRefTable();
+}
+
+function buildRefTable() {
+  if (unitSystem === 'metric') {
+    const grade = $('metricGrade').value;
+    const K = parseFloat($('lubrication').value);
+    const sp = metricGrades[grade];
+    $('refTitle').textContent = 'Metric Bolt Torque Reference (Class ' + grade + ', K=' + K.toFixed(2) + ')';
+    let html = '';
+    for (const [size, bolt] of Object.entries(metricBolts)) {
+      const proof = sp * bolt.At;
+      const clamp75 = proof * 0.75;
+      const torque75 = K * clamp75 * (bolt.d / 1000);
+      html += `<tr>
+        <td>M${size}</td>
+        <td>${(proof/1000).toFixed(1)} kN</td>
+        <td>${torque75.toFixed(1)} N\u00b7m</td>
+        <td>${(clamp75/1000).toFixed(1)} kN (${(clamp75/4.44822).toFixed(0)} lbf)</td>
+      </tr>`;
+    }
+    $('refBody').innerHTML = html;
+  } else {
+    const grade = $('imperialGrade').value;
+    const K = parseFloat($('lubrication').value);
+    const sp = imperialGrades[grade];
+    $('refTitle').textContent = 'Imperial Bolt Torque Reference (Grade ' + grade + ', K=' + K.toFixed(2) + ')';
+    let html = '';
+    const sizeLabels = {
+      0.25:'1/4"', 0.3125:'5/16"', 0.375:'3/8"', 0.4375:'7/16"', 0.5:'1/2"',
+      0.5625:'9/16"', 0.625:'5/8"', 0.75:'3/4"', 0.875:'7/8"', 1.0:'1"'
+    };
+    for (const [size, bolt] of Object.entries(imperialBolts)) {
+      const proof_lbf = sp * bolt.At;
+      const clamp75 = proof_lbf * 0.75;
+      const torque75_inlb = K * clamp75 * bolt.d;
+      const torque75_ftlb = torque75_inlb / 12;
+      html += `<tr>
+        <td>${sizeLabels[size]}</td>
+        <td>${proof_lbf.toFixed(0)} lbf</td>
+        <td>${torque75_ftlb.toFixed(1)} ft\u00b7lb</td>
+        <td>${clamp75.toFixed(0)} lbf (${(clamp75*4.44822/1000).toFixed(1)} kN)</td>
+      </tr>`;
+    }
+    $('refBody').innerHTML = html;
+  }
+}
+
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calc));
+calc();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

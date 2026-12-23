@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wire Gauge Calculator - AWG Size, Ampacity & Voltage Drop</title>
+<meta name="description" content="Free wire gauge calculator. Find AWG wire size by ampacity, calculate voltage drop, and look up wire diameter, resistance, and max amperage for copper and aluminum conductors.">
+<meta property="og:title" content="Wire Gauge Calculator - AWG Ampacity & Voltage Drop">
+<meta property="og:description" content="Find the right wire gauge for your circuit. Ampacity tables, voltage drop calculator, and AWG specs for copper and aluminum.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .table-wrap { overflow-x:auto; margin-top:16px; }
+  table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+  th, td { padding:8px 10px; border:1px solid var(--border); text-align:center; }
+  th { background:var(--section-bg); font-weight:600; font-size:0.75rem; text-transform:uppercase; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+  .tab-row { display:flex; gap:8px; margin-bottom:16px; }
+  .tab-btn { padding:8px 16px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); cursor:pointer; font-size:0.85rem; font-family:inherit; }
+  .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Wire Gauge Calculator</h1>
+    <p>AWG wire size, ampacity, resistance, and voltage drop.</p>
+  </header>
+
+  <div class="card">
+    <h2>Voltage Drop Calculator</h2>
+    <div class="row">
+      <div><label>Conductor Material</label>
+        <select id="material">
+          <option value="copper">Copper</option>
+          <option value="aluminum">Aluminum</option>
+        </select>
+      </div>
+      <div><label>Wire Gauge (AWG)</label>
+        <select id="gauge">
+          <option value="14">14 AWG</option>
+          <option value="12">12 AWG</option>
+          <option value="10" selected>10 AWG</option>
+          <option value="8">8 AWG</option>
+          <option value="6">6 AWG</option>
+          <option value="4">4 AWG</option>
+          <option value="3">3 AWG</option>
+          <option value="2">2 AWG</option>
+          <option value="1">1 AWG</option>
+          <option value="0">1/0 AWG</option>
+          <option value="-1">2/0 AWG</option>
+          <option value="-2">3/0 AWG</option>
+          <option value="-3">4/0 AWG</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Current (Amps)</label><input type="number" id="amps" value="20" step="1"></div>
+      <div><label>One-Way Distance (ft)</label><input type="number" id="distance" value="100" step="10"></div>
+    </div>
+    <div class="row">
+      <div><label>System Voltage</label><input type="number" id="voltage" value="120" step="10"></div>
+      <div><label>Phase</label>
+        <select id="phase">
+          <option value="1">Single Phase</option>
+          <option value="3">Three Phase</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="calcDrop()">Calculate Voltage Drop</button>
+    <div id="dropResults" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rVdrop">-</div><div class="lbl">Voltage Drop (V)</div></div>
+        <div class="result-item"><div class="val" id="rVpct">-</div><div class="lbl">Drop Percentage</div></div>
+        <div class="result-item"><div class="val" id="rVend">-</div><div class="lbl">Voltage at Load (V)</div></div>
+        <div class="result-item"><div class="val" id="rPower">-</div><div class="lbl">Power Loss (W)</div></div>
+      </div>
+      <p id="dropNote" style="margin-top:12px; font-size:0.82rem; color:var(--muted);"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>AWG Reference Table</h2>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="showTable('copper',this)">Copper</button>
+      <button class="tab-btn" onclick="showTable('aluminum',this)">Aluminum</button>
+    </div>
+    <div class="table-wrap">
+      <table id="refTable"></table>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Wire Gauge and AWG</h2>
+    <p>American Wire Gauge (AWG) is the standard system for measuring wire diameter in North America. The gauge number is inversely proportional to diameter: a smaller AWG number means a thicker wire. Each 3-gauge decrease doubles the cross-sectional area, and each 6-gauge decrease doubles the diameter.</p>
+
+    <h3>Why Voltage Drop Matters</h3>
+    <p>As current flows through a conductor, the wire's resistance causes a voltage drop between the source and the load. The NEC recommends that total voltage drop not exceed 3% for branch circuits and 5% for feeders plus branch circuits combined. Excessive voltage drop causes motors to run hot, lights to dim, and equipment to malfunction.</p>
+
+    <h3>Voltage Drop Formula</h3>
+    <ul>
+      <li>Single Phase: Vd = 2 x I x R x L / 1000</li>
+      <li>Three Phase: Vd = 1.732 x I x R x L / 1000</li>
+    </ul>
+    <p>Where I is current in amps, R is resistance in ohms per 1000 feet, and L is one-way distance in feet.</p>
+
+    <h3>Copper vs Aluminum</h3>
+    <p>Copper has about 61% the resistance of aluminum for the same gauge. Aluminum is lighter and cheaper but requires a wire two sizes larger to carry the same current. Aluminum is common for utility feeders and large branch circuits. Copper is standard for most building wiring.</p>
+
+    <h3>Ampacity Basics</h3>
+    <p>Ampacity is the maximum current a wire can safely carry without exceeding its insulation temperature rating. It depends on wire size, insulation type, ambient temperature, and how many conductors share a raceway. The values in the reference table above are based on NEC Table 310.16 for 75C insulation (THWN/THHN) at 30C ambient.</p>
+  </div>
+
+  <footer>Free tool. Built for electricians and engineers.</footer>
+</div>
+<script>
+// AWG data: [awg label, diameter mils, area cmils, resistance ohms/1000ft copper, resistance ohms/1000ft aluminum, ampacity 75C copper, ampacity 75C aluminum]
+const awgData = [
+  ['14', 64.1, 4110, 3.14, 5.17, 20, 0],
+  ['12', 80.8, 6530, 1.98, 3.25, 25, 20],
+  ['10', 101.9, 10380, 1.24, 2.04, 35, 30],
+  ['8', 128.5, 16510, 0.778, 1.28, 50, 40],
+  ['6', 162.0, 26240, 0.491, 0.808, 65, 50],
+  ['4', 204.3, 41740, 0.308, 0.508, 85, 65],
+  ['3', 229.4, 52620, 0.245, 0.403, 100, 75],
+  ['2', 257.6, 66360, 0.194, 0.319, 115, 90],
+  ['1', 289.3, 83690, 0.154, 0.253, 130, 100],
+  ['1/0', 324.9, 105600, 0.122, 0.201, 150, 120],
+  ['2/0', 364.8, 133100, 0.0967, 0.159, 175, 135],
+  ['3/0', 409.6, 167800, 0.0766, 0.126, 200, 155],
+  ['4/0', 460.0, 211600, 0.0608, 0.100, 230, 180],
+];
+
+const gaugeToIndex = {'14':0,'12':1,'10':2,'8':3,'6':4,'4':5,'3':6,'2':7,'1':8,'0':9,'-1':10,'-2':11,'-3':12};
+
+function calcDrop() {
+  const mat = document.getElementById('material').value;
+  const gaugeVal = document.getElementById('gauge').value;
+  const amps = +document.getElementById('amps').value;
+  const dist = +document.getElementById('distance').value;
+  const volts = +document.getElementById('voltage').value;
+  const ph = +document.getElementById('phase').value;
+
+  const idx = gaugeToIndex[gaugeVal];
+  const r = mat === 'copper' ? awgData[idx][3] : awgData[idx][4]; // ohms/1000ft
+
+  const factor = ph === 3 ? 1.732 : 2;
+  const vdrop = factor * amps * r * dist / 1000;
+  const vpct = (vdrop / volts) * 100;
+  const vend = volts - vdrop;
+  const ploss = vdrop * amps;
+
+  document.getElementById('rVdrop').textContent = vdrop.toFixed(2);
+  document.getElementById('rVpct').textContent = vpct.toFixed(1) + '%';
+  document.getElementById('rVend').textContent = vend.toFixed(1);
+  document.getElementById('rPower').textContent = ploss.toFixed(0);
+  document.getElementById('dropResults').style.display = '';
+
+  let note = '';
+  if (vpct > 5) note = '⚠ Drop exceeds 5%. Consider a larger wire gauge or shorter run.';
+  else if (vpct > 3) note = '⚠ Drop exceeds 3% (NEC recommendation for branch circuits). May be acceptable as part of a combined feeder + branch run under 5%.';
+  else note = '✓ Voltage drop is within recommended limits.';
+  document.getElementById('dropNote').textContent = note;
+}
+
+function showTable(mat, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildTable(mat);
+}
+
+function buildTable(mat) {
+  const isCopper = mat === 'copper';
+  let html = '<thead><tr><th>AWG</th><th>Diameter (mils)</th><th>Area (cmils)</th><th>Resistance (Ω/1000ft)</th><th>Ampacity 75°C</th></tr></thead><tbody>';
+  for (const row of awgData) {
+    const r = isCopper ? row[3] : row[4];
+    const a = isCopper ? row[5] : row[6];
+    html += `<tr><td>${row[0]}</td><td>${row[1]}</td><td>${row[2].toLocaleString()}</td><td>${r}</td><td>${a > 0 ? a : '-'}</td></tr>`;
+  }
+  html += '</tbody>';
+  document.getElementById('refTable').innerHTML = html;
+}
+
+buildTable('copper');
+</script>
+</body>
+</html>

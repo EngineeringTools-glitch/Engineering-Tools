@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screw Thread Dimensions Calculator - UN &amp; Metric Thread Sizes</title>
+<meta name="description" content="Calculate screw thread dimensions for UN (UNC/UNF) and Metric threads. Major, minor, pitch diameter, tap drill size, clearance drill, and thread tolerances.">
+<meta property="og:title" content="Screw Thread Dimensions Calculator">
+<meta property="og:description" content="Free thread dimension calculator for UNC, UNF, and Metric threads. Major/minor/pitch diameter, tap drill, clearance drill.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .result-wide { background:var(--section-bg); padding:14px; border-radius:8px; margin-top:12px; }
+  .result-wide table { width:100%; font-size:0.82rem; border-collapse:collapse; }
+  .result-wide th { text-align:left; color:var(--muted); font-weight:500; padding:4px 8px; }
+  .result-wide td { padding:4px 8px; font-weight:600; }
+  .tabs { display:flex; gap:4px; margin-bottom:16px; }
+  .tab { flex:1; padding:10px; text-align:center; border:1px solid var(--border); border-radius:8px; cursor:pointer; font-size:0.9rem; font-weight:500; background:var(--section-bg); color:var(--muted); }
+  .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Screw Thread Dimensions Calculator</h1>
+    <p>Look up thread dimensions, tap drill sizes, and clearance drills for UN and Metric thread standards.</p>
+  </header>
+
+  <div class="card">
+    <div class="tabs">
+      <div class="tab active" onclick="switchStd('un')">UN (Inch)</div>
+      <div class="tab" onclick="switchStd('metric')">Metric</div>
+    </div>
+
+    <div id="unInputs">
+      <h2>Unified National Thread</h2>
+      <div class="row">
+        <div><label>Thread Size</label>
+          <select id="unSize" onchange="calcUN()">
+            <optgroup label="Numbered Sizes">
+              <option value="0-80">0-80 UNF</option><option value="1-64">1-64 UNC</option><option value="1-72">1-72 UNF</option>
+              <option value="2-56">2-56 UNC</option><option value="2-64">2-64 UNF</option>
+              <option value="3-48">3-48 UNC</option><option value="3-56">3-56 UNF</option>
+              <option value="4-40">4-40 UNC</option><option value="4-48">4-48 UNF</option>
+              <option value="5-40">5-40 UNC</option><option value="5-44">5-44 UNF</option>
+              <option value="6-32">6-32 UNC</option><option value="6-40">6-40 UNF</option>
+              <option value="8-32">8-32 UNC</option><option value="8-36">8-36 UNF</option>
+              <option value="10-24">10-24 UNC</option><option value="10-32">10-32 UNF</option>
+              <option value="12-24">12-24 UNC</option><option value="12-28">12-28 UNF</option>
+            </optgroup>
+            <optgroup label="Fractional Sizes">
+              <option value="1/4-20" selected>1/4-20 UNC</option><option value="1/4-28">1/4-28 UNF</option>
+              <option value="5/16-18">5/16-18 UNC</option><option value="5/16-24">5/16-24 UNF</option>
+              <option value="3/8-16">3/8-16 UNC</option><option value="3/8-24">3/8-24 UNF</option>
+              <option value="7/16-14">7/16-14 UNC</option><option value="7/16-20">7/16-20 UNF</option>
+              <option value="1/2-13">1/2-13 UNC</option><option value="1/2-20">1/2-20 UNF</option>
+              <option value="9/16-12">9/16-12 UNC</option><option value="9/16-18">9/16-18 UNF</option>
+              <option value="5/8-11">5/8-11 UNC</option><option value="5/8-18">5/8-18 UNF</option>
+              <option value="3/4-10">3/4-10 UNC</option><option value="3/4-16">3/4-16 UNF</option>
+              <option value="7/8-9">7/8-9 UNC</option><option value="7/8-14">7/8-14 UNF</option>
+              <option value="1-8">1-8 UNC</option><option value="1-12">1-12 UNF</option>
+              <option value="1-1/4-7">1-1/4-7 UNC</option>
+            </optgroup>
+          </select>
+        </div>
+        <div><label>Thread Class</label>
+          <select id="unClass"><option value="2">Class 2A/2B (Standard)</option><option value="3">Class 3A/3B (Precision)</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div id="metInputs" style="display:none">
+      <h2>ISO Metric Thread</h2>
+      <div class="row">
+        <div><label>Thread Size</label>
+          <select id="metSize" onchange="calcMetric()">
+            <optgroup label="Coarse Pitch">
+              <option value="M2-0.4">M2 x 0.4</option><option value="M2.5-0.45">M2.5 x 0.45</option>
+              <option value="M3-0.5">M3 x 0.5</option><option value="M4-0.7">M4 x 0.7</option>
+              <option value="M5-0.8" selected>M5 x 0.8</option><option value="M6-1">M6 x 1.0</option>
+              <option value="M8-1.25">M8 x 1.25</option><option value="M10-1.5">M10 x 1.5</option>
+              <option value="M12-1.75">M12 x 1.75</option><option value="M14-2">M14 x 2.0</option>
+              <option value="M16-2">M16 x 2.0</option><option value="M18-2.5">M18 x 2.5</option>
+              <option value="M20-2.5">M20 x 2.5</option><option value="M24-3">M24 x 3.0</option>
+              <option value="M30-3.5">M30 x 3.5</option><option value="M36-4">M36 x 4.0</option>
+            </optgroup>
+            <optgroup label="Fine Pitch">
+              <option value="M3-0.35">M3 x 0.35 Fine</option><option value="M4-0.5">M4 x 0.5 Fine</option>
+              <option value="M5-0.5">M5 x 0.5 Fine</option><option value="M6-0.75">M6 x 0.75 Fine</option>
+              <option value="M8-1">M8 x 1.0 Fine</option><option value="M10-1.25">M10 x 1.25 Fine</option>
+              <option value="M10-1">M10 x 1.0 Fine</option><option value="M12-1.25">M12 x 1.25 Fine</option>
+              <option value="M12-1">M12 x 1.0 Fine</option><option value="M14-1.5">M14 x 1.5 Fine</option>
+              <option value="M16-1.5">M16 x 1.5 Fine</option><option value="M20-1.5">M20 x 1.5 Fine</option>
+            </optgroup>
+          </select>
+        </div>
+        <div><label>Thread Class</label>
+          <select id="metClass"><option value="6g6H">6g/6H (Standard)</option><option value="4g5H">4g/5H (Close)</option></select>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate Dimensions</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rMajor">-</div><div class="lbl">Major Diameter</div></div>
+        <div class="result-item"><div class="val" id="rMinor">-</div><div class="lbl">Minor Diameter</div></div>
+        <div class="result-item"><div class="val" id="rPitch">-</div><div class="lbl">Pitch Diameter</div></div>
+        <div class="result-item"><div class="val" id="rTPI">-</div><div class="lbl" id="lTPI">Threads per Inch</div></div>
+      </div>
+      <div class="result-wide">
+        <table>
+          <tr><th>Tap Drill (75%)</th><td id="rTapDrill">-</td></tr>
+          <tr><th>Clearance Drill</th><td id="rClearDrill">-</td></tr>
+          <tr><th>Thread Height</th><td id="rThreadH">-</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Screw Thread Dimensions</h2>
+    <p>Screw threads are defined by three critical diameters: major (the outermost diameter), minor (the root diameter), and pitch (the effective diameter where the thread profile is half-width). These dimensions determine whether a bolt and nut will fit together, how strong the joint will be, and what tap drill to use.</p>
+
+    <h3>Thread Classes and Fits</h3>
+    <p>Thread classes define the allowance and tolerance for manufacturing. In the UN system, Class 2A/2B is the standard fit used for most general-purpose fasteners. Class 3A/3B is a tighter tolerance used where minimal play is needed, such as precision instrument assemblies. In the ISO metric system, 6g/6H is the standard equivalent, and 4g/5H provides a closer fit.</p>
+
+    <h3>UNC vs. UNF: When to Use Each</h3>
+    <ul>
+      <li><strong>UNC (Coarse):</strong> Default choice for general-purpose fastening. Easier to assemble, more tolerant of minor cross-threading, and faster to install. Better for softer materials like aluminum, cast iron, and plastics. Use UNC unless you have a specific reason for fine threads.</li>
+      <li><strong>UNF (Fine):</strong> Higher tensile strength for the same bolt size due to larger minor diameter. Better resistance to vibration loosening. Required when wall thickness is thin (more threads engage). Common in automotive, aerospace, and precision applications.</li>
+    </ul>
+
+    <h3>Coarse vs. Fine Pitch (Metric)</h3>
+    <p>The same principles apply to metric threads. Coarse pitch is the default and doesn't need to be specified on drawings (M10 means M10 x 1.5 coarse). Fine pitch must always be specified (M10 x 1.25 or M10 x 1.0). Fine pitch metric threads are common in automotive applications where vibration resistance matters.</p>
+
+    <h3>Thread Measurement: 3-Wire Method</h3>
+    <p>The most accurate way to measure pitch diameter without a thread micrometer is the 3-wire method. Three precision wires of a specific diameter are placed in the thread grooves, and the measurement over the wires is taken with a standard micrometer. The best wire size for a 60-degree thread is: Wire Diameter = 0.57735 / TPI (inch) or 0.57735 &times; Pitch (metric).</p>
+
+    <h3>Tap Drill Size</h3>
+    <p>The tap drill creates the hole that will be threaded. A 75% thread engagement is the most common specification, providing the best balance between thread strength and ease of tapping. Going beyond 75% adds minimal strength but drastically increases tapping force and tap breakage risk. The formula for tap drill size is: Tap Drill = Major Diameter - (1.0825 / TPI) for inch threads, or Tap Drill = Major Diameter - (1.0825 &times; Pitch) for metric threads, at 75% engagement.</p>
+  </div>
+
+  <footer>Free tool. Built for engineers and machinists.</footer>
+</div>
+<script>
+let std = 'un';
+
+function switchStd(s) {
+  std = s;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('unInputs').style.display = s === 'un' ? '' : 'none';
+  document.getElementById('metInputs').style.display = s === 'metric' ? '' : 'none';
+  document.getElementById('results').style.display = 'none';
+}
+
+// UN thread data: {size: [majorDia, TPI]}
+const unData = {
+  '0-80':[0.0600,80],'1-64':[0.0730,64],'1-72':[0.0730,72],
+  '2-56':[0.0860,56],'2-64':[0.0860,64],'3-48':[0.0990,48],'3-56':[0.0990,56],
+  '4-40':[0.1120,40],'4-48':[0.1120,48],'5-40':[0.1250,40],'5-44':[0.1250,44],
+  '6-32':[0.1380,32],'6-40':[0.1380,40],'8-32':[0.1640,32],'8-36':[0.1640,36],
+  '10-24':[0.1900,24],'10-32':[0.1900,32],'12-24':[0.2160,24],'12-28':[0.2160,28],
+  '1/4-20':[0.2500,20],'1/4-28':[0.2500,28],'5/16-18':[0.3125,18],'5/16-24':[0.3125,24],
+  '3/8-16':[0.3750,16],'3/8-24':[0.3750,24],'7/16-14':[0.4375,14],'7/16-20':[0.4375,20],
+  '1/2-13':[0.5000,13],'1/2-20':[0.5000,20],'9/16-12':[0.5625,12],'9/16-18':[0.5625,18],
+  '5/8-11':[0.6250,11],'5/8-18':[0.6250,18],'3/4-10':[0.7500,10],'3/4-16':[0.7500,16],
+  '7/8-9':[0.8750,9],'7/8-14':[0.8750,14],'1-8':[1.0000,8],'1-12':[1.0000,12],
+  '1-1/4-7':[1.2500,7]
+};
+
+function parseMetric(val) {
+  const parts = val.split('-');
+  const major = parseFloat(parts[0].replace('M',''));
+  const pitch = parseFloat(parts[1]);
+  return { major, pitch };
+}
+
+function calculate() {
+  if (std === 'un') calcUN();
+  else calcMetric();
+}
+
+function calcUN() {
+  const sel = document.getElementById('unSize').value;
+  const d = unData[sel];
+  if (!d) return;
+  const major = d[0], tpi = d[1];
+  const pitch = 1 / tpi;
+  const H = 0.866025 * pitch; // height of fundamental triangle
+  const minor = major - 1.0825 / tpi;
+  const pitchDia = major - 0.6495 / tpi;
+  const tapDrill75 = major - (1.0825 / tpi); // same as minor for 75%
+  const clearDrill = major + 0.015; // typical clearance
+
+  document.getElementById('rMajor').textContent = major.toFixed(4) + '"';
+  document.getElementById('rMinor').textContent = minor.toFixed(4) + '"';
+  document.getElementById('rPitch').textContent = pitchDia.toFixed(4) + '"';
+  document.getElementById('rTPI').textContent = tpi;
+  document.getElementById('lTPI').textContent = 'Threads per Inch';
+  document.getElementById('rTapDrill').textContent = tapDrill75.toFixed(4) + '" (' + (tapDrill75 * 25.4).toFixed(2) + 'mm)';
+  document.getElementById('rClearDrill').textContent = clearDrill.toFixed(4) + '" (' + (clearDrill * 25.4).toFixed(2) + 'mm)';
+  document.getElementById('rThreadH').textContent = (H * 5/8).toFixed(4) + '"';
+  document.getElementById('results').style.display = '';
+}
+
+function calcMetric() {
+  const sel = document.getElementById('metSize').value;
+  const { major, pitch } = parseMetric(sel);
+  const majorIn = major / 25.4;
+  const H = 0.866025 * pitch;
+  const minor = major - 1.0825 * pitch;
+  const pitchDia = major - 0.6495 * pitch;
+  const tapDrill = major - pitch; // simplified 75%
+  const clearDrill = major + 0.5;
+
+  document.getElementById('rMajor').textContent = major.toFixed(2) + 'mm';
+  document.getElementById('rMinor').textContent = minor.toFixed(2) + 'mm';
+  document.getElementById('rPitch').textContent = pitchDia.toFixed(2) + 'mm';
+  document.getElementById('rTPI').textContent = pitch.toFixed(2) + 'mm';
+  document.getElementById('lTPI').textContent = 'Thread Pitch';
+  document.getElementById('rTapDrill').textContent = tapDrill.toFixed(2) + 'mm (' + (tapDrill / 25.4).toFixed(4) + '")';
+  document.getElementById('rClearDrill').textContent = clearDrill.toFixed(1) + 'mm (' + (clearDrill / 25.4).toFixed(4) + '")';
+  document.getElementById('rThreadH').textContent = (H * 5 / 8).toFixed(3) + 'mm';
+  document.getElementById('results').style.display = '';
+}
+</script>
+</body>
+</html>

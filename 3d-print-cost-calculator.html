@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Print Cost Calculator - Free Online Tool for FDM Printing</title>
+<meta name="description" content="Calculate your true 3D printing cost per part. Includes material, electricity, machine depreciation, labor, and failure rate. Supports PLA, PETG, ABS, TPU, Nylon, and carbon fiber filaments.">
+<meta property="og:title" content="3D Print Cost Calculator">
+<meta property="og:description" content="Free calculator that breaks down the true cost of a 3D print: material, electricity, depreciation, labor, failure rate, and markup.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --border: #e5e7eb;
+    --input-bg: #f9fafb;
+    --success: #059669;
+    --warn: #d97706;
+    --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-light: #1e3a5f;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --section-bg: #162032;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+</style>
+<style>
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .icon {
+    font-size: 1.2rem;
+  }
+  .field {
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+  .field-row {
+    display: flex;
+    gap: 12px;
+  }
+  .field-row .field {
+    flex: 1;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .unit {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .help {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+</style>
+<style>
+  .results-card {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .results-card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.95rem;
+  }
+  .result-row:last-child {
+    border-bottom: none;
+  }
+  .result-row .label {
+    color: var(--muted);
+  }
+  .result-row .value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0 0;
+    margin-top: 8px;
+    border-top: 2px solid var(--accent);
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .result-total .value {
+    color: var(--accent);
+  }
+  .bar-chart {
+    margin-top: 20px;
+  }
+  .bar-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.82rem;
+  }
+  .bar-label {
+    width: 100px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .bar-track {
+    flex: 1;
+    height: 20px;
+    background: var(--section-bg);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 0 8px;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+  .bar-pct {
+    width: 44px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  .colors-0 { background: var(--accent); }
+  .colors-1 { background: var(--success); }
+  .colors-2 { background: var(--warn); }
+  .colors-3 { background: #8b5cf6; }
+  .colors-4 { background: #ec4899; }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 24px 0;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>3D Print Cost Calculator</h1>
+    <p>Calculate your true cost per print, including materials, electricity, wear, labor, and markup.</p>
+  </header>
+
+  <!-- Filament & Print -->
+  <div class="card">
+    <h2><span class="icon">🧵</span> Filament &amp; Print</h2>
+    <div class="field">
+      <label>Filament Type</label>
+      <select id="filamentType">
+        <option value="pla">PLA ($20/kg)</option>
+        <option value="petg">PETG ($25/kg)</option>
+        <option value="abs">ABS ($22/kg)</option>
+        <option value="tpu">TPU ($30/kg)</option>
+        <option value="asa">ASA ($28/kg)</option>
+        <option value="nylon">Nylon ($35/kg)</option>
+        <option value="cf_pla">Carbon Fiber PLA ($45/kg)</option>
+        <option value="cf_petg">Carbon Fiber PETG ($55/kg)</option>
+        <option value="cf_nylon">Carbon Fiber Nylon ($70/kg)</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+    <div class="field" id="customPriceRow" style="display:none;">
+      <label>Custom Filament Price <span class="unit">$/kg</span></label>
+      <input type="number" id="customPrice" value="25" min="0" step="0.01">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Filament Used <span class="unit">grams</span></label>
+        <input type="number" id="filamentGrams" value="50" min="0" step="1">
+        <p class="help">From your slicer estimate</p>
+      </div>
+      <div class="field">
+        <label>Print Time <span class="unit">hours</span></label>
+        <input type="number" id="printTime" value="3" min="0" step="0.25">
+        <p class="help">From your slicer estimate</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Machine Costs -->
+  <div class="card">
+    <h2><span class="icon">🖨️</span> Machine Costs</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Printer Cost <span class="unit">$</span></label>
+        <input type="number" id="printerCost" value="1000" min="0" step="1">
+      </div>
+      <div class="field">
+        <label>Expected Lifespan <span class="unit">print hours</span></label>
+        <input type="number" id="printerLifespan" value="5000" min="1" step="100">
+        <p class="help">Typical: 3000-10000 hrs</p>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Power Draw <span class="unit">watts</span></label>
+        <input type="number" id="powerDraw" value="200" min="0" step="10">
+        <p class="help">Average while printing</p>
+      </div>
+      <div class="field">
+        <label>Electricity Rate <span class="unit">$/kWh</span></label>
+        <input type="number" id="electricityRate" value="0.12" min="0" step="0.01">
+      </div>
+    </div>
+  </div>
+
+  <!-- Labor & Overhead -->
+  <div class="card">
+    <h2><span class="icon">⚙️</span> Labor &amp; Overhead</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Setup / Post-Processing <span class="unit">minutes</span></label>
+        <input type="number" id="laborMinutes" value="15" min="0" step="1">
+        <p class="help">Slicing, bed prep, cleanup, supports</p>
+      </div>
+      <div class="field">
+        <label>Labor Rate <span class="unit">$/hr</span></label>
+        <input type="number" id="laborRate" value="20" min="0" step="1">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Failure Rate <span class="unit">%</span></label>
+        <input type="number" id="failureRate" value="10" min="0" max="100" step="1">
+        <p class="help">% of prints that fail</p>
+      </div>
+      <div class="field">
+        <label>Profit Markup <span class="unit">%</span></label>
+        <input type="number" id="markup" value="50" min="0" step="5">
+        <p class="help">0% = at cost</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-card" id="resultsCard">
+    <h2>Cost Breakdown</h2>
+    <div class="result-row"><span class="label">Material</span><span class="value" id="resMaterial">$0.00</span></div>
+    <div class="result-row"><span class="label">Electricity</span><span class="value" id="resElectricity">$0.00</span></div>
+    <div class="result-row"><span class="label">Machine Depreciation</span><span class="value" id="resDepreciation">$0.00</span></div>
+    <div class="result-row"><span class="label">Labor</span><span class="value" id="resLabor">$0.00</span></div>
+    <div class="result-row"><span class="label">Failure Surcharge</span><span class="value" id="resFailure">$0.00</span></div>
+    <div class="result-row" style="border-bottom:none"><span class="label">Subtotal (at cost)</span><span class="value" id="resSubtotal">$0.00</span></div>
+    <div class="result-total">
+      <span>Sell Price (with markup)</span>
+      <span class="value" id="resTotal">$0.00</span>
+    </div>
+
+    <div class="bar-chart" id="barChart"></div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>How to Calculate 3D Printing Costs</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The true cost of a 3D print goes well beyond the price of a spool. Material is usually the most visible expense, but electricity, machine wear, labor, and failed prints all add up. This calculator breaks each one down so you can quote jobs accurately or understand what your prints actually cost.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Material Cost</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Your slicer (Bambu Studio, PrusaSlicer, Cura) estimates how many grams of filament a print uses. Multiply that by your cost per gram. A standard 1kg spool of PLA runs about $20-25, so roughly $0.02-0.025/g. Engineering materials like carbon fiber nylon can run $0.06-0.08/g.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Machine Depreciation</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Your printer will not last forever. Depreciation spreads the purchase price across its useful life. A $1,000 printer with a 5,000-hour lifespan costs $0.20 per print hour. This is the cost most hobbyists forget when quoting jobs.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Failure Rate</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Not every print succeeds. A 10% failure rate means 1 in 10 prints fails and wastes material, time, and electricity. If you are printing with reliable hardware (Bambu X1 Carbon, Prusa MK4), 5-10% is realistic. Trickier materials like TPU or nylon might push that to 15-20%.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Common Filament Prices (2024-2025)</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      PLA: $18-25/kg. PETG: $22-30/kg. ABS: $20-28/kg. TPU: $28-35/kg. ASA: $25-32/kg. Nylon: $30-45/kg. Carbon fiber composites: $40-80/kg. Prices vary by brand and retailer, but these ranges cover most popular options on Amazon and direct from manufacturers like Bambu, Hatchbox, and eSUN.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Pricing Your Prints for Sale</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      If you sell prints, the markup slider lets you add profit on top of your true costs. A 50% markup is a reasonable starting point for simple prints. Complex or engineering-grade prints (PETG, ABS, carbon fiber composites) can command 100-200% markup because of the material expertise and post-processing involved. Etsy sellers and local print shops typically charge 2x-3x material cost as a rough rule of thumb, but this calculator gives you a more accurate picture by accounting for all the hidden costs.
+    </p>
+  </div>
+
+  <footer>
+    <p>Free tool. Built for makers and small print shops.</p>
+  </footer>
+</div>
+
+<script>
+const filamentPrices = {
+  pla: 20, petg: 25, abs: 22, tpu: 30, asa: 28,
+  nylon: 35, cf_pla: 45, cf_petg: 55, cf_nylon: 70, custom: 25
+};
+
+const $ = id => document.getElementById(id);
+const fmt = n => '$' + n.toFixed(2);
+
+function calc() {
+  const type = $('filamentType').value;
+  const pricePerKg = type === 'custom' ? parseFloat($('customPrice').value) || 0 : filamentPrices[type];
+  const grams = parseFloat($('filamentGrams').value) || 0;
+  const printHrs = parseFloat($('printTime').value) || 0;
+  const printerCost = parseFloat($('printerCost').value) || 0;
+  const lifespan = parseFloat($('printerLifespan').value) || 1;
+  const watts = parseFloat($('powerDraw').value) || 0;
+  const elecRate = parseFloat($('electricityRate').value) || 0;
+  const laborMins = parseFloat($('laborMinutes').value) || 0;
+  const laborRate = parseFloat($('laborRate').value) || 0;
+  const failPct = parseFloat($('failureRate').value) || 0;
+  const markupPct = parseFloat($('markup').value) || 0;
+
+  const material = (grams / 1000) * pricePerKg;
+  const electricity = (watts / 1000) * printHrs * elecRate;
+  const depreciation = (printerCost / lifespan) * printHrs;
+  const labor = (laborMins / 60) * laborRate;
+  const baseCost = material + electricity + depreciation + labor;
+  const failureSurcharge = baseCost * (failPct / 100);
+  const subtotal = baseCost + failureSurcharge;
+  const total = subtotal * (1 + markupPct / 100);
+
+  $('resMaterial').textContent = fmt(material);
+  $('resElectricity').textContent = fmt(electricity);
+  $('resDepreciation').textContent = fmt(depreciation);
+  $('resLabor').textContent = fmt(labor);
+  $('resFailure').textContent = fmt(failureSurcharge);
+  $('resSubtotal').textContent = fmt(subtotal);
+  $('resTotal').textContent = fmt(total);
+
+  // Bar chart
+  const items = [
+    { label: 'Material', val: material, cls: 'colors-0' },
+    { label: 'Electricity', val: electricity, cls: 'colors-1' },
+    { label: 'Depreciation', val: depreciation, cls: 'colors-2' },
+    { label: 'Labor', val: labor, cls: 'colors-3' },
+    { label: 'Failure', val: failureSurcharge, cls: 'colors-4' }
+  ];
+  const maxVal = Math.max(...items.map(i => i.val), 0.01);
+  let html = '';
+  for (const item of items) {
+    const pct = subtotal > 0 ? ((item.val / subtotal) * 100) : 0;
+    const barW = (item.val / maxVal) * 100;
+    html += `<div class="bar-row">
+      <span class="bar-label">${item.label}</span>
+      <div class="bar-track"><div class="bar-fill ${item.cls}" style="width:${barW}%"></div></div>
+      <span class="bar-pct">${pct.toFixed(0)}%</span>
+    </div>`;
+  }
+  $('barChart').innerHTML = html;
+}
+
+$('filamentType').addEventListener('change', () => {
+  $('customPriceRow').style.display = $('filamentType').value === 'custom' ? '' : 'none';
+  calc();
+});
+
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calc));
+calc();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

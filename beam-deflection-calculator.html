@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beam Deflection Calculator - Simply Supported & Cantilever Beams</title>
+<meta name="description" content="Calculate beam deflection, bending stress, and shear force for simply supported and cantilever beams. Supports point loads, uniform loads, and common cross sections.">
+<meta property="og:title" content="Beam Deflection Calculator">
+<meta property="og:description" content="Free beam deflection calculator for simply supported and cantilever beams with point and uniform loads.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Beam Deflection Calculator</h1>
+    <p>Calculate max deflection, bending stress, and reactions for common beam configurations.</p>
+  </header>
+
+  <div class="card">
+    <h2>Beam Setup</h2>
+    <div class="row">
+      <div><label>Support Type</label>
+        <select id="support"><option value="simply">Simply Supported</option><option value="cantilever">Cantilever (Fixed-Free)</option></select>
+      </div>
+      <div><label>Load Type</label>
+        <select id="loadType"><option value="point-center">Point Load (Center)</option><option value="point-any">Point Load (Any Position)</option><option value="uniform">Uniform Distributed Load</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Beam Length (mm)</label><input type="number" id="length" value="1000"></div>
+      <div><label>Load (N)</label><input type="number" id="load" value="500"></div>
+    </div>
+    <div class="row" id="posRow" style="display:none">
+      <div><label>Load Position from Left (mm)</label><input type="number" id="loadPos" value="500"></div>
+      <div></div>
+    </div>
+    <div class="row">
+      <div><label>Cross Section</label>
+        <select id="section" onchange="toggleSection()">
+          <option value="rect">Rectangular</option><option value="circle">Circular</option><option value="tube">Round Tube</option><option value="ibeam">I-Beam</option>
+        </select>
+      </div>
+      <div><label>Material Modulus E (GPa)</label><input type="number" id="modulus" value="200" step="0.1"></div>
+    </div>
+    <div id="rectDims" class="row">
+      <div><label>Width (mm)</label><input type="number" id="width" value="25"></div>
+      <div><label>Height (mm)</label><input type="number" id="height" value="50"></div>
+    </div>
+    <div id="circDims" class="row" style="display:none">
+      <div><label>Diameter (mm)</label><input type="number" id="diameter" value="30"></div>
+      <div></div>
+    </div>
+    <div id="tubeDims" class="row" style="display:none">
+      <div><label>Outer Diameter (mm)</label><input type="number" id="outerD" value="30"></div>
+      <div><label>Inner Diameter (mm)</label><input type="number" id="innerD" value="24"></div>
+    </div>
+    <div id="ibeamDims" style="display:none">
+      <div class="row">
+        <div><label>Total Height (mm)</label><input type="number" id="ibH" value="100"></div>
+        <div><label>Flange Width (mm)</label><input type="number" id="ibB" value="50"></div>
+      </div>
+      <div class="row">
+        <div><label>Flange Thickness (mm)</label><input type="number" id="ibTf" value="8"></div>
+        <div><label>Web Thickness (mm)</label><input type="number" id="ibTw" value="5"></div>
+      </div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate Deflection</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rDeflection">-</div><div class="lbl">Max Deflection (mm)</div></div>
+        <div class="result-item"><div class="val" id="rStress">-</div><div class="lbl">Max Bending Stress (MPa)</div></div>
+        <div class="result-item"><div class="val" id="rMoment">-</div><div class="lbl">Max Bending Moment (N-mm)</div></div>
+        <div class="result-item"><div class="val" id="rInertia">-</div><div class="lbl">Moment of Inertia (mm⁴)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How Beam Deflection Works</h2>
+    <p>Beam deflection measures how much a structural member bends under load. Engineers calculate deflection to verify that beams, shafts, and other structural elements stay within acceptable limits, typically L/360 for floor beams or L/240 for roof members under common building codes.</p>
+
+    <h3>Key Formulas</h3>
+    <p>For a simply supported beam with a center point load:</p>
+    <ul>
+      <li>Max deflection: &delta; = PL&sup3; / 48EI</li>
+      <li>Max bending moment: M = PL / 4</li>
+    </ul>
+    <p>For a cantilever beam with an end point load:</p>
+    <ul>
+      <li>Max deflection: &delta; = PL&sup3; / 3EI</li>
+      <li>Max bending moment: M = PL</li>
+    </ul>
+
+    <h3>Moment of Inertia</h3>
+    <p>The moment of inertia (I) describes a cross section's resistance to bending. A taller beam has exponentially more stiffness because I scales with the cube of height. This is why I-beams are so efficient: material is concentrated at the flanges where it contributes the most to stiffness.</p>
+
+    <h3>Common Material Modulus Values</h3>
+    <ul>
+      <li>Steel: 200 GPa</li>
+      <li>Aluminum 6061: 69 GPa</li>
+      <li>Stainless Steel 304: 193 GPa</li>
+      <li>Titanium Grade 5: 114 GPa</li>
+      <li>Brass: 100 GPa</li>
+      <li>Cast Iron: 80-120 GPa</li>
+    </ul>
+
+    <h3>When Deflection Matters</h3>
+    <p>Excessive deflection can cause problems beyond structural failure: doors and windows that stick in building frames, vibration in machine tool structures that ruins surface finish, and misalignment in precision assemblies. Always check both stress and deflection, since a beam can be well within its stress limit while deflecting too far for the application.</p>
+  </div>
+
+  <footer>Free tool. Built for engineers and makers.</footer>
+</div>
+<script>
+document.getElementById('loadType').addEventListener('change', function() {
+  document.getElementById('posRow').style.display = this.value === 'point-any' ? '' : 'none';
+});
+
+function toggleSection() {
+  const s = document.getElementById('section').value;
+  document.getElementById('rectDims').style.display = s === 'rect' ? '' : 'none';
+  document.getElementById('circDims').style.display = s === 'circle' ? '' : 'none';
+  document.getElementById('tubeDims').style.display = s === 'tube' ? '' : 'none';
+  document.getElementById('ibeamDims').style.display = s === 'ibeam' ? '' : 'none';
+}
+
+function getI() {
+  const s = document.getElementById('section').value;
+  if (s === 'rect') {
+    const b = +document.getElementById('width').value, h = +document.getElementById('height').value;
+    return (b * Math.pow(h, 3)) / 12;
+  } else if (s === 'circle') {
+    const d = +document.getElementById('diameter').value;
+    return (Math.PI * Math.pow(d, 4)) / 64;
+  } else if (s === 'tube') {
+    const od = +document.getElementById('outerD').value, id = +document.getElementById('innerD').value;
+    return (Math.PI / 64) * (Math.pow(od, 4) - Math.pow(id, 4));
+  } else {
+    const H = +document.getElementById('ibH').value, B = +document.getElementById('ibB').value;
+    const tf = +document.getElementById('ibTf').value, tw = +document.getElementById('ibTw').value;
+    const hw = H - 2 * tf;
+    return (B * Math.pow(H, 3) - (B - tw) * Math.pow(hw, 3)) / 12;
+  }
+}
+
+function getC() {
+  const s = document.getElementById('section').value;
+  if (s === 'rect') return +document.getElementById('height').value / 2;
+  if (s === 'circle') return +document.getElementById('diameter').value / 2;
+  if (s === 'tube') return +document.getElementById('outerD').value / 2;
+  return +document.getElementById('ibH').value / 2;
+}
+
+function calculate() {
+  const sup = document.getElementById('support').value;
+  const lt = document.getElementById('loadType').value;
+  const L = +document.getElementById('length').value;
+  const P = +document.getElementById('load').value;
+  const E = +document.getElementById('modulus').value * 1000; // GPa to MPa
+  const I = getI();
+  const c = getC();
+  const a = +document.getElementById('loadPos').value || L / 2;
+
+  let deflection, moment;
+
+  if (sup === 'simply') {
+    if (lt === 'point-center') {
+      deflection = (P * Math.pow(L, 3)) / (48 * E * I);
+      moment = (P * L) / 4;
+    } else if (lt === 'point-any') {
+      const b = L - a;
+      deflection = (P * a * b * (Math.pow(L, 2) - Math.pow(a, 2) - Math.pow(b, 2))) / (6 * E * I * L);
+      if (deflection < 0) deflection = -deflection;
+      // Approximate max deflection
+      deflection = (P * Math.pow(b, 2) * Math.pow((3*L*L - 4*b*b), 0.5===0.5?1:1) ) / (48 * E * I);
+      // Better: use exact max deflection formula
+      deflection = (P * a * Math.pow(b, 2)) / (6 * E * I * L) * Math.sqrt((L*L - a*a - b*b < 0 ? 0 : L*L - a*a - b*b) || 1);
+      // Simplify: use standard off-center formula
+      const x = (a <= b) ? Math.sqrt((L*L - a*a)/3) : L - Math.sqrt((L*L - b*b)/3);
+      deflection = Math.abs((P * b * x) / (6 * E * I * L) * (L*L - b*b - x*x));
+      moment = (P * a * b) / L;
+    } else {
+      const w = P / L; // N/mm distributed
+      deflection = (5 * w * Math.pow(L, 4)) / (384 * E * I);
+      moment = (w * L * L) / 8;
+    }
+  } else { // cantilever
+    if (lt === 'uniform') {
+      const w = P / L;
+      deflection = (w * Math.pow(L, 4)) / (8 * E * I);
+      moment = (w * L * L) / 2;
+    } else {
+      deflection = (P * Math.pow(L, 3)) / (3 * E * I);
+      moment = P * L;
+    }
+  }
+
+  const stress = (moment * c) / I;
+
+  document.getElementById('rDeflection').textContent = deflection.toFixed(3);
+  document.getElementById('rStress').textContent = stress.toFixed(1);
+  document.getElementById('rMoment').textContent = moment.toLocaleString(undefined, {maximumFractionDigits: 0});
+  document.getElementById('rInertia').textContent = I.toLocaleString(undefined, {maximumFractionDigits: 0});
+  document.getElementById('results').style.display = '';
+}
+</script>
+</body>
+</html>

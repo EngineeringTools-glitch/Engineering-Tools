@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lathe Turning Speed & Feed Calculator - RPM, Feed Rate, MRR</title>
+<meta name="description" content="Calculate lathe RPM, feed rate (IPR/IPM), and material removal rate for turning operations. Supports carbide, HSS, and ceramic tooling with common material presets.">
+<meta property="og:title" content="Lathe Turning Speed & Feed Calculator">
+<meta property="og:description" content="Free turning calculator for lathe RPM, surface speed, feed rate, and MRR.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .note { background:var(--section-bg); border-radius:8px; padding:12px 16px; margin-top:12px; font-size:0.85rem; color:var(--muted); }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Lathe Turning Speed &amp; Feed Calculator</h1>
+    <p>Calculate RPM, feed rate, and material removal rate for CNC and manual lathe turning operations.</p>
+  </header>
+
+  <div class="card">
+    <h2>Workpiece &amp; Tool Setup</h2>
+    <div class="row">
+      <div><label>Material</label>
+        <select id="material" onchange="applyPreset()">
+          <option value="aluminum">Aluminum (6061)</option>
+          <option value="mild-steel">Mild Steel (1018/1045)</option>
+          <option value="stainless">Stainless Steel (304/316)</option>
+          <option value="cast-iron">Cast Iron</option>
+          <option value="titanium">Titanium (Grade 5)</option>
+          <option value="brass">Brass / Bronze</option>
+          <option value="plastic">Plastics / Delrin</option>
+          <option value="custom">Custom SFM</option>
+        </select>
+      </div>
+      <div><label>Tool Type</label>
+        <select id="toolType" onchange="applyPreset()">
+          <option value="carbide">Carbide Insert</option>
+          <option value="hss">HSS Tool</option>
+          <option value="ceramic">Ceramic Insert</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Workpiece Diameter (in)</label><input type="number" id="wpDia" value="2.0" step="0.0625" min="0.1"></div>
+      <div><label>Operation</label>
+        <select id="operation" onchange="applyPreset()">
+          <option value="roughing">Roughing</option>
+          <option value="finishing">Finishing</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Surface Speed SFM</label><input type="number" id="sfm" value="600" min="1"></div>
+      <div><label>Feed Rate IPR (in/rev)</label><input type="number" id="ipr" value="0.010" step="0.001" min="0.001"></div>
+    </div>
+    <div class="row">
+      <div><label>Depth of Cut (in)</label><input type="number" id="doc" value="0.100" step="0.005" min="0.001"></div>
+      <div>&nbsp;</div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rRPM">-</div><div class="lbl">Spindle RPM</div></div>
+        <div class="result-item"><div class="val" id="rIPM">-</div><div class="lbl">Feed Rate (in/min)</div></div>
+        <div class="result-item"><div class="val" id="rMRR">-</div><div class="lbl">MRR (in&sup3;/min)</div></div>
+        <div class="result-item"><div class="val" id="rSFMcheck">-</div><div class="lbl">Actual SFM</div></div>
+      </div>
+      <div id="notes" class="note" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How Lathe Turning Speed &amp; Feed Calculations Work</h2>
+    <p>Turning on a lathe is fundamentally different from milling. In turning, the workpiece rotates while the tool remains mostly stationary, feeding along or into the spinning part. This means the RPM depends on the workpiece diameter, not the tool diameter, and larger diameters require lower RPM to maintain the same surface speed.</p>
+
+    <h3>RPM Formula for Turning</h3>
+    <ul><li>RPM = (SFM &times; 12) / (&pi; &times; Workpiece Diameter)</li></ul>
+    <p>SFM (Surface Feet per Minute) represents the ideal cutting speed for a given material and tool combination. The same material requires different SFM values depending on whether you use carbide, HSS, or ceramic tooling. Carbide inserts typically run 2-4 times faster than HSS, and ceramic inserts can go even faster on suitable materials like cast iron.</p>
+
+    <h3>Feed Rate: IPR vs. IPM</h3>
+    <ul>
+      <li>IPR = Inches Per Revolution (how far the tool advances per spindle revolution)</li>
+      <li>IPM = RPM &times; IPR (the linear feed speed in inches per minute)</li>
+    </ul>
+    <p>IPR is the standard way machinists specify turning feed rates. Roughing operations use higher IPR values (0.010-0.020 in/rev) for fast material removal, while finishing operations use lighter feeds (0.003-0.008 in/rev) for better surface finish. The relationship between feed rate and surface finish is direct: doubling the feed rate roughly quadruples the theoretical surface roughness.</p>
+
+    <h3>Material Removal Rate</h3>
+    <ul><li>MRR = 12 &times; SFM &times; DOC &times; IPR</li></ul>
+    <p>MRR tells you the volume of material removed per minute. Higher MRR means shorter cycle times, but requires adequate machine rigidity and spindle horsepower. A good rule of thumb is 1 HP per cubic inch per minute for steel.</p>
+
+    <h3>Roughing vs. Finishing Parameters</h3>
+    <p>Roughing aims to remove material as fast as possible. Use maximum safe depth of cut (typically 0.050-0.200 in), higher feed rates, and moderate surface speeds. Finishing prioritizes surface quality and dimensional accuracy. Use light depth of cut (0.005-0.030 in), low feed rates, and higher surface speeds. Many CNC lathes use Constant Surface Speed (CSS) mode, which automatically adjusts RPM as the workpiece diameter changes during facing operations, maintaining consistent cutting conditions.</p>
+
+    <h3>Typical SFM Ranges for Turning (Carbide)</h3>
+    <ul>
+      <li>Aluminum: 600-1000 SFM</li>
+      <li>Mild Steel: 400-600 SFM</li>
+      <li>Stainless Steel: 200-350 SFM</li>
+      <li>Cast Iron: 250-400 SFM</li>
+      <li>Titanium: 100-200 SFM</li>
+      <li>Brass/Bronze: 600-800 SFM</li>
+      <li>Plastics: 500-1000 SFM</li>
+    </ul>
+
+    <h3>Insert Selection for Turning</h3>
+    <p>The insert nose radius directly affects both surface finish and cutting forces. A larger nose radius (0.032-0.062 in) produces better surface finish but requires more rigidity. Smaller radii (0.008-0.016 in) work better for finishing small diameters and intricate profiles. Common insert shapes include C-type (80&deg; diamond) for general turning, D-type (55&deg; diamond) for profiling, and V-type (35&deg; diamond) for tight contours.</p>
+  </div>
+
+  <footer>Free tool. Built for engineers and machinists.</footer>
+</div>
+<script>
+const presets = {
+  'aluminum':    { carbide:{sfm:800,r_ipr:0.012,f_ipr:0.005}, hss:{sfm:300,r_ipr:0.010,f_ipr:0.004}, ceramic:{sfm:1500,r_ipr:0.010,f_ipr:0.004} },
+  'mild-steel':  { carbide:{sfm:500,r_ipr:0.010,f_ipr:0.005}, hss:{sfm:100,r_ipr:0.008,f_ipr:0.004}, ceramic:{sfm:900,r_ipr:0.008,f_ipr:0.003} },
+  'stainless':   { carbide:{sfm:275,r_ipr:0.008,f_ipr:0.004}, hss:{sfm:60, r_ipr:0.006,f_ipr:0.003}, ceramic:{sfm:600,r_ipr:0.006,f_ipr:0.003} },
+  'cast-iron':   { carbide:{sfm:325,r_ipr:0.012,f_ipr:0.005}, hss:{sfm:80, r_ipr:0.010,f_ipr:0.004}, ceramic:{sfm:800,r_ipr:0.010,f_ipr:0.004} },
+  'titanium':    { carbide:{sfm:150,r_ipr:0.006,f_ipr:0.003}, hss:{sfm:40, r_ipr:0.005,f_ipr:0.002}, ceramic:{sfm:300,r_ipr:0.005,f_ipr:0.002} },
+  'brass':       { carbide:{sfm:700,r_ipr:0.012,f_ipr:0.005}, hss:{sfm:200,r_ipr:0.010,f_ipr:0.004}, ceramic:{sfm:900,r_ipr:0.010,f_ipr:0.004} },
+  'plastic':     { carbide:{sfm:800,r_ipr:0.015,f_ipr:0.006}, hss:{sfm:400,r_ipr:0.012,f_ipr:0.005}, ceramic:{sfm:800,r_ipr:0.012,f_ipr:0.005} },
+};
+
+function applyPreset() {
+  const mat = document.getElementById('material').value;
+  const tool = document.getElementById('toolType').value;
+  const op = document.getElementById('operation').value;
+  if (mat === 'custom') return;
+  const p = presets[mat][tool];
+  document.getElementById('sfm').value = p.sfm;
+  document.getElementById('ipr').value = op === 'roughing' ? p.r_ipr : p.f_ipr;
+  document.getElementById('doc').value = op === 'roughing' ? '0.100' : '0.015';
+}
+
+function calculate() {
+  const dia = +document.getElementById('wpDia').value;
+  const sfm = +document.getElementById('sfm').value;
+  const ipr = +document.getElementById('ipr').value;
+  const doc = +document.getElementById('doc').value;
+
+  const rpm = (sfm * 12) / (Math.PI * dia);
+  const ipm = rpm * ipr;
+  const mrr = 12 * sfm * doc * ipr; // simplified MRR for turning
+  const actualSFM = (Math.PI * dia * rpm) / 12;
+
+  document.getElementById('rRPM').textContent = Math.round(rpm).toLocaleString();
+  document.getElementById('rIPM').textContent = ipm.toFixed(1);
+  document.getElementById('rMRR').textContent = mrr.toFixed(2);
+  document.getElementById('rSFMcheck').textContent = Math.round(actualSFM);
+  document.getElementById('results').style.display = '';
+
+  // Notes
+  let notes = [];
+  if (rpm > 6000) notes.push('⚠ RPM exceeds typical lathe max (most top out at 4000-6000).');
+  if (doc > 0.200) notes.push('⚠ Deep cut — ensure adequate rigidity and horsepower.');
+  const notesEl = document.getElementById('notes');
+  if (notes.length) { notesEl.innerHTML = notes.join('<br>'); notesEl.style.display=''; }
+  else { notesEl.style.display='none'; }
+}
+
+applyPreset();
+</script>
+</body>
+</html>

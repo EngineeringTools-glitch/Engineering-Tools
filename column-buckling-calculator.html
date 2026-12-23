@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Column Buckling Calculator - Euler Critical Load & Slenderness Ratio</title>
+<meta name="description" content="Free column buckling calculator using Euler's formula. Calculate critical buckling load, slenderness ratio, and Euler stress for round, square, tube, and I-beam columns with various end conditions.">
+<meta property="og:title" content="Column Buckling Calculator">
+<meta property="og:description" content="Calculate Euler critical buckling load and slenderness ratio for columns. Supports 6 cross sections and 4 end conditions.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --border: #e5e7eb;
+    --input-bg: #f9fafb;
+    --success: #059669;
+    --warn: #d97706;
+    --section-bg: #f1f5f9;
+    --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-light: #1e3a5f;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --section-bg: #162032;
+      --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+</style>
+<style>
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+</style>
+<style>
+  .results-card {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .results-card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .result-box {
+    background: var(--section-bg);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .result-box .label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .result-box .value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-box .secondary {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .result-box.full { grid-column: 1 / -1; }
+  .note-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+  .note-warn { background: #fef3c7; color: #92400e; }
+  @media (prefers-color-scheme: dark) {
+    .note-warn { background: #422006; color: var(--warn); }
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  tr:last-child td { border-bottom: none; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 24px 0;
+  }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Column Buckling Calculator</h1>
+    <p>Calculate Euler critical buckling load, slenderness ratio, and effective length for structural columns.</p>
+  </header>
+
+  <div class="card">
+    <h2><span class="icon">🏗️</span> Column Properties</h2>
+    <div class="field">
+      <label>End Condition</label>
+      <select id="endCondition">
+        <option value="1.0">Pinned-Pinned (K = 1.0)</option>
+        <option value="2.0">Fixed-Free / Cantilever (K = 2.0)</option>
+        <option value="0.7">Fixed-Pinned (K = 0.7)</option>
+        <option value="0.5">Fixed-Fixed (K = 0.5)</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Column Length <span class="unit">(in)</span></label>
+        <input type="number" id="length" value="120" step="any">
+      </div>
+      <div class="field">
+        <label>Modulus of Elasticity <span class="unit">(psi)</span></label>
+        <input type="number" id="modulus" value="29000000" step="any">
+        <div class="help">Steel: 29×10⁶ | Aluminum: 10×10⁶</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Yield Strength <span class="unit">(psi)</span></label>
+      <input type="number" id="yieldStrength" value="36000" step="any">
+      <div class="help">A36 Steel: 36,000 | 6061-T6 Al: 40,000</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">📐</span> Cross Section</h2>
+    <div class="field">
+      <label>Shape</label>
+      <select id="shape">
+        <option value="roundSolid">Round Solid</option>
+        <option value="roundTube">Round Tube</option>
+        <option value="squareSolid">Square Solid</option>
+        <option value="squareTube">Square Tube</option>
+        <option value="rectangle">Rectangle</option>
+        <option value="ibeam">I-Beam</option>
+      </select>
+    </div>
+    <div id="dimInputs"></div>
+  </div>
+
+  <div class="results-card">
+    <h2>Results</h2>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">Critical Buckling Load (Pcr)</div>
+        <div class="value" id="pcr">—</div>
+        <div class="secondary" id="pcrSec"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Slenderness Ratio (KL/r)</div>
+        <div class="value" id="slenderness">—</div>
+        <div class="secondary" id="slenderClass"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Euler Stress (σcr)</div>
+        <div class="value" id="eulerStress">—</div>
+        <div class="secondary" id="eulerSec"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Moment of Inertia (I)</div>
+        <div class="value" id="moi">—</div>
+        <div class="secondary" id="moiSec"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Effective Length (KL)</div>
+        <div class="value" id="effLength">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Radius of Gyration (r)</div>
+        <div class="value" id="radius">—</div>
+      </div>
+    </div>
+    <div class="note-box note-info" id="noteBox" style="display:none;"></div>
+    <div class="note-box note-warn" id="warnBox" style="display:none;"></div>
+  </div>
+
+  <!-- Reference Table -->
+  <div class="card">
+    <h2>Effective Length Factor (K) Reference</h2>
+    <table>
+      <thead><tr><th>End Condition</th><th>K Factor</th><th>Effective Length</th><th>Use Case</th></tr></thead>
+      <tbody>
+        <tr><td>Pinned-Pinned</td><td>1.0</td><td>L</td><td>Truss members, bracing</td></tr>
+        <tr><td>Fixed-Free (Cantilever)</td><td>2.0</td><td>2L</td><td>Flag poles, antenna masts</td></tr>
+        <tr><td>Fixed-Pinned</td><td>0.7</td><td>0.7L</td><td>Columns with partial restraint</td></tr>
+        <tr><td>Fixed-Fixed</td><td>0.5</td><td>0.5L</td><td>Columns in rigid frames</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>Understanding Column Buckling</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Column buckling is a failure mode where a slender structural member under compressive load suddenly deflects laterally instead of crushing. Unlike material failure, buckling is a stability failure — the column may buckle at a stress well below the material's yield strength. This makes buckling the controlling failure mode for long, thin columns, and it is one of the most important checks in structural engineering.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Euler's Critical Load Formula</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      <strong>Pcr = π²EI / (KL)²</strong><br>
+      Where E is the modulus of elasticity, I is the minimum moment of inertia of the cross section, K is the effective length factor based on end conditions, and L is the actual length of the column. The product KL is called the effective length, and it represents the equivalent length of a pinned-pinned column that would buckle at the same load. Euler's formula is accurate for long, slender columns where the critical stress is below the material's proportional limit.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Euler vs. Johnson Formula</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Euler's formula predicts infinite strength for very short columns, which is unrealistic. For intermediate-length columns where the critical stress exceeds half the yield strength, the Johnson parabolic formula gives a more accurate prediction: Pcr = A[Fy - (Fy²/4π²E)(KL/r)²]. The transition between Euler and Johnson occurs at a slenderness ratio of √(2π²E/Fy). This calculator identifies which regime your column falls in and warns you if the Euler formula may overestimate capacity.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Slenderness Ratio</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The slenderness ratio KL/r is the most important parameter in column design. It is the ratio of effective length to the radius of gyration (r = √(I/A)). Columns with KL/r above approximately 120 are considered long columns where Euler buckling governs. Those between about 40 and 120 are intermediate columns where inelastic buckling applies. Columns below 40 are short and typically fail by material yielding or crushing rather than buckling. Most building codes limit the slenderness ratio to 200 for main members and 300 for secondary members.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Design Safety Factors</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      In practice, designers never load a column to its critical buckling load. The AISC Steel Construction Manual uses a factor of safety of 1.67 for ASD (Allowable Stress Design) and a resistance factor of 0.9 for LRFD (Load and Resistance Factor Design). Initial imperfections, residual stresses from manufacturing, eccentric loading, and material variability all reduce the actual buckling capacity below the theoretical Euler prediction. Always apply appropriate safety factors per your governing code.
+    </p>
+  </div>
+
+  <footer>
+    <p>Calculated using Euler's formula Pcr = π²EI/(KL)². Values are theoretical — apply appropriate safety factors per your design code.</p>
+    <p style="margin-top:4px;">Free tools for the engineering community.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const shapeFields = {
+  roundSolid: [{id:'dia',label:'Diameter',val:'3'}],
+  roundTube: [{id:'od',label:'Outside Diameter',val:'4'},{id:'id',label:'Inside Diameter',val:'3.5'}],
+  squareSolid: [{id:'side',label:'Side Length',val:'3'}],
+  squareTube: [{id:'outer',label:'Outer Side',val:'4'},{id:'wall',label:'Wall Thickness',val:'0.25'}],
+  rectangle: [{id:'width',label:'Width (b)',val:'2'},{id:'height',label:'Height (h)',val:'4'}],
+  ibeam: [{id:'bf',label:'Flange Width (bf)',val:'6'},{id:'tf',label:'Flange Thickness (tf)',val:'0.5'},{id:'d',label:'Total Depth (d)',val:'8'},{id:'tw',label:'Web Thickness (tw)',val:'0.3'}]
+};
+
+function buildInputs() {
+  const shape = $('shape').value;
+  const fields = shapeFields[shape];
+  let html = '<div class="field-row" style="flex-wrap:wrap;">';
+  fields.forEach(f => {
+    html += `<div class="field" style="min-width:140px;">
+      <label>${f.label} <span class="unit">(in)</span></label>
+      <input type="number" id="${f.id}" value="${f.val}" step="any">
+    </div>`;
+  });
+  html += '</div>';
+  $('dimInputs').innerHTML = html;
+  $('dimInputs').querySelectorAll('input').forEach(el => el.addEventListener('input', calc));
+  calc();
+}
+
+function getIandA(shape) {
+  let I, A;
+  switch(shape) {
+    case 'roundSolid': {
+      const d = parseFloat($('dia').value);
+      I = Math.PI * Math.pow(d, 4) / 64;
+      A = Math.PI * d * d / 4;
+      break;
+    }
+    case 'roundTube': {
+      const D = parseFloat($('od').value);
+      const di = parseFloat($('id').value);
+      I = Math.PI * (Math.pow(D, 4) - Math.pow(di, 4)) / 64;
+      A = Math.PI * (D * D - di * di) / 4;
+      break;
+    }
+    case 'squareSolid': {
+      const s = parseFloat($('side').value);
+      I = Math.pow(s, 4) / 12;
+      A = s * s;
+      break;
+    }
+    case 'squareTube': {
+      const o = parseFloat($('outer').value);
+      const w = parseFloat($('wall').value);
+      const inner = o - 2 * w;
+      I = (Math.pow(o, 4) - Math.pow(inner, 4)) / 12;
+      A = o * o - inner * inner;
+      break;
+    }
+    case 'rectangle': {
+      const b = parseFloat($('width').value);
+      const h = parseFloat($('height').value);
+      const Ix = b * Math.pow(h, 3) / 12;
+      const Iy = h * Math.pow(b, 3) / 12;
+      I = Math.min(Ix, Iy); // buckling about weak axis
+      A = b * h;
+      break;
+    }
+    case 'ibeam': {
+      const bf = parseFloat($('bf').value);
+      const tf = parseFloat($('tf').value);
+      const d = parseFloat($('d').value);
+      const tw = parseFloat($('tw').value);
+      const hw = d - 2 * tf;
+      const Ix = (bf * Math.pow(d, 3) - (bf - tw) * Math.pow(hw, 3)) / 12;
+      const Iy = (2 * tf * Math.pow(bf, 3) + hw * Math.pow(tw, 3)) / 12;
+      I = Math.min(Ix, Iy);
+      A = 2 * bf * tf + hw * tw;
+      break;
+    }
+  }
+  return { I, A };
+}
+
+function fmt(n, dec) {
+  if (n >= 1e6) return (n / 1e6).toFixed(dec || 2) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(dec || 1) + 'k';
+  return n.toFixed(dec || 2);
+}
+
+function calc() {
+  const K = parseFloat($('endCondition').value);
+  const L = parseFloat($('length').value);
+  const E = parseFloat($('modulus').value);
+  const Fy = parseFloat($('yieldStrength').value);
+  const shape = $('shape').value;
+
+  if (!L || !E || isNaN(K)) return;
+
+  const { I, A } = getIandA(shape);
+  if (!I || !A || I <= 0 || A <= 0) return;
+
+  const KL = K * L;
+  const r = Math.sqrt(I / A);
+  const slenderness = KL / r;
+  const Pcr = Math.PI * Math.PI * E * I / (KL * KL);
+  const sigCr = Pcr / A;
+
+  // Transition slenderness
+  const Cc = Math.sqrt(2 * Math.PI * Math.PI * E / Fy);
+
+  $('pcr').textContent = fmt(Pcr, 0) + ' lb';
+  $('pcrSec').textContent = (Pcr / 1000).toFixed(1) + ' kips | ' + (Pcr * 4.44822 / 1000).toFixed(1) + ' kN';
+  $('slenderness').textContent = slenderness.toFixed(1);
+  $('eulerStress').textContent = fmt(sigCr, 0) + ' psi';
+  $('eulerSec').textContent = (sigCr / 1000).toFixed(1) + ' ksi | ' + (sigCr * 0.00689476).toFixed(1) + ' MPa';
+  $('moi').textContent = I.toFixed(4) + ' in⁴';
+  $('moiSec').textContent = 'Area: ' + A.toFixed(3) + ' in²';
+  $('effLength').textContent = KL.toFixed(1) + ' in';
+  $('radius').textContent = r.toFixed(3) + ' in';
+
+  // Classify column
+  let cls;
+  if (slenderness > 120) cls = 'Long Column (Euler governs)';
+  else if (slenderness > 40) cls = 'Intermediate Column';
+  else cls = 'Short Column (yielding governs)';
+  $('slenderClass').textContent = cls;
+
+  // Notes
+  const noteBox = $('noteBox');
+  const warnBox = $('warnBox');
+
+  if (sigCr > Fy) {
+    warnBox.style.display = 'block';
+    warnBox.textContent = '⚠️ Euler stress (' + (sigCr/1000).toFixed(1) + ' ksi) exceeds yield strength (' + (Fy/1000).toFixed(1) + ' ksi). Euler\'s formula overestimates capacity for this column. Use Johnson\'s parabolic formula or your code\'s inelastic buckling equations for a more accurate prediction.';
+    noteBox.style.display = 'none';
+  } else {
+    warnBox.style.display = 'none';
+    const fos = Pcr > 0 ? (sigCr / Fy) : 0;
+    noteBox.style.display = 'block';
+    noteBox.textContent = 'ℹ️ Euler stress is ' + (fos * 100).toFixed(0) + '% of yield. Transition slenderness (Cc) = ' + Cc.toFixed(1) + '. AISC recommends FOS = 1.67 (ASD) → allowable load ≈ ' + fmt(Pcr / 1.67, 0) + ' lb.';
+  }
+}
+
+$('shape').addEventListener('change', buildInputs);
+document.querySelectorAll('select, input').forEach(el => el.addEventListener('input', calc));
+buildInputs();
+</script>
+</body>
+</html>

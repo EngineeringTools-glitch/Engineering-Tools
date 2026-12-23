@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hydraulic & Pneumatic Cylinder Force Calculator</title>
+<meta name="description" content="Calculate push and pull force for hydraulic and pneumatic cylinders. Input bore, rod diameter, and pressure to get extension and retraction force, flow, and speed.">
+<meta property="og:title" content="Cylinder Force Calculator">
+<meta property="og:description" content="Free hydraulic and pneumatic cylinder force calculator. Push force, pull force, speed, and flow rate.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Cylinder Force Calculator</h1>
+    <p>Push and pull force for hydraulic and pneumatic cylinders.</p>
+  </header>
+
+  <div class="card">
+    <h2>Cylinder Specs</h2>
+    <div class="row">
+      <div><label>System Type</label>
+        <select id="sysType" onchange="updateUnits()">
+          <option value="hydraulic">Hydraulic</option>
+          <option value="pneumatic">Pneumatic</option>
+        </select>
+      </div>
+      <div><label>Operating Pressure (<span id="pUnit">PSI</span>)</label><input type="number" id="pressure" value="3000" step="10"></div>
+    </div>
+    <div class="row">
+      <div><label>Bore Diameter (in)</label><input type="number" id="bore" value="3" step="0.125"></div>
+      <div><label>Rod Diameter (in)</label><input type="number" id="rod" value="1.5" step="0.125"></div>
+    </div>
+    <div class="row">
+      <div><label>Stroke Length (in)</label><input type="number" id="stroke" value="12" step="0.25"></div>
+      <div><label>Flow Rate (GPM)</label><input type="number" id="flow" value="5" step="0.5"></div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate Force</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rPush">-</div><div class="lbl">Push Force (lbs)</div></div>
+        <div class="result-item"><div class="val" id="rPull">-</div><div class="lbl">Pull Force (lbs)</div></div>
+        <div class="result-item"><div class="val" id="rExtSpd">-</div><div class="lbl">Extension Speed (in/sec)</div></div>
+        <div class="result-item"><div class="val" id="rRetSpd">-</div><div class="lbl">Retraction Speed (in/sec)</div></div>
+        <div class="result-item"><div class="val" id="rBoreArea">-</div><div class="lbl">Bore Area (in²)</div></div>
+        <div class="result-item"><div class="val" id="rAnnArea">-</div><div class="lbl">Annular Area (in²)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How Cylinder Force Calculations Work</h2>
+    <p>Hydraulic and pneumatic cylinders convert fluid pressure into linear force. The force output depends on two things: the system pressure and the piston area. The basic formula is simply Force = Pressure x Area.</p>
+
+    <h3>Push vs Pull Force</h3>
+    <p>On extension (push), pressure acts on the full bore area. On retraction (pull), the rod takes up part of the piston, so pressure acts on the smaller annular area (bore area minus rod area). This means retraction force is always less than extension force for the same pressure.</p>
+    <ul>
+      <li>Push Force = Pressure x (&pi;/4) x Bore&sup2;</li>
+      <li>Pull Force = Pressure x (&pi;/4) x (Bore&sup2; - Rod&sup2;)</li>
+    </ul>
+
+    <h3>Cylinder Speed</h3>
+    <p>Speed depends on how fast fluid fills the cylinder. At a given flow rate (GPM), extension is slower than retraction because the bore side holds more volume than the rod side. Speed = (Flow x 231) / (60 x Area), where 231 converts gallons to cubic inches.</p>
+
+    <h3>Common Bore Sizes</h3>
+    <p>Standard hydraulic cylinder bores (NFPA): 1.5", 2", 2.5", 3", 3.25", 4", 5", 6", 7", 8", 10", 12", 14". Standard rod diameters are typically 50-70% of bore diameter for balanced speed ratios.</p>
+
+    <h3>Hydraulic vs Pneumatic</h3>
+    <p>Hydraulic systems typically run at 1,500 to 5,000 PSI and produce high force. Pneumatic systems run at 60 to 120 PSI and are better for lighter, faster applications. The same formulas apply to both, only the pressures differ.</p>
+  </div>
+
+  <footer>Free tool. Built for engineers and technicians.</footer>
+</div>
+<script>
+function updateUnits() {
+  const sys = document.getElementById('sysType').value;
+  if (sys === 'pneumatic') {
+    document.getElementById('pressure').value = 80;
+  } else {
+    document.getElementById('pressure').value = 3000;
+  }
+}
+
+function calculate() {
+  const P = +document.getElementById('pressure').value;
+  const bore = +document.getElementById('bore').value;
+  const rod = +document.getElementById('rod').value;
+  const stroke = +document.getElementById('stroke').value;
+  const gpm = +document.getElementById('flow').value;
+
+  const boreArea = (Math.PI / 4) * bore * bore;
+  const rodArea = (Math.PI / 4) * rod * rod;
+  const annularArea = boreArea - rodArea;
+
+  const pushForce = P * boreArea;
+  const pullForce = P * annularArea;
+
+  // Speed: GPM to in³/sec = GPM * 231 / 60
+  const flowInSec = (gpm * 231) / 60;
+  const extSpeed = flowInSec / boreArea;
+  const retSpeed = flowInSec / annularArea;
+
+  document.getElementById('rPush').textContent = Math.round(pushForce).toLocaleString();
+  document.getElementById('rPull').textContent = Math.round(pullForce).toLocaleString();
+  document.getElementById('rExtSpd').textContent = extSpeed.toFixed(2);
+  document.getElementById('rRetSpd').textContent = retSpeed.toFixed(2);
+  document.getElementById('rBoreArea').textContent = boreArea.toFixed(3);
+  document.getElementById('rAnnArea').textContent = annularArea.toFixed(3);
+  document.getElementById('results').style.display = '';
+}
+</script>
+</body>
+</html>

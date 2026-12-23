@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engine Displacement Calculator - Cubic Inches, Liters, CC</title>
+<meta name="description" content="Free engine displacement calculator. Calculate engine size in cubic inches, liters, and cc from bore, stroke, and cylinder count. Includes presets for popular engines like LS, SBC 350, Coyote, and 2JZ.">
+<meta property="og:title" content="Engine Displacement Calculator - Cubic Inches, Liters, CC">
+<meta property="og:description" content="Calculate engine displacement from bore, stroke, and cylinder count. Supports inches and mm with popular engine presets.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+  .preset-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
+  .preset-btn { padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--section-bg); color:var(--text); font-size:0.8rem; cursor:pointer; text-align:center; font-family:inherit; }
+  .preset-btn:hover { background:var(--accent-light); color:var(--accent); border-color:var(--accent); }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  .seo-content table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.85rem; }
+  .seo-content th, .seo-content td { border:1px solid var(--border); padding:8px 12px; text-align:left; }
+  .seo-content th { background:var(--section-bg); font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav{display:flex;align-items:center;gap:10px;padding:12px 0;margin-bottom:8px;border-bottom:1px solid var(--border)}.nav-home{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:600;padding:6px 12px;border-radius:6px;background:var(--section-bg)}.nav-home:hover{background:var(--accent-light);color:var(--accent)}.nav-home.active{background:var(--accent);color:#fff}.nav-dropdown{position:relative}.nav-dropdown-btn{background:var(--section-bg);border:1px solid var(--border);color:var(--text);font-size:.85rem;padding:6px 14px;border-radius:6px;cursor:pointer;font-family:inherit}.nav-dropdown-btn:hover{background:var(--accent-light);color:var(--accent)}.nav-dropdown-btn .arrow{font-size:.7rem;margin-left:4px}.nav-dropdown-menu{display:none;position:absolute;top:100%;left:0;margin-top:6px;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:260px;z-index:1000;padding:8px 0;max-height:70vh;overflow-y:auto}.nav-dropdown.open .nav-dropdown-menu{display:block}.nav-cat-header{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 16px 4px}.nav-dropdown-menu a{display:block;padding:6px 16px 6px 24px;color:var(--text);text-decoration:none;font-size:.82rem}.nav-dropdown-menu a:hover{background:var(--accent-light);color:var(--accent)}.nav-dropdown-menu a.active{background:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Engine Displacement Calculator</h1>
+    <p>Calculate displacement in cubic inches, liters, and cc from bore, stroke, and cylinders.</p>
+  </header>
+
+  <div class="card">
+    <h2>Quick Presets</h2>
+    <div class="preset-grid">
+      <button class="preset-btn" onclick="preset(4.065,3.622,8,'in')">GM LS3 (6.2L)</button>
+      <button class="preset-btn" onclick="preset(4.000,3.480,8,'in')">SBC 350 (5.7L)</button>
+      <button class="preset-btn" onclick="preset(3.630,3.650,8,'in')">Ford Coyote 5.0</button>
+      <button class="preset-btn" onclick="preset(3.386,3.386,6,'in')">Toyota 2JZ (3.0L)</button>
+      <button class="preset-btn" onclick="preset(3.937,3.110,8,'in')">Hemi 5.7L</button>
+      <button class="preset-btn" onclick="preset(4.125,3.750,8,'in')">BBC 454 (7.4L)</button>
+      <button class="preset-btn" onclick="preset(3.780,3.622,8,'in')">LS1 (5.7L)</button>
+      <button class="preset-btn" onclick="preset(3.307,3.898,4,'in')">Honda K24</button>
+    </div>
+
+    <h2>Custom Input</h2>
+    <div class="row">
+      <div><label>Unit System</label>
+        <select id="units" onchange="updateLabels()">
+          <option value="in">Inches</option>
+          <option value="mm">Millimeters</option>
+        </select>
+      </div>
+      <div><label>Number of Cylinders</label><input type="number" id="cyl" value="8" min="1" max="16"></div>
+    </div>
+    <div class="row">
+      <div><label id="boreLabel">Bore (inches)</label><input type="number" id="bore" value="4.065" step="0.001"></div>
+      <div><label id="strokeLabel">Stroke (inches)</label><input type="number" id="stroke" value="3.622" step="0.001"></div>
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate Displacement</button>
+
+    <div class="result-grid" id="results" style="display:none;">
+      <div class="result-item"><div class="val" id="resCID">-</div><div class="lbl">Cubic Inches (CID)</div></div>
+      <div class="result-item"><div class="val" id="resL">-</div><div class="lbl">Liters</div></div>
+      <div class="result-item"><div class="val" id="resCC">-</div><div class="lbl">Cubic Centimeters (cc)</div></div>
+    </div>
+    <div class="result-grid" id="perCyl" style="display:none;">
+      <div class="result-item"><div class="val" id="resCIDpc">-</div><div class="lbl">CID / Cylinder</div></div>
+      <div class="result-item"><div class="val" id="resLpc">-</div><div class="lbl">Liters / Cylinder</div></div>
+      <div class="result-item"><div class="val" id="resCCpc">-</div><div class="lbl">cc / Cylinder</div></div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Engine Displacement</h2>
+    <p>Engine displacement is the total volume swept by all pistons inside the cylinders during one complete engine cycle. It is calculated by multiplying the volume of one cylinder by the number of cylinders. The formula for a single cylinder's swept volume is: V = (π/4) × bore² × stroke. For the total engine: Displacement = V × number of cylinders.</p>
+
+    <h3>Bore vs. Stroke: What's the Difference?</h3>
+    <p>The bore is the diameter of the cylinder, and the stroke is the distance the piston travels from top dead center (TDC) to bottom dead center (BDC). An engine with a bore larger than its stroke is called "oversquare" and tends to favor high RPM power production because the shorter stroke means less piston speed at a given RPM. An engine with a stroke longer than its bore is called "undersquare" or "long-stroke" and typically produces more low-end torque with better fuel efficiency.</p>
+
+    <h3>Overboring and Destroking</h3>
+    <p>When rebuilding an engine, the cylinders can be bored oversize to clean up wear and increase displacement slightly. A typical overbore is 0.030" or 0.060" over the standard bore. For example, a Chevy 350 (4.000" bore) bored 0.030" over becomes 4.030" bore, increasing displacement from 350 to approximately 355 cubic inches. Destroking involves using a crankshaft with a shorter stroke to reduce displacement, which is sometimes done in racing classes with displacement limits.</p>
+
+    <h3>Displacement vs. Power</h3>
+    <p>While larger displacement engines generally produce more power, the relationship is not linear. A well-tuned 2.0L turbocharged four-cylinder can produce as much power as a naturally aspirated 5.0L V8. Forced induction (turbocharging or supercharging), higher compression ratios, improved valve timing (VVT), and direct fuel injection all allow smaller engines to produce power that once required much larger displacement. The trend in modern automotive engineering is toward downsized, boosted engines — using turbochargers to get big-engine power from smaller, more fuel-efficient packages.</p>
+
+    <h3>Common Engine Sizes</h3>
+    <table>
+      <tr><th>Engine</th><th>Bore × Stroke</th><th>CID</th><th>Liters</th></tr>
+      <tr><td>GM LS3</td><td>4.065" × 3.622"</td><td>376</td><td>6.2L</td></tr>
+      <tr><td>Chevy SBC 350</td><td>4.000" × 3.480"</td><td>350</td><td>5.7L</td></tr>
+      <tr><td>Ford Coyote</td><td>3.630" × 3.650"</td><td>302</td><td>5.0L</td></tr>
+      <tr><td>Toyota 2JZ-GTE</td><td>86mm × 86mm</td><td>183</td><td>3.0L</td></tr>
+      <tr><td>Honda K24</td><td>87mm × 99mm</td><td>144</td><td>2.4L</td></tr>
+      <tr><td>Chevy BBC 454</td><td>4.125" × 3.750"</td><td>454</td><td>7.4L</td></tr>
+    </table>
+  </div>
+
+  <footer>Free tools for the engineering community</footer>
+</div>
+
+<script>
+function updateLabels() {
+  const unit = document.getElementById('units').value;
+  document.getElementById('boreLabel').textContent = 'Bore (' + (unit==='in'?'inches':'mm') + ')';
+  document.getElementById('strokeLabel').textContent = 'Stroke (' + (unit==='in'?'inches':'mm') + ')';
+}
+
+function preset(bore, stroke, cyl, unit) {
+  document.getElementById('units').value = unit;
+  document.getElementById('bore').value = bore;
+  document.getElementById('stroke').value = stroke;
+  document.getElementById('cyl').value = cyl;
+  updateLabels();
+  calculate();
+}
+
+function calculate() {
+  let bore = parseFloat(document.getElementById('bore').value);
+  let stroke = parseFloat(document.getElementById('stroke').value);
+  const cyl = parseInt(document.getElementById('cyl').value);
+  const unit = document.getElementById('units').value;
+
+  // Convert to inches if mm
+  if (unit === 'mm') {
+    bore = bore / 25.4;
+    stroke = stroke / 25.4;
+  }
+
+  const cylVol = (Math.PI / 4) * bore * bore * stroke; // cubic inches per cylinder
+  const totalCID = cylVol * cyl;
+  const totalCC = totalCID * 16.387064;
+  const totalL = totalCC / 1000;
+
+  document.getElementById('resCID').textContent = totalCID.toFixed(1);
+  document.getElementById('resL').textContent = totalL.toFixed(2);
+  document.getElementById('resCC').textContent = Math.round(totalCC).toLocaleString();
+  document.getElementById('resCIDpc').textContent = cylVol.toFixed(1);
+  document.getElementById('resLpc').textContent = (totalL / cyl).toFixed(3);
+  document.getElementById('resCCpc').textContent = Math.round(totalCC / cyl).toLocaleString();
+  document.getElementById('results').style.display = 'grid';
+  document.getElementById('perCyl').style.display = 'grid';
+}
+</script>
+</body>
+</html>

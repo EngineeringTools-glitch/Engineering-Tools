@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surface Finish Calculator - Ra, Rz from Feed Rate &amp; Nose Radius</title>
+<meta name="description" content="Calculate theoretical surface finish (Ra, Rz) from cutting parameters. Covers turning and ball-end milling. Convert between μin, μm, and N-grade finishes.">
+<meta property="og:title" content="Surface Finish Calculator">
+<meta property="og:description" content="Free surface roughness calculator for turning and milling. Ra, Rz, N-grade from feed and nose radius.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .note { background:var(--section-bg); border-radius:8px; padding:12px 16px; margin-top:12px; font-size:0.85rem; color:var(--muted); }
+  .tabs { display:flex; gap:4px; margin-bottom:16px; }
+  .tab { flex:1; padding:10px; text-align:center; border:1px solid var(--border); border-radius:8px; cursor:pointer; font-size:0.9rem; font-weight:500; background:var(--section-bg); color:var(--muted); }
+  .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Surface Finish Calculator</h1>
+    <p>Calculate theoretical surface roughness (Ra) from cutting parameters for turning and ball-end milling.</p>
+  </header>
+
+  <div class="card">
+    <div class="tabs">
+      <div class="tab active" onclick="switchMode('turning')">Turning</div>
+      <div class="tab" onclick="switchMode('milling')">Ball-End Milling</div>
+    </div>
+
+    <div id="turningInputs">
+      <h2>Turning Parameters</h2>
+      <div class="row">
+        <div><label>Feed Rate IPR (in/rev)</label><input type="number" id="tFeed" value="0.005" step="0.001" min="0.0005"></div>
+        <div><label>Tool Nose Radius (in)</label><input type="number" id="tNoseR" value="0.031" step="0.001" min="0.001"></div>
+      </div>
+    </div>
+
+    <div id="millingInputs" style="display:none">
+      <h2>Ball-End Mill Parameters</h2>
+      <div class="row">
+        <div><label>Stepover (in)</label><input type="number" id="mStepover" value="0.010" step="0.001" min="0.001"></div>
+        <div><label>Ball Diameter (in)</label><input type="number" id="mBallDia" value="0.500" step="0.0625" min="0.0625"></div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate Surface Finish</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rRaUin">-</div><div class="lbl">Ra (&mu;in)</div></div>
+        <div class="result-item"><div class="val" id="rRaUm">-</div><div class="lbl">Ra (&mu;m)</div></div>
+        <div class="result-item"><div class="val" id="rRz">-</div><div class="lbl">Rz Estimate (&mu;in)</div></div>
+        <div class="result-item"><div class="val" id="rNgrade">-</div><div class="lbl">ISO N-Grade</div></div>
+      </div>
+      <div id="comparable" class="note"></div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Machined Surface Finish</h2>
+    <p>Surface finish is one of the most important quality characteristics of a machined part. It affects friction, wear, fatigue life, sealing ability, and appearance. The two most common measurements are Ra (arithmetic average roughness) and Rz (average peak-to-valley height over a sampling length).</p>
+
+    <h3>Theoretical vs. Actual Surface Finish</h3>
+    <p>This calculator gives the theoretical (ideal) surface finish based on geometry alone. Actual surface finish is always rougher due to real-world factors including machine vibration, tool wear, built-up edge (BUE), material tearing, coolant effectiveness, and workpiece deflection. Expect actual Ra to be 1.5 to 3 times the theoretical value. The theoretical value represents the best achievable finish for a given set of parameters.</p>
+
+    <h3>Turning Surface Finish Formula</h3>
+    <ul><li>Ra = f&sup2; / (32 &times; r)</li></ul>
+    <p>Where f is the feed rate in inches per revolution and r is the tool nose radius in inches. The result is in inches, multiply by 1,000,000 to get microinches (&mu;in). This shows that halving the feed rate reduces roughness by 4x, while doubling the nose radius only halves the roughness. Feed rate is the dominant factor.</p>
+
+    <h3>Ball-End Milling Surface Finish</h3>
+    <ul><li>Scallop Height = R - &radic;(R&sup2; - (s/2)&sup2;)</li>
+    <li>Ra &asymp; Scallop Height / 4</li></ul>
+    <p>Where R is the ball radius and s is the stepover distance. Smaller stepovers dramatically improve finish quality but increase cycle time proportionally.</p>
+
+    <h3>Factors That Degrade Surface Finish</h3>
+    <ul>
+      <li><strong>Vibration / Chatter:</strong> The number one enemy of surface finish. Caused by insufficient rigidity, excessive tool overhang, or improper speeds.</li>
+      <li><strong>Tool Wear:</strong> A worn tool nose radius changes shape, increasing effective roughness. Coated inserts last longer.</li>
+      <li><strong>Built-Up Edge (BUE):</strong> Common in soft materials like aluminum and mild steel at low cutting speeds. Increase speed or use coated tools to prevent it.</li>
+      <li><strong>Material Tearing:</strong> Occurs in gummy materials. Higher cutting speeds and positive rake angles help.</li>
+    </ul>
+
+    <h3>How to Improve Surface Finish</h3>
+    <ul>
+      <li>Reduce feed rate (most effective single change)</li>
+      <li>Increase tool nose radius</li>
+      <li>Increase cutting speed (reduces BUE)</li>
+      <li>Use wiper inserts (designed specifically for finishing)</li>
+      <li>Minimize tool overhang to reduce vibration</li>
+      <li>Apply proper coolant or use air blast for chip evacuation</li>
+    </ul>
+
+    <h3>Surface Finish Callouts on Engineering Drawings</h3>
+    <p>Surface finish is specified on drawings using the check-mark symbol with the Ra value in microinches or micrometers. Common specifications include 125 &mu;in (general machining), 63 &mu;in (fine machining), 32 &mu;in (precision surfaces), and 16 &mu;in (bearing surfaces and sealing faces). Tighter finishes require more time and cost, so only specify what the application demands.</p>
+  </div>
+
+  <footer>Free tool. Built for engineers and machinists.</footer>
+</div>
+<script>
+let mode = 'turning';
+
+function switchMode(m) {
+  mode = m;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('turningInputs').style.display = m === 'turning' ? '' : 'none';
+  document.getElementById('millingInputs').style.display = m === 'milling' ? '' : 'none';
+  document.getElementById('results').style.display = 'none';
+}
+
+// N-grade lookup
+function getNGrade(raUin) {
+  const grades = [
+    {n:'N1', max:1}, {n:'N2', max:2}, {n:'N3', max:4}, {n:'N4', max:8},
+    {n:'N5', max:16}, {n:'N6', max:32}, {n:'N7', max:63}, {n:'N8', max:125},
+    {n:'N9', max:250}, {n:'N10', max:500}, {n:'N11', max:1000}, {n:'N12', max:2000}
+  ];
+  for (const g of grades) { if (raUin <= g.max) return g.n; }
+  return 'N12+';
+}
+
+function getComparable(raUin) {
+  if (raUin <= 4) return 'Lapping, superfinishing';
+  if (raUin <= 8) return 'Honing, fine grinding';
+  if (raUin <= 16) return 'Precision grinding, polishing';
+  if (raUin <= 32) return 'Fine turning, cylindrical grinding';
+  if (raUin <= 63) return 'Careful machining, fine milling';
+  if (raUin <= 125) return 'Standard machining';
+  if (raUin <= 250) return 'Rough machining, coarse milling';
+  return 'Very rough machining, sawing';
+}
+
+function calculate() {
+  let raInches;
+  if (mode === 'turning') {
+    const f = +document.getElementById('tFeed').value;
+    const r = +document.getElementById('tNoseR').value;
+    raInches = (f * f) / (32 * r);
+  } else {
+    const s = +document.getElementById('mStepover').value;
+    const R = +document.getElementById('mBallDia').value / 2;
+    const scallopH = R - Math.sqrt(R * R - (s / 2) * (s / 2));
+    raInches = scallopH / 4;
+  }
+
+  const raUin = raInches * 1000000;
+  const raUm = raUin * 0.0254;
+  const rzUin = raUin * 4; // Rz ≈ 4×Ra typical approximation
+
+  document.getElementById('rRaUin').textContent = raUin < 1 ? raUin.toFixed(2) : Math.round(raUin);
+  document.getElementById('rRaUm').textContent = raUm.toFixed(2);
+  document.getElementById('rRz').textContent = rzUin < 1 ? rzUin.toFixed(1) : Math.round(rzUin);
+  document.getElementById('rNgrade').textContent = getNGrade(raUin);
+  document.getElementById('comparable').textContent = 'Comparable process: ' + getComparable(raUin);
+  document.getElementById('results').style.display = '';
+}
+</script>
+</body>
+</html>

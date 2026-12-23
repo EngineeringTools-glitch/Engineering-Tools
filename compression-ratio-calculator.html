@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compression Ratio Calculator - CR from Bore, Stroke, Chamber Volume</title>
+<meta name="description" content="Free compression ratio calculator. Calculate static CR from bore, stroke, combustion chamber volume, head gasket thickness, piston dome/dish, and deck clearance.">
+<meta property="og:title" content="Compression Ratio Calculator - CR from Bore, Stroke, Chamber Volume">
+<meta property="og:description" content="Calculate engine compression ratio from bore, stroke, chamber cc, gasket thickness, piston dome/dish volume, and deck clearance.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+  .result-item.big { grid-column: span 2; }
+  .result-item.big .val { font-size:2rem; }
+  .info { font-size:0.78rem; color:var(--muted); font-style:italic; margin-top:4px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  .seo-content table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.85rem; }
+  .seo-content th, .seo-content td { border:1px solid var(--border); padding:8px 12px; text-align:left; }
+  .seo-content th { background:var(--section-bg); font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav{display:flex;align-items:center;gap:10px;padding:12px 0;margin-bottom:8px;border-bottom:1px solid var(--border)}.nav-home{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:600;padding:6px 12px;border-radius:6px;background:var(--section-bg)}.nav-home:hover{background:var(--accent-light);color:var(--accent)}.nav-home.active{background:var(--accent);color:#fff}.nav-dropdown{position:relative}.nav-dropdown-btn{background:var(--section-bg);border:1px solid var(--border);color:var(--text);font-size:.85rem;padding:6px 14px;border-radius:6px;cursor:pointer;font-family:inherit}.nav-dropdown-btn:hover{background:var(--accent-light);color:var(--accent)}.nav-dropdown-btn .arrow{font-size:.7rem;margin-left:4px}.nav-dropdown-menu{display:none;position:absolute;top:100%;left:0;margin-top:6px;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:260px;z-index:1000;padding:8px 0;max-height:70vh;overflow-y:auto}.nav-dropdown.open .nav-dropdown-menu{display:block}.nav-cat-header{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 16px 4px}.nav-dropdown-menu a{display:block;padding:6px 16px 6px 24px;color:var(--text);text-decoration:none;font-size:.82rem}.nav-dropdown-menu a:hover{background:var(--accent-light);color:var(--accent)}.nav-dropdown-menu a.active{background:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Compression Ratio Calculator</h1>
+    <p>Calculate static compression ratio from cylinder and combustion chamber dimensions.</p>
+  </header>
+
+  <div class="card">
+    <h2>Cylinder Dimensions</h2>
+    <div class="row">
+      <div><label>Bore (inches)</label><input type="number" id="bore" value="4.000" step="0.001"></div>
+      <div><label>Stroke (inches)</label><input type="number" id="stroke" value="3.480" step="0.001"></div>
+    </div>
+
+    <h2 style="margin-top:16px;">Combustion Chamber</h2>
+    <div class="row">
+      <div><label>Chamber Volume (cc)</label><input type="number" id="chamberCC" value="64" step="0.1">
+        <p class="info">Measured or from head specs</p></div>
+      <div><label>Piston Dome (+) / Dish (−) Volume (cc)</label><input type="number" id="pistonCC" value="-5" step="0.1">
+        <p class="info">Positive = dome, Negative = dish</p></div>
+    </div>
+    <div class="row">
+      <div><label>Head Gasket Thickness (inches)</label><input type="number" id="gasketThick" value="0.040" step="0.001"></div>
+      <div><label>Head Gasket Bore (inches)</label><input type="number" id="gasketBore" value="4.100" step="0.001">
+        <p class="info">Usually slightly larger than cylinder bore</p></div>
+    </div>
+    <div class="row">
+      <div><label>Deck Clearance (inches)</label><input type="number" id="deckClear" value="0.005" step="0.001">
+        <p class="info">Gap between piston at TDC and block deck surface</p></div>
+      <div></div>
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate Compression Ratio</button>
+
+    <div id="results" style="display:none;">
+      <div class="result-grid">
+        <div class="result-item big"><div class="val" id="resCR">-</div><div class="lbl">Compression Ratio</div></div>
+      </div>
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="resSwept">-</div><div class="lbl">Swept Volume (cc)</div></div>
+        <div class="result-item"><div class="val" id="resClear">-</div><div class="lbl">Clearance Volume (cc)</div></div>
+        <div class="result-item"><div class="val" id="resGasket">-</div><div class="lbl">Gasket Volume (cc)</div></div>
+        <div class="result-item"><div class="val" id="resDeck">-</div><div class="lbl">Deck Volume (cc)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>What Is Compression Ratio?</h2>
+    <p>Compression ratio (CR) is the ratio of the total cylinder volume when the piston is at the bottom of its stroke (BDC) to the volume remaining when the piston is at the top of its stroke (TDC). The formula is: CR = (Swept Volume + Clearance Volume) / Clearance Volume. A higher compression ratio means the air-fuel mixture is squeezed into a smaller space before ignition, which extracts more energy from each combustion event.</p>
+
+    <h3>Static vs. Dynamic Compression Ratio</h3>
+    <p>The value this calculator produces is the static compression ratio — the geometric ratio based on physical dimensions. Dynamic compression ratio accounts for the fact that the intake valve does not close at exactly BDC. In most engines, the intake valve closes after the piston has started its upward compression stroke (due to cam timing), which means the effective compression is lower than the static number. Dynamic CR is more relevant for determining detonation risk and octane requirements. Aggressive cam profiles with late intake valve closing can significantly reduce the dynamic CR, allowing higher static ratios without knock.</p>
+
+    <h3>Effects of Head Milling</h3>
+    <p>Milling (machining material off) the cylinder head reduces the combustion chamber volume, which raises the compression ratio. Each 0.010" removed from a typical small-block Chevy head reduces chamber volume by approximately 1-2 cc. For example, reducing a 64cc chamber to 58cc on a 350 engine raises the compression ratio from about 9.4:1 to roughly 10.2:1. Always check valve-to-piston clearance after milling, as the valves sit closer to the piston crown.</p>
+
+    <h3>Head Gasket Thickness Impact</h3>
+    <p>The head gasket creates a small additional volume between the piston and the combustion chamber. A thicker gasket lowers the compression ratio because it adds more space. This is a common tuning strategy — using a thicker gasket (such as 0.060" instead of 0.040") to reduce CR when switching to lower-octane fuel or when other modifications have raised the ratio too high.</p>
+
+    <h3>Typical Compression Ratios by Fuel Type</h3>
+    <table>
+      <tr><th>Fuel</th><th>Recommended CR Range</th><th>Notes</th></tr>
+      <tr><td>87 Octane (Regular)</td><td>8.5:1 – 9.5:1</td><td>Most stock engines</td></tr>
+      <tr><td>91/93 Octane (Premium)</td><td>10.0:1 – 11.5:1</td><td>Performance street engines</td></tr>
+      <tr><td>E85 (85% Ethanol)</td><td>11.0:1 – 13.0:1</td><td>High knock resistance, runs cooler</td></tr>
+      <tr><td>Race Gas (110+ Octane)</td><td>12.5:1 – 15.0:1</td><td>Purpose-built race engines</td></tr>
+      <tr><td>Methanol</td><td>14.0:1 – 17.0:1</td><td>Drag racing, sprint cars</td></tr>
+    </table>
+    <p>These ranges are guidelines for naturally aspirated engines. Forced induction (turbo or supercharged) engines typically run lower static compression ratios because the boost pressure effectively increases the total compression. A turbocharged engine on pump gas might run 8.5:1 to 9.5:1 static CR depending on boost levels.</p>
+  </div>
+
+  <footer>Free tools for the engineering community</footer>
+</div>
+
+<script>
+function calculate() {
+  const bore = parseFloat(document.getElementById('bore').value);
+  const stroke = parseFloat(document.getElementById('stroke').value);
+  const chamberCC = parseFloat(document.getElementById('chamberCC').value);
+  const pistonCC = parseFloat(document.getElementById('pistonCC').value);
+  const gasketThick = parseFloat(document.getElementById('gasketThick').value);
+  const gasketBore = parseFloat(document.getElementById('gasketBore').value);
+  const deckClear = parseFloat(document.getElementById('deckClear').value);
+
+  // All volumes in cc. 1 cubic inch = 16.387064 cc
+  const CID_TO_CC = 16.387064;
+
+  // Swept volume per cylinder
+  const sweptCID = (Math.PI / 4) * bore * bore * stroke;
+  const sweptCC = sweptCID * CID_TO_CC;
+
+  // Gasket volume
+  const gasketCID = (Math.PI / 4) * gasketBore * gasketBore * gasketThick;
+  const gasketCC = gasketCID * CID_TO_CC;
+
+  // Deck clearance volume (uses cylinder bore, not gasket bore)
+  const deckCID = (Math.PI / 4) * bore * bore * deckClear;
+  const deckCC = deckCID * CID_TO_CC;
+
+  // Total clearance volume: chamber + gasket + deck + piston (dish adds volume, dome subtracts)
+  // pistonCC: positive = dome (reduces clearance), negative = dish (adds clearance)
+  const clearanceCC = chamberCC + gasketCC + deckCC - pistonCC;
+
+  // Compression ratio
+  const cr = (sweptCC + clearanceCC) / clearanceCC;
+
+  document.getElementById('resCR').textContent = cr.toFixed(2) + ':1';
+  document.getElementById('resSwept').textContent = sweptCC.toFixed(1);
+  document.getElementById('resClear').textContent = clearanceCC.toFixed(1);
+  document.getElementById('resGasket').textContent = gasketCC.toFixed(1);
+  document.getElementById('resDeck').textContent = deckCC.toFixed(1);
+  document.getElementById('results').style.display = 'block';
+}
+</script>
+</body>
+</html>

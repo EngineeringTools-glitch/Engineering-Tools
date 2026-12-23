@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engineering Material Properties Chart - Steel, Aluminum, Titanium</title>
+<meta name="description" content="Searchable engineering material properties reference chart. Compare yield strength, UTS, elastic modulus, hardness, and machinability for steel, aluminum, titanium, brass, copper, and plastics.">
+<meta property="og:title" content="Engineering Material Properties Chart">
+<meta property="og:description" content="Compare mechanical properties of common engineering materials. Searchable, sortable table with yield strength, UTS, modulus, hardness, and machinability ratings.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:900px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  input[type="text"] { width:100%; max-width:300px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; margin-bottom:12px; }
+  .btn { padding:8px 16px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:0.85rem; font-weight:600; cursor:pointer; margin:2px; }
+  .btn:hover { opacity:0.9; }
+  .btn.outline { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  .btn.outline:hover { background:var(--accent-light); }
+  .btn.active { background:var(--success); border-color:var(--success); color:#fff; }
+  .mat-table { width:100%; border-collapse:collapse; font-size:0.78rem; overflow-x:auto; display:block; }
+  .mat-table thead { position:sticky; top:0; }
+  .mat-table th { background:var(--section-bg); padding:8px 6px; text-align:left; font-weight:600; border:1px solid var(--border); cursor:pointer; white-space:nowrap; font-size:0.75rem; }
+  .mat-table th:hover { background:var(--accent-light); }
+  .mat-table td { padding:6px; border:1px solid var(--border); white-space:nowrap; }
+  .mat-table tr:hover { background:var(--accent-light); }
+  .mat-table tr.selected { background:var(--accent-light); font-weight:600; }
+  .sort-arrow { font-size:0.6rem; margin-left:2px; }
+  .compare-panel { margin-top:16px; padding:16px; background:var(--section-bg); border-radius:8px; display:none; }
+  .compare-panel h3 { font-size:0.95rem; font-weight:600; margin-bottom:8px; }
+  .compare-table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+  .compare-table th, .compare-table td { padding:8px; border:1px solid var(--border); text-align:left; }
+  .compare-table th { background:var(--card); font-weight:600; }
+  .compare-table td.best { color:var(--success); font-weight:700; }
+  .select-hint { font-size:0.8rem; color:var(--muted); margin-bottom:8px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Material Properties Chart</h1>
+    <p>Searchable, sortable reference for common engineering materials. Click rows to compare.</p>
+  </header>
+
+  <div class="card">
+    <h2>Engineering Materials Reference</h2>
+    <label>Search Materials</label>
+    <input type="text" id="searchInput" placeholder="e.g. 6061, stainless, nylon" oninput="renderTable()">
+    <p class="select-hint">Click rows to select for comparison (up to 3)</p>
+    <div style="overflow-x:auto;">
+      <table class="mat-table" id="matTable">
+        <thead><tr id="headerRow"></tr></thead>
+        <tbody id="matBody"></tbody>
+      </table>
+    </div>
+    <div class="compare-panel" id="comparePanel">
+      <h3>Comparison</h3>
+      <button class="btn outline" onclick="clearCompare()" style="float:right;margin-top:-30px;">Clear</button>
+      <div id="compareContent"></div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How to Read Material Property Specifications</h2>
+    <p>Engineering material selection starts with understanding the key mechanical properties. Each property tells you something different about how a material will behave under load, during machining, or in service.</p>
+
+    <h3>Yield Strength vs. Ultimate Tensile Strength (UTS)</h3>
+    <p><strong>Yield Strength</strong> is the stress at which a material begins to deform permanently. Below the yield point, the material springs back to its original shape (elastic deformation). Above it, the deformation is permanent (plastic deformation). For most structural design, the yield strength is the limiting factor because permanent deformation usually means the part has failed its function.</p>
+    <p><strong>Ultimate Tensile Strength (UTS)</strong> is the maximum stress a material can withstand before necking and fracture begin. The UTS is always higher than the yield strength. The ratio of UTS to yield tells you about the material's ductility — a large gap means the material stretches significantly before breaking, which provides warning before failure.</p>
+
+    <h3>Elastic Modulus (Young's Modulus)</h3>
+    <p>The elastic modulus, or Young's modulus, measures a material's stiffness — how much it deflects under a given load while still in the elastic range. Steel has a modulus of about 29 Msi (200 GPa) regardless of grade. All steels (mild, stainless, tool steel) have roughly the same stiffness. Aluminum's modulus is about 10 Msi (69 GPa), roughly one-third of steel. This means an aluminum beam deflects three times more than a steel beam of the same dimensions under the same load.</p>
+
+    <h3>What Elongation Percentage Means</h3>
+    <p>Elongation at break (expressed as a percentage) tells you how much a material can stretch before fracturing. A high elongation (like 1018 steel at 25%) means the material is ductile and forgiving — it bends before it breaks. A low elongation (like 7075-T6 aluminum at 11%) means the material is more brittle and may crack without much warning. For applications involving forming, bending, or impact, higher elongation is desirable.</p>
+
+    <h3>Machinability Ratings</h3>
+    <p>Machinability ratings are expressed as a percentage relative to AISI 1212 free-cutting steel, which is rated at 100%. A rating above 100% means the material is easier to machine than the reference. C360 free-cutting brass has a rating of about 300% — it machines beautifully with excellent chip control and surface finish. Titanium and stainless steels have low machinability ratings (around 20-50%) because they work-harden, generate heat, and are tough on tooling. These ratings affect cycle times, tool life, and ultimately the cost of machined parts.</p>
+
+    <h3>Choosing the Right Material</h3>
+    <p>Material selection involves balancing multiple properties against each other and against cost. High-strength alloys like 4140 steel or 7075 aluminum command premium prices. Free-machining grades like 1018 steel and C360 brass minimize manufacturing cost. Corrosion resistance from stainless steel or titanium adds cost but eliminates coatings and maintenance. Engineering plastics like Delrin and Nylon offer lightweight, corrosion-free alternatives at lower strengths. The best material is the one that meets all functional requirements at the lowest total cost of ownership.</p>
+  </div>
+
+  <footer>Engineering Calculators</footer>
+</div>
+<script>
+const materials = [
+  {name:'AISI 1018 Steel',density:0.284,ys_ksi:54,ys_mpa:370,uts_ksi:64,uts_mpa:440,E_msi:29,E_gpa:200,elong:25,hardness:'126 HBW',mach:70},
+  {name:'AISI 4140 Steel (Q&T)',density:0.284,ys_ksi:60,ys_mpa:415,uts_ksi:95,uts_mpa:655,E_msi:29,E_gpa:200,elong:18,hardness:'28 HRC',mach:65},
+  {name:'ASTM A36 Steel',density:0.284,ys_ksi:36,ys_mpa:250,uts_ksi:58,uts_mpa:400,E_msi:29,E_gpa:200,elong:23,hardness:'119 HBW',mach:72},
+  {name:'304 Stainless Steel',density:0.289,ys_ksi:31,ys_mpa:215,uts_ksi:73,uts_mpa:505,E_msi:28,E_gpa:193,elong:40,hardness:'92 HRB',mach:45},
+  {name:'316 Stainless Steel',density:0.289,ys_ksi:30,ys_mpa:205,uts_ksi:75,uts_mpa:515,E_msi:28,E_gpa:193,elong:40,hardness:'95 HRB',mach:36},
+  {name:'6061-T6 Aluminum',density:0.098,ys_ksi:40,ys_mpa:276,uts_ksi:45,uts_mpa:310,E_msi:10,E_gpa:69,elong:17,hardness:'95 HBW',mach:90},
+  {name:'7075-T6 Aluminum',density:0.101,ys_ksi:73,ys_mpa:503,uts_ksi:83,uts_mpa:572,E_msi:10.4,E_gpa:72,elong:11,hardness:'150 HBW',mach:70},
+  {name:'C360 Free-Cut Brass',density:0.307,ys_ksi:18,ys_mpa:124,uts_ksi:49,uts_mpa:338,E_msi:14,E_gpa:97,elong:25,hardness:'78 HRB',mach:300},
+  {name:'C110 Copper',density:0.323,ys_ksi:10,ys_mpa:69,uts_ksi:32,uts_mpa:221,E_msi:17,E_gpa:117,elong:50,hardness:'40 HRF',mach:20},
+  {name:'Grade 5 Titanium (Ti-6Al-4V)',density:0.163,ys_ksi:128,ys_mpa:880,uts_ksi:138,uts_mpa:950,E_msi:16.5,E_gpa:114,elong:14,hardness:'36 HRC',mach:22},
+  {name:'Gray Cast Iron (Class 30)',density:0.260,ys_ksi:0,ys_mpa:0,uts_ksi:30,uts_mpa:207,E_msi:14,E_gpa:97,elong:0.5,hardness:'210 HBW',mach:80},
+  {name:'Nylon 6/6',density:0.041,ys_ksi:11.8,ys_mpa:81,uts_ksi:11.8,uts_mpa:81,E_msi:0.42,E_gpa:2.9,elong:60,hardness:'80 Shore D',mach:200},
+  {name:'Acetal (Delrin)',density:0.052,ys_ksi:10,ys_mpa:69,uts_ksi:10,uts_mpa:69,E_msi:0.45,E_gpa:3.1,elong:40,hardness:'85 Shore D',mach:250},
+  {name:'UHMW PE',density:0.034,ys_ksi:3.1,ys_mpa:21,uts_ksi:5.8,uts_mpa:40,E_msi:0.1,E_gpa:0.69,elong:350,hardness:'65 Shore D',mach:150}
+];
+
+const cols = [
+  {key:'name',label:'Material',fmt:v=>v},
+  {key:'density',label:'Density (lb/in³)',fmt:v=>v.toFixed(3)},
+  {key:'ys_ksi',label:'Yield (ksi)',fmt:v=>v||'—'},
+  {key:'ys_mpa',label:'Yield (MPa)',fmt:v=>v||'—'},
+  {key:'uts_ksi',label:'UTS (ksi)',fmt:v=>v},
+  {key:'uts_mpa',label:'UTS (MPa)',fmt:v=>v},
+  {key:'E_msi',label:'E (Msi)',fmt:v=>v},
+  {key:'E_gpa',label:'E (GPa)',fmt:v=>v},
+  {key:'elong',label:'Elong %',fmt:v=>v},
+  {key:'hardness',label:'Hardness',fmt:v=>v},
+  {key:'mach',label:'Mach %',fmt:v=>v}
+];
+
+let sortCol = 'name', sortDir = 1;
+let selected = new Set();
+
+function renderTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = materials.filter(m => !q || m.name.toLowerCase().includes(q));
+  filtered.sort((a,b) => {
+    let va = a[sortCol], vb = b[sortCol];
+    if (typeof va === 'string') return sortDir * va.localeCompare(vb);
+    return sortDir * (va - vb);
+  });
+
+  // header
+  let hdr = '';
+  for (const c of cols) {
+    const arrow = sortCol === c.key ? (sortDir === 1 ? '▲' : '▼') : '';
+    hdr += `<th onclick="sortBy('${c.key}')">${c.label} <span class="sort-arrow">${arrow}</span></th>`;
+  }
+  document.getElementById('headerRow').innerHTML = hdr;
+
+  // body
+  let body = '';
+  for (const m of filtered) {
+    const sel = selected.has(m.name) ? 'selected' : '';
+    body += `<tr class="${sel}" onclick="toggleSelect('${m.name.replace(/'/g,"\\'")}')">`;
+    for (const c of cols) {
+      body += `<td>${c.fmt(m[c.key])}</td>`;
+    }
+    body += '</tr>';
+  }
+  document.getElementById('matBody').innerHTML = body;
+  updateCompare();
+}
+
+function sortBy(key) {
+  if (sortCol === key) sortDir *= -1;
+  else { sortCol = key; sortDir = 1; }
+  renderTable();
+}
+
+function toggleSelect(name) {
+  if (selected.has(name)) selected.delete(name);
+  else if (selected.size < 3) selected.add(name);
+  renderTable();
+}
+
+function clearCompare() {
+  selected.clear();
+  renderTable();
+}
+
+function updateCompare() {
+  const panel = document.getElementById('comparePanel');
+  if (selected.size < 2) { panel.style.display = 'none'; return; }
+  panel.style.display = '';
+  const sel = materials.filter(m => selected.has(m.name));
+  const compareKeys = ['density','ys_ksi','uts_ksi','E_msi','elong','hardness','mach'];
+  const compareLabels = ['Density (lb/in³)','Yield (ksi)','UTS (ksi)','Modulus (Msi)','Elongation %','Hardness','Machinability %'];
+  let html = '<table class="compare-table"><tr><th>Property</th>';
+  for (const m of sel) html += `<th>${m.name}</th>`;
+  html += '</tr>';
+  for (let i = 0; i < compareKeys.length; i++) {
+    const k = compareKeys[i];
+    html += `<tr><td>${compareLabels[i]}</td>`;
+    const vals = sel.map(m => m[k]);
+    const isNumeric = typeof vals[0] === 'number';
+    let best = -1;
+    if (isNumeric && k !== 'density') {
+      const max = Math.max(...vals);
+      best = vals.indexOf(max);
+    }
+    if (k === 'density' && isNumeric) {
+      const min = Math.min(...vals);
+      best = vals.indexOf(min);
+    }
+    for (let j = 0; j < sel.length; j++) {
+      const cls = (isNumeric && j === best) ? ' class="best"' : '';
+      const v = typeof vals[j] === 'number' ? (k === 'density' ? vals[j].toFixed(3) : vals[j]) : vals[j];
+      html += `<td${cls}>${v}</td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</table>';
+  document.getElementById('compareContent').innerHTML = html;
+}
+
+renderTable();
+</script>
+</body>
+</html>

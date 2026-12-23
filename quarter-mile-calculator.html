@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quarter Mile Calculator - ET & Trap Speed from HP and Weight</title>
+<meta name="description" content="Free quarter mile calculator. Estimate 1/4 mile ET and trap speed from horsepower and vehicle weight. Calculate HP needed for a target ET. Supports wheel HP and crank HP with drivetrain loss.">
+<meta property="og:title" content="Quarter Mile Calculator - ET & Trap Speed from HP and Weight">
+<meta property="og:description" content="Estimate quarter mile elapsed time and trap speed from horsepower and weight. Reverse calculate HP from a target ET.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+  .mode-btns { display:flex; gap:8px; margin-bottom:16px; }
+  .mode-btn { flex:1; padding:10px; border:1px solid var(--border); border-radius:8px; background:var(--section-bg); color:var(--text); font-size:0.82rem; font-weight:600; cursor:pointer; text-align:center; }
+  .mode-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .info { font-size:0.78rem; color:var(--muted); font-style:italic; margin-top:4px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  .seo-content table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.85rem; }
+  .seo-content th, .seo-content td { border:1px solid var(--border); padding:8px 12px; text-align:left; }
+  .seo-content th { background:var(--section-bg); font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav{display:flex;align-items:center;gap:10px;padding:12px 0;margin-bottom:8px;border-bottom:1px solid var(--border)}.nav-home{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:600;padding:6px 12px;border-radius:6px;background:var(--section-bg)}.nav-home:hover{background:var(--accent-light);color:var(--accent)}.nav-home.active{background:var(--accent);color:#fff}.nav-dropdown{position:relative}.nav-dropdown-btn{background:var(--section-bg);border:1px solid var(--border);color:var(--text);font-size:.85rem;padding:6px 14px;border-radius:6px;cursor:pointer;font-family:inherit}.nav-dropdown-btn:hover{background:var(--accent-light);color:var(--accent)}.nav-dropdown-btn .arrow{font-size:.7rem;margin-left:4px}.nav-dropdown-menu{display:none;position:absolute;top:100%;left:0;margin-top:6px;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:260px;z-index:1000;padding:8px 0;max-height:70vh;overflow-y:auto}.nav-dropdown.open .nav-dropdown-menu{display:block}.nav-cat-header{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 16px 4px}.nav-dropdown-menu a{display:block;padding:6px 16px 6px 24px;color:var(--text);text-decoration:none;font-size:.82rem}.nav-dropdown-menu a:hover{background:var(--accent-light);color:var(--accent)}.nav-dropdown-menu a.active{background:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Quarter Mile Calculator</h1>
+    <p>Estimate 1/4 mile ET and trap speed from horsepower and weight.</p>
+  </header>
+
+  <div class="card">
+    <h2>Calculate</h2>
+    <div class="mode-btns">
+      <button class="mode-btn active" onclick="setMode('et')">ET from HP</button>
+      <button class="mode-btn" onclick="setMode('hp')">HP from ET</button>
+      <button class="mode-btn" onclick="setMode('speed')">Trap Speed</button>
+    </div>
+
+    <div class="row">
+      <div><label>Vehicle Weight (lbs)</label><input type="number" id="weight" value="3500" step="10"></div>
+      <div><label>Driver Weight (lbs)</label><input type="number" id="driver" value="180" step="5"></div>
+    </div>
+    <div class="row" id="hpRow">
+      <div><label>Horsepower</label><input type="number" id="hp" value="400" step="5"></div>
+      <div><label>HP Measured At</label>
+        <select id="hpType" onchange="toggleLoss()">
+          <option value="wheel">Wheels (WHP)</option>
+          <option value="crank">Crank (BHP)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" id="lossRow" style="display:none;">
+      <div><label>Drivetrain Loss %</label><input type="number" id="dtLoss" value="15" step="1" min="5" max="30">
+        <p class="info">Typical: 15% manual, 18% auto, 20% AWD</p></div>
+      <div></div>
+    </div>
+    <div class="row" id="etRow" style="display:none;">
+      <div><label>Target ET (seconds)</label><input type="number" id="targetET" value="12.0" step="0.1"></div>
+      <div></div>
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate</button>
+
+    <div class="result-grid" id="results" style="display:none;">
+      <div class="result-item"><div class="val" id="resET">-</div><div class="lbl">Estimated ET (seconds)</div></div>
+      <div class="result-item"><div class="val" id="resTrap">-</div><div class="lbl">Trap Speed (mph)</div></div>
+      <div class="result-item"><div class="val" id="resWHP">-</div><div class="lbl">Wheel HP Used</div></div>
+      <div class="result-item"><div class="val" id="resRatio">-</div><div class="lbl">Power-to-Weight (lbs/HP)</div></div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How Quarter Mile ET Is Calculated</h2>
+    <p>The quarter mile elapsed time (ET) formula used here is a well-known approximation attributed to Roger Huntington: ET = 5.825 × (Weight / HP)^(1/3). The trap speed (speed at the finish line) uses the formula: Trap Speed = 234 × (HP / Weight)^(1/3). These formulas give surprisingly accurate estimates for a wide range of vehicles, though real-world results vary based on traction, launch technique, aerodynamics, gearing, and altitude.</p>
+
+    <h3>Weight Reduction vs. HP Gains</h3>
+    <p>The power-to-weight ratio is what determines quarter mile performance. Removing 100 lbs from a 3,500 lb car gives the same ET improvement as adding roughly 12 HP to a 400 HP car. At lower power levels, weight reduction is even more impactful. This is why lightweight sports cars like the Lotus Elise can run competitive quarter mile times despite modest horsepower — a 2,000 lb car with 200 HP has the same ratio as a 4,000 lb car with 400 HP.</p>
+
+    <h3>Wheel HP vs. Crank HP</h3>
+    <p>Horsepower measured at the crankshaft (brake horsepower or BHP) is always higher than at the wheels because power is lost through the drivetrain. Typical drivetrain losses are 15% for a manual transmission rear-wheel drive car, 18% for an automatic, and 20% or more for all-wheel drive systems. When estimating quarter mile times, wheel horsepower (WHP) gives the most accurate result because it represents the actual power reaching the ground. If you only have a crank HP rating, this calculator applies the drivetrain loss to get WHP.</p>
+
+    <h3>Altitude Effects</h3>
+    <p>Naturally aspirated engines lose approximately 3% of their power for every 1,000 feet of elevation above sea level due to reduced air density. A car making 400 HP at sea level might only produce 364 HP at Denver's 5,280-foot elevation. Turbocharged engines are less affected because the turbo can compensate by maintaining boost pressure, though intercooler efficiency decreases in thin air. Most professional drag strips publish their density altitude, which accounts for temperature, humidity, and barometric pressure in addition to physical elevation.</p>
+
+    <h3>Sample ET Table</h3>
+    <table>
+      <tr><th>Vehicle Weight (with driver)</th><th>WHP</th><th>Est. ET</th><th>Est. Trap Speed</th></tr>
+      <tr><td>2,800 lbs</td><td>200 HP</td><td>13.6 sec</td><td>101 mph</td></tr>
+      <tr><td>3,200 lbs</td><td>300 HP</td><td>12.4 sec</td><td>110 mph</td></tr>
+      <tr><td>3,500 lbs</td><td>400 HP</td><td>11.7 sec</td><td>117 mph</td></tr>
+      <tr><td>3,800 lbs</td><td>500 HP</td><td>11.1 sec</td><td>123 mph</td></tr>
+      <tr><td>4,000 lbs</td><td>700 HP</td><td>10.2 sec</td><td>134 mph</td></tr>
+      <tr><td>3,500 lbs</td><td>1000 HP</td><td>9.1 sec</td><td>147 mph</td></tr>
+    </table>
+    <p>These are theoretical estimates. Real-world ET depends heavily on traction. A 1,000 HP car that cannot hook up its tires will run slower times than its power suggests. Tire compound, track preparation, suspension setup, and launch control all play critical roles in converting horsepower into elapsed time.</p>
+  </div>
+
+  <footer>Free tools for the engineering community</footer>
+</div>
+
+<script>
+let mode = 'et';
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i) => {
+    b.classList.toggle('active', (i===0&&m==='et')||(i===1&&m==='hp')||(i===2&&m==='speed'));
+  });
+  document.getElementById('hpRow').style.display = m === 'hp' ? 'none' : 'grid';
+  document.getElementById('lossRow').style.display = (m !== 'hp' && document.getElementById('hpType').value === 'crank') ? 'grid' : 'none';
+  document.getElementById('etRow').style.display = m === 'hp' ? 'grid' : 'none';
+}
+
+function toggleLoss() {
+  const show = document.getElementById('hpType').value === 'crank' && mode !== 'hp';
+  document.getElementById('lossRow').style.display = show ? 'grid' : 'none';
+}
+
+function calculate() {
+  const vehicleWeight = parseFloat(document.getElementById('weight').value);
+  const driverWeight = parseFloat(document.getElementById('driver').value);
+  const totalWeight = vehicleWeight + driverWeight;
+  let whp, et, trap;
+
+  if (mode === 'et' || mode === 'speed') {
+    let hp = parseFloat(document.getElementById('hp').value);
+    if (document.getElementById('hpType').value === 'crank') {
+      const loss = parseFloat(document.getElementById('dtLoss').value) / 100;
+      hp = hp * (1 - loss);
+    }
+    whp = hp;
+    et = 5.825 * Math.pow(totalWeight / whp, 1/3);
+    trap = 234 * Math.pow(whp / totalWeight, 1/3);
+  } else {
+    et = parseFloat(document.getElementById('targetET').value);
+    // ET = 5.825 * (W/HP)^(1/3) => HP = W / (ET/5.825)^3
+    whp = totalWeight / Math.pow(et / 5.825, 3);
+    trap = 234 * Math.pow(whp / totalWeight, 1/3);
+  }
+
+  document.getElementById('resET').textContent = et.toFixed(2) + ' sec';
+  document.getElementById('resTrap').textContent = trap.toFixed(1) + ' mph';
+  document.getElementById('resWHP').textContent = Math.round(whp) + ' WHP';
+  document.getElementById('resRatio').textContent = (totalWeight / whp).toFixed(1) + ' lbs/HP';
+  document.getElementById('results').style.display = 'grid';
+}
+
+setMode('et');
+</script>
+</body>
+</html>

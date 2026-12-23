@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gear Ratio Calculator - Final Drive, RPM & Speed</title>
+<meta name="description" content="Free gear ratio calculator for automotive and powertrain applications. Calculate overall drive ratio, output RPM, vehicle speed, and tire RPM from transmission gears, axle ratio, and tire size.">
+<meta property="og:title" content="Gear Ratio Calculator - Final Drive, RPM & Speed">
+<meta property="og:description" content="Calculate overall gear ratio, vehicle speed at RPM, and tire RPM. Supports transmission gears, transfer case, and axle ratio.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Gear Ratio Calculator</h1>
+    <p>Overall drive ratio, speed at RPM, and tire RPM for automotive drivetrains.</p>
+  </header>
+
+  <div class="card">
+    <h2>Drivetrain Setup</h2>
+    <div class="row">
+      <div><label>Transmission Gear Ratio</label><input type="number" id="transRatio" value="1.00" step="0.01" min="0.1"></div>
+      <div><label>Axle (Final Drive) Ratio</label><input type="number" id="axleRatio" value="3.73" step="0.01" min="1"></div>
+    </div>
+    <div class="row">
+      <div><label>Transfer Case Ratio (1.00 = N/A)</label><input type="number" id="tcRatio" value="1.00" step="0.01" min="0.5"></div>
+      <div><label>Engine RPM</label><input type="number" id="rpm" value="3000" step="100" min="0"></div>
+    </div>
+    <div class="row" style="grid-template-columns:1fr 1fr 1fr;">
+      <div><label>Tire Width (mm)</label><input type="number" id="tireW" value="265" step="5"></div>
+      <div><label>Aspect Ratio (%)</label><input type="number" id="tireA" value="70" step="5"></div>
+      <div><label>Wheel Diameter (in)</label><input type="number" id="tireD" value="17" step="1"></div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rOverall">-</div><div class="lbl">Overall Ratio</div></div>
+        <div class="result-item"><div class="val" id="rSpeed">-</div><div class="lbl">Vehicle Speed (mph)</div></div>
+        <div class="result-item"><div class="val" id="rTireRPM">-</div><div class="lbl">Tire RPM</div></div>
+        <div class="result-item"><div class="val" id="rTireDia">-</div><div class="lbl">Tire Diameter (in)</div></div>
+        <div class="result-item"><div class="val" id="rTireCirc">-</div><div class="lbl">Tire Circumference (ft)</div></div>
+        <div class="result-item"><div class="val" id="rTorqueMult">-</div><div class="lbl">Torque Multiplier</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Speed at RPM Table</h2>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">Shows vehicle speed at various RPMs using your current gear and tire setup.</p>
+    <div style="overflow-x:auto;">
+      <table id="speedTable" style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+        <thead><tr><th style="padding:8px; border:1px solid var(--border); background:var(--section-bg);">RPM</th><th style="padding:8px; border:1px solid var(--border); background:var(--section-bg);">Speed (mph)</th></tr></thead>
+        <tbody id="speedBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How Gear Ratios Work</h2>
+    <p>A gear ratio describes how many times the input shaft rotates for every one rotation of the output shaft. In a vehicle drivetrain, the overall ratio is the product of the transmission gear ratio, transfer case ratio (if equipped), and the axle (final drive) ratio.</p>
+
+    <h3>Overall Ratio</h3>
+    <ul>
+      <li>Overall Ratio = Transmission Ratio x Transfer Case Ratio x Axle Ratio</li>
+    </ul>
+    <p>A higher overall ratio provides more torque multiplication (better acceleration) but lower top speed in that gear. A lower ratio (like highway overdrive) lets the engine turn slower at speed, saving fuel.</p>
+
+    <h3>Speed from RPM</h3>
+    <ul>
+      <li>Tire RPM = Engine RPM / Overall Ratio</li>
+      <li>Speed (mph) = Tire RPM x Tire Circumference (ft) x 60 / 5280</li>
+    </ul>
+
+    <h3>Tire Size and Its Effect</h3>
+    <p>Tire diameter directly affects speed at a given RPM. Taller tires act like a taller final drive ratio, increasing speed per engine revolution but reducing torque at the wheels. The tire diameter is calculated from the standard metric tire size (Width/Aspect Ratio/Rim Diameter).</p>
+    <ul>
+      <li>Tire Diameter = (2 x Width x Aspect / 25400) + Wheel Diameter</li>
+    </ul>
+
+    <h3>Common Axle Ratios</h3>
+    <p>Trucks and tow vehicles typically use 3.73, 4.10, or 4.56 ratios for pulling power. Sport cars often run 3.23 to 3.73. Highway-oriented vehicles may use 2.73 to 3.08 for fuel economy. Changing the axle ratio is one of the most effective drivetrain modifications for adjusting acceleration vs. cruising RPM.</p>
+  </div>
+
+  <footer>Free tool. Built for gearheads and engineers.</footer>
+</div>
+<script>
+function calculate() {
+  const tr = +document.getElementById('transRatio').value;
+  const ar = +document.getElementById('axleRatio').value;
+  const tc = +document.getElementById('tcRatio').value;
+  const rpm = +document.getElementById('rpm').value;
+  const tw = +document.getElementById('tireW').value;
+  const ta = +document.getElementById('tireA').value;
+  const td = +document.getElementById('tireD').value;
+
+  const overall = tr * tc * ar;
+
+  // Tire diameter in inches
+  const sidewall = (tw * (ta / 100)) / 25.4; // mm to inches
+  const tireDia = (2 * sidewall) + td;
+  const tireCirc = Math.PI * tireDia / 12; // in feet
+
+  const tireRPM = rpm / overall;
+  const speed = (tireRPM * tireCirc * 60) / 5280;
+
+  document.getElementById('rOverall').textContent = overall.toFixed(2);
+  document.getElementById('rSpeed').textContent = speed.toFixed(1);
+  document.getElementById('rTireRPM').textContent = Math.round(tireRPM);
+  document.getElementById('rTireDia').textContent = tireDia.toFixed(1);
+  document.getElementById('rTireCirc').textContent = tireCirc.toFixed(2);
+  document.getElementById('rTorqueMult').textContent = overall.toFixed(2) + 'x';
+  document.getElementById('results').style.display = '';
+
+  // Build speed table
+  const rpms = [1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000, 6500, 7000];
+  let html = '';
+  for (const r of rpms) {
+    const s = ((r / overall) * tireCirc * 60) / 5280;
+    html += `<tr><td style="padding:6px 10px; border:1px solid var(--border); text-align:center;">${r.toLocaleString()}</td><td style="padding:6px 10px; border:1px solid var(--border); text-align:center;">${s.toFixed(1)}</td></tr>`;
+  }
+  document.getElementById('speedBody').innerHTML = html;
+}
+
+calculate();
+</script>
+</body>
+</html>

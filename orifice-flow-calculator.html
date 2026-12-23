@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orifice Plate Flow Calculator | Flow Rate from Differential Pressure</title>
+<meta name="description" content="Calculate flow rate through an orifice plate from differential pressure. Beta ratio, discharge coefficient, permanent pressure loss, and flow velocity.">
+<meta property="og:title" content="Orifice Plate Flow Calculator">
+<meta property="og:description" content="Free orifice plate flow calculator. Flow rate from differential pressure with beta ratio and permanent pressure loss.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .warn-box { background:#fef3c7; border:1px solid #f59e0b; border-radius:8px; padding:12px; margin-top:12px; font-size:0.85rem; color:#92400e; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  .seo-content table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.85rem; }
+  .seo-content th, .seo-content td { padding:8px 12px; border:1px solid var(--border); text-align:left; }
+  .seo-content th { background:var(--section-bg); font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Orifice Plate Flow Calculator</h1>
+    <p>Calculate flow rate from differential pressure across an orifice plate.</p>
+  </header>
+
+  <div class="card">
+    <h2>Orifice &amp; Pipe</h2>
+    <div class="row">
+      <div><label>Pipe Inner Diameter (in)</label><input type="number" id="pipeDia" value="4" step="0.125" min="0.5"></div>
+      <div><label>Orifice Bore Diameter (in)</label><input type="number" id="orificeDia" value="2" step="0.125" min="0.1"></div>
+    </div>
+    <div class="row">
+      <div><label>Differential Pressure</label><input type="number" id="dp" value="50" step="0.1" min="0.01"></div>
+      <div><label>ΔP Unit</label>
+        <select id="dpUnit">
+          <option value="inh2o" selected>inches H₂O</option>
+          <option value="psi">PSI</option>
+          <option value="kpa">kPa</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Fluid</label>
+        <select id="fluid" onchange="setFluidDensity()">
+          <option value="62.4">Water (62.4 lb/ft³)</option>
+          <option value="55.0">SAE 30 Oil (55.0 lb/ft³)</option>
+          <option value="0.075">Air at STP (0.075 lb/ft³)</option>
+          <option value="49.3">Gasoline (49.3 lb/ft³)</option>
+          <option value="custom">Custom Density</option>
+        </select>
+      </div>
+      <div><label>Fluid Density (lb/ft³)</label><input type="number" id="density" value="62.4" step="0.1" min="0.01"></div>
+    </div>
+    <div class="row">
+      <div><label>Discharge Coefficient (Cd)</label><input type="number" id="cd" value="0.61" step="0.01" min="0.1" max="1.0"></div>
+      <div><label>Output Flow Unit</label>
+        <select id="outUnit">
+          <option value="gpm">GPM</option>
+          <option value="cfm">CFM</option>
+          <option value="lpm">L/min</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate Flow Rate</button>
+
+    <div id="results" style="display:none;">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rFlow">-</div><div class="lbl" id="rFlowLbl">Flow Rate (GPM)</div></div>
+        <div class="result-item"><div class="val" id="rVel">-</div><div class="lbl">Orifice Velocity (ft/s)</div></div>
+        <div class="result-item"><div class="val" id="rBeta">-</div><div class="lbl">Beta Ratio (d/D)</div></div>
+        <div class="result-item"><div class="val" id="rPermLoss">-</div><div class="lbl">Permanent Pressure Loss</div></div>
+      </div>
+      <div id="betaWarn" class="warn-box" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How Orifice Plate Flow Measurement Works</h2>
+    <p>An orifice plate is one of the most widely used flow measurement devices in industrial piping systems. It works by restricting the flow path, creating a pressure difference (differential pressure) across the plate. This pressure drop is directly related to the flow rate through Bernoulli's principle. The orifice plate is popular because it has no moving parts, is inexpensive, and is easy to install and replace.</p>
+
+    <h3>The Orifice Flow Equation</h3>
+    <p>The volumetric flow rate through an orifice is calculated as: <strong>Q = C<sub>d</sub> × A × √(2ΔP/ρ)</strong>, where C<sub>d</sub> is the discharge coefficient, A is the orifice bore area, ΔP is the differential pressure, and ρ is the fluid density. For concentric, sharp-edged orifice plates, C<sub>d</sub> is typically 0.59 to 0.65 depending on the beta ratio and Reynolds number. A value of 0.61 is a common starting point for initial sizing.</p>
+
+    <h3>Beta Ratio Guidelines</h3>
+    <p>The beta ratio (β = d/D) is the ratio of the orifice bore diameter to the pipe inner diameter. The acceptable range for most orifice installations is 0.20 to 0.70, with 0.30 to 0.60 being the preferred range for best accuracy. Below 0.20, the differential pressure becomes very high, and above 0.70, the signal becomes too weak to measure accurately. Best practices for beta ratio selection include:</p>
+    <ul>
+      <li><strong>β = 0.20 to 0.40:</strong> High differential pressure, good signal strength. Use for clean fluids where high permanent pressure loss is acceptable.</li>
+      <li><strong>β = 0.40 to 0.60:</strong> The sweet spot for most applications. Good balance between signal strength and permanent loss.</li>
+      <li><strong>β = 0.60 to 0.70:</strong> Lower permanent loss but weaker signal. May require a more sensitive DP transmitter.</li>
+      <li><strong>β > 0.70:</strong> Generally not recommended. Accuracy decreases and installation requirements become more stringent.</li>
+    </ul>
+
+    <h3>Permanent Pressure Loss</h3>
+    <p>Unlike a venturi or flow nozzle, an orifice plate has significant permanent pressure loss because the flow does not recover smoothly downstream. The permanent loss is approximately ΔP × (1 - β²), meaning a typical orifice with β = 0.5 loses about 75% of the measured differential pressure as unrecoverable energy. This permanent loss must be accounted for in pump sizing and system hydraulic calculations.</p>
+
+    <h3>Orifice vs. Venturi vs. Flow Nozzle</h3>
+    <table>
+      <tr><th>Feature</th><th>Orifice Plate</th><th>Venturi Tube</th><th>Flow Nozzle</th></tr>
+      <tr><td>Cost</td><td>Low</td><td>High</td><td>Medium</td></tr>
+      <tr><td>Permanent Loss</td><td>40-80%</td><td>10-25%</td><td>30-50%</td></tr>
+      <tr><td>Accuracy</td><td>±1-2%</td><td>±0.5-1%</td><td>±1-1.5%</td></tr>
+      <tr><td>Maintenance</td><td>Easy (plate swap)</td><td>Low (no wear parts)</td><td>Low</td></tr>
+      <tr><td>Straight Pipe Needed</td><td>20-40D upstream</td><td>5-10D upstream</td><td>10-20D upstream</td></tr>
+    </table>
+
+    <h3>Discharge Coefficient by Tap Type</h3>
+    <p>The discharge coefficient varies slightly depending on the pressure tap location. Corner taps (at the plate faces) typically give C<sub>d</sub> around 0.59-0.60. Flange taps (1 inch from each face) give about 0.60-0.62. D and D/2 taps (one pipe diameter upstream and half a diameter downstream) give about 0.60-0.61. For precise work, the ISO 5167 standard provides detailed C<sub>d</sub> calculations as a function of beta ratio and Reynolds number. For initial sizing and field estimates, C<sub>d</sub> = 0.61 is widely used.</p>
+  </div>
+
+  <footer>
+    <p>Engineering Calculator Suite &mdash; Free tools for mechanical, structural, and manufacturing engineers.</p>
+  </footer>
+</div>
+
+<script>
+function setFluidDensity() {
+  const val = document.getElementById('fluid').value;
+  if (val !== 'custom') {
+    document.getElementById('density').value = val;
+  }
+}
+
+function calculate() {
+  const D_in = parseFloat(document.getElementById('pipeDia').value);
+  const d_in = parseFloat(document.getElementById('orificeDia').value);
+  const dpVal = parseFloat(document.getElementById('dp').value);
+  const dpUnit = document.getElementById('dpUnit').value;
+  const rho = parseFloat(document.getElementById('density').value); // lb/ft³
+  const Cd = parseFloat(document.getElementById('cd').value);
+  const outUnit = document.getElementById('outUnit').value;
+
+  if (!D_in || !d_in || !dpVal || !rho || !Cd) return;
+
+  const D = D_in / 12; // ft
+  const d = d_in / 12; // ft
+  const beta = d_in / D_in;
+
+  // Convert ΔP to lb/ft² (psf)
+  let dp_psf;
+  if (dpUnit === 'inh2o') dp_psf = dpVal * 5.2023; // 1 inH2O = 5.2023 lb/ft²
+  else if (dpUnit === 'psi') dp_psf = dpVal * 144;
+  else dp_psf = dpVal * 20.8854; // 1 kPa = 20.8854 lb/ft²
+
+  const A_orifice = Math.PI * d * d / 4; // ft²
+  const rho_slug = rho / 32.174; // convert lb/ft³ to slugs/ft³
+
+  // Q = Cd * A * sqrt(2*ΔP/ρ) corrected for beta
+  // With expansion factor E = 1/sqrt(1-β⁴) for compressible approach
+  const E = 1 / Math.sqrt(1 - Math.pow(beta, 4));
+  const Q_cfs = Cd * E * A_orifice * Math.sqrt(2 * dp_psf / rho_slug); // ft³/s
+
+  // Convert to output units
+  let flowOut, flowLabel;
+  if (outUnit === 'gpm') { flowOut = Q_cfs * 448.831; flowLabel = 'Flow Rate (GPM)'; }
+  else if (outUnit === 'cfm') { flowOut = Q_cfs * 60; flowLabel = 'Flow Rate (CFM)'; }
+  else { flowOut = Q_cfs * 1699.01; flowLabel = 'Flow Rate (L/min)'; }
+
+  const vel = Q_cfs / A_orifice; // ft/s through orifice
+
+  // Permanent pressure loss ≈ ΔP × (1 - β²)
+  const permLoss = dpVal * (1 - beta * beta);
+  const permUnit = dpUnit === 'inh2o' ? ' inH₂O' : dpUnit === 'psi' ? ' PSI' : ' kPa';
+
+  document.getElementById('rFlow').textContent = flowOut.toFixed(1);
+  document.getElementById('rFlowLbl').textContent = flowLabel;
+  document.getElementById('rVel').textContent = vel.toFixed(1);
+  document.getElementById('rBeta').textContent = beta.toFixed(3);
+  document.getElementById('rPermLoss').textContent = permLoss.toFixed(2) + permUnit;
+
+  // Beta ratio warning
+  const warnDiv = document.getElementById('betaWarn');
+  if (beta < 0.2) {
+    warnDiv.textContent = '⚠️ Beta ratio below 0.20 — extremely high pressure loss. Consider a larger orifice bore.';
+    warnDiv.style.display = 'block';
+  } else if (beta > 0.7) {
+    warnDiv.textContent = '⚠️ Beta ratio above 0.70 — weak differential signal. Accuracy may be poor. Consider a smaller orifice bore.';
+    warnDiv.style.display = 'block';
+  } else if (beta > 0.6) {
+    warnDiv.textContent = 'ℹ️ Beta ratio is on the high side (>0.60). Ensure your DP transmitter has adequate resolution.';
+    warnDiv.style.display = 'block';
+  } else {
+    warnDiv.style.display = 'none';
+  }
+
+  document.getElementById('results').style.display = 'block';
+}
+</script>
+</body>
+</html>

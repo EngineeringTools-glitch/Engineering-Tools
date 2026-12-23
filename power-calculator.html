@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electrical Power Calculator - Watts, Amps, Volts & Ohms</title>
+<meta name="description" content="Free electrical power calculator. Convert between watts, amps, volts, and ohms for single-phase and three-phase circuits. Includes power factor, kW to HP conversion, and common appliance wattages.">
+<meta property="og:title" content="Electrical Power Calculator - Watts, Amps, Volts & Ohms">
+<meta property="og:description" content="Calculate watts, amps, volts, and ohms for single-phase and three-phase electrical systems. Includes power factor correction and kW/HP conversion.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .table-wrap { overflow-x:auto; margin-top:16px; }
+  table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+  th, td { padding:8px 10px; border:1px solid var(--border); text-align:center; }
+  th { background:var(--section-bg); font-weight:600; font-size:0.75rem; text-transform:uppercase; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+  .tab-row { display:flex; gap:8px; margin-bottom:16px; }
+  .tab-btn { padding:8px 16px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); cursor:pointer; font-size:0.85rem; font-family:inherit; }
+  .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .input-note { font-size:0.78rem; color:var(--muted); margin-top:4px; font-style:italic; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Electrical Power Calculator</h1>
+    <p>Watts, amps, volts & ohms for single and three-phase systems.</p>
+  </header>
+
+  <div class="card">
+    <h2>Power Calculator</h2>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="setPhase(1,this)">Single Phase</button>
+      <button class="tab-btn" onclick="setPhase(3,this)">Three Phase</button>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Solve For</label>
+        <select id="solveFor">
+          <option value="watts">Watts (Power)</option>
+          <option value="amps">Amps (Current)</option>
+          <option value="volts">Volts (Voltage)</option>
+          <option value="ohms">Ohms (Resistance)</option>
+        </select>
+      </div>
+      <div id="pfGroup">
+        <label>Power Factor</label>
+        <input type="number" id="pf" value="1.0" step="0.01" min="0.1" max="1.0">
+        <p class="input-note">1.0 for DC/resistive, 0.8-0.95 for motors</p>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Voltage (V)</label>
+        <input type="number" id="inV" placeholder="Volts" step="any">
+      </div>
+      <div>
+        <label>Current (A)</label>
+        <input type="number" id="inA" placeholder="Amps" step="any">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Power (W)</label>
+        <input type="number" id="inW" placeholder="Watts" step="any">
+      </div>
+      <div>
+        <label>Resistance (Ω)</label>
+        <input type="number" id="inR" placeholder="Ohms" step="any">
+      </div>
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rW">-</div><div class="lbl">Power (Watts)</div></div>
+        <div class="result-item"><div class="val" id="rA">-</div><div class="lbl">Current (Amps)</div></div>
+      </div>
+      <div class="result-grid" style="margin-top:8px;">
+        <div class="result-item"><div class="val" id="rV">-</div><div class="lbl">Voltage (Volts)</div></div>
+        <div class="result-item"><div class="val" id="rR">-</div><div class="lbl">Resistance (Ohms)</div></div>
+      </div>
+      <div class="result-grid" style="margin-top:8px;">
+        <div class="result-item"><div class="val" id="rKW">-</div><div class="lbl">Kilowatts (kW)</div></div>
+        <div class="result-item"><div class="val" id="rHP">-</div><div class="lbl">Horsepower (HP)</div></div>
+      </div>
+      <div class="result-grid" style="margin-top:8px;">
+        <div class="result-item"><div class="val" id="rKVA">-</div><div class="lbl">Apparent Power (kVA)</div></div>
+        <div class="result-item"><div class="val" id="rBTU">-</div><div class="lbl">BTU/hr</div></div>
+      </div>
+      <p id="calcNote" style="margin-top:12px; font-size:0.85rem; color:var(--muted); text-align:center;"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Common Appliance Wattages</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Appliance</th><th>Watts</th><th>Amps @ 120V</th></tr></thead>
+        <tbody>
+          <tr><td>LED Bulb</td><td>8-15</td><td>0.1</td></tr>
+          <tr><td>Laptop</td><td>50-100</td><td>0.4-0.8</td></tr>
+          <tr><td>Desktop PC</td><td>200-500</td><td>1.7-4.2</td></tr>
+          <tr><td>Refrigerator</td><td>100-400</td><td>0.8-3.3</td></tr>
+          <tr><td>Microwave</td><td>600-1200</td><td>5-10</td></tr>
+          <tr><td>Hair Dryer</td><td>1000-1800</td><td>8.3-15</td></tr>
+          <tr><td>Space Heater</td><td>1500</td><td>12.5</td></tr>
+          <tr><td>Electric Oven</td><td>2000-5000</td><td>17-42 (240V)</td></tr>
+          <tr><td>Central AC (3-ton)</td><td>3500</td><td>15 (240V)</td></tr>
+          <tr><td>Electric Dryer</td><td>4000-5500</td><td>17-23 (240V)</td></tr>
+          <tr><td>EV Charger (L2)</td><td>7200-11500</td><td>30-48 (240V)</td></tr>
+          <tr><td>Welder (MIG)</td><td>3000-8000</td><td>25-67 (120V)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Electrical Power Calculations</h2>
+    <p>Electrical power is the rate at which electrical energy is consumed or produced in a circuit. Measured in watts (W), power calculations are essential for sizing circuit breakers, selecting wire gauges, estimating energy costs, and designing electrical systems. The basic relationship for DC and purely resistive AC circuits is P = V × I, where P is power in watts, V is voltage in volts, and I is current in amperes.</p>
+
+    <h3>Single Phase vs Three Phase Power</h3>
+    <p>Single-phase power is what comes out of a standard wall outlet: one hot wire and one neutral, delivering 120V or 240V in North America. Three-phase power uses three hot wires, each 120° out of phase, and is standard for commercial and industrial equipment. The key formulas differ:</p>
+    <ul>
+      <li>Single Phase: P = V × I × PF</li>
+      <li>Three Phase: P = √3 × V × I × PF (where V is line-to-line voltage)</li>
+    </ul>
+    <p>Three-phase power delivers more power with less copper and produces smoother motor torque. The √3 factor (approximately 1.732) accounts for the phase relationship between the three conductors.</p>
+
+    <h3>Power Factor Explained</h3>
+    <p>Power factor (PF) is the ratio of real power (watts) to apparent power (VA). In a purely resistive load like a heater, PF = 1.0 and all current does useful work. Inductive loads like motors and transformers cause current to lag voltage, reducing the power factor to 0.7-0.95. A motor drawing 10A at 240V with PF = 0.85 consumes only 2,040W of real power, not 2,400W. Poor power factor increases current draw, wire sizing requirements, and utility bills for commercial customers who pay demand charges.</p>
+
+    <h3>kW to HP Conversion</h3>
+    <p>One mechanical horsepower equals 746 watts or 0.746 kW. To convert kilowatts to horsepower: HP = kW / 0.746. This conversion is used constantly when sizing motors, generators, and engine-driven equipment. Note that electrical HP (used for motor nameplates) refers to the mechanical output of the motor shaft, not the electrical input, which is higher due to motor losses.</p>
+
+    <h3>Typical Appliance Power Draws</h3>
+    <p>Knowing typical wattages helps with circuit planning and energy cost estimation. At $0.12/kWh, a 1,500W space heater costs $0.18 per hour to run. A standard 20A, 120V circuit can handle up to 2,400W total (or 1,920W continuous at the 80% NEC rule). Planning which appliances share a circuit prevents nuisance breaker trips and ensures safe operation.</p>
+  </div>
+
+  <footer>Free tool. Built for electricians and engineers.</footer>
+</div>
+<script>
+let phase = 1;
+
+function setPhase(p, btn) {
+  phase = p;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function fmt(n) {
+  if (Math.abs(n) >= 1e6) return (n/1e6).toFixed(2) + ' M';
+  if (Math.abs(n) >= 1e3) return (n/1e3).toFixed(2) + ' k';
+  if (Math.abs(n) < 0.01 && n !== 0) return (n*1e3).toFixed(2) + ' m';
+  if (Math.abs(n) < 1) return n.toFixed(3);
+  return n.toFixed(2);
+}
+
+function calculate() {
+  const solve = document.getElementById('solveFor').value;
+  const pf = +document.getElementById('pf').value || 1;
+  const v = +document.getElementById('inV').value;
+  const a = +document.getElementById('inA').value;
+  const w = +document.getElementById('inW').value;
+  const r = +document.getElementById('inR').value;
+
+  let watts, amps, volts, ohms;
+  const sq3 = phase === 3 ? 1.732 : 1;
+
+  if (solve === 'watts') {
+    if (v && a) { watts = sq3 * v * a * pf; volts = v; amps = a; ohms = v / (a * sq3); }
+    else if (a && r) { volts = a * r; watts = a * a * r; amps = a; ohms = r; }
+    else if (v && r) { amps = v / (r * sq3); watts = sq3 * v * (v/(r*sq3)) * pf; volts = v; ohms = r; }
+    else { document.getElementById('calcNote').textContent = '⚠ Enter two known values to solve for power.'; document.getElementById('results').style.display = ''; return; }
+  } else if (solve === 'amps') {
+    if (w && v) { amps = w / (sq3 * v * pf); watts = w; volts = v; ohms = v / (amps * sq3); }
+    else if (w && r) { amps = Math.sqrt(w / r); watts = w; ohms = r; volts = amps * r * sq3; }
+    else if (v && r) { amps = v / (r * sq3); volts = v; ohms = r; watts = sq3 * v * amps * pf; }
+    else { document.getElementById('calcNote').textContent = '⚠ Enter two known values to solve for current.'; document.getElementById('results').style.display = ''; return; }
+  } else if (solve === 'volts') {
+    if (w && a) { volts = w / (sq3 * a * pf); watts = w; amps = a; ohms = volts / (a * sq3); }
+    else if (a && r) { volts = a * r * sq3; amps = a; ohms = r; watts = sq3 * volts * a * pf; }
+    else if (w && r) { amps = Math.sqrt(w / r); volts = amps * r * sq3; watts = w; ohms = r; }
+    else { document.getElementById('calcNote').textContent = '⚠ Enter two known values to solve for voltage.'; document.getElementById('results').style.display = ''; return; }
+  } else { // ohms
+    if (v && a) { ohms = v / (a * sq3); volts = v; amps = a; watts = sq3 * v * a * pf; }
+    else if (w && a) { ohms = w / (a * a); watts = w; amps = a; volts = a * ohms * sq3; }
+    else if (w && v) { amps = w / (sq3 * v * pf); ohms = v / (amps * sq3); watts = w; volts = v; }
+    else { document.getElementById('calcNote').textContent = '⚠ Enter two known values to solve for resistance.'; document.getElementById('results').style.display = ''; return; }
+  }
+
+  const kw = watts / 1000;
+  const hp = kw / 0.746;
+  const kva = (sq3 * volts * amps) / 1000;
+  const btu = watts * 3.412;
+
+  document.getElementById('rW').textContent = fmt(watts) + ' W';
+  document.getElementById('rA').textContent = fmt(amps) + ' A';
+  document.getElementById('rV').textContent = fmt(volts) + ' V';
+  document.getElementById('rR').textContent = fmt(ohms) + ' Ω';
+  document.getElementById('rKW').textContent = kw.toFixed(3) + ' kW';
+  document.getElementById('rHP').textContent = hp.toFixed(2) + ' HP';
+  document.getElementById('rKVA').textContent = kva.toFixed(3) + ' kVA';
+  document.getElementById('rBTU').textContent = btu.toFixed(0) + ' BTU/hr';
+  document.getElementById('calcNote').textContent = '✓ ' + (phase === 3 ? 'Three-phase' : 'Single-phase') + ' calculation with PF = ' + pf;
+  document.getElementById('results').style.display = '';
+}
+</script>
+</body>
+</html>

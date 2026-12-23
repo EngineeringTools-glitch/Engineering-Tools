@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metal Weight Calculator - Steel, Aluminum, Stainless, Brass</title>
+<meta name="description" content="Free metal weight calculator for round bar, square bar, flat plate, tube, hex bar, and sheet. Supports steel, aluminum, stainless, brass, copper, titanium, and more.">
+<meta property="og:title" content="Metal Weight Calculator - Bar, Tube, Plate, Sheet">
+<meta property="og:description" content="Calculate weight of metal stock by shape and material. Round bar, square bar, flat, tube, hex bar, and sheet in steel, aluminum, stainless, brass, copper, titanium.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.2rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+  .hidden { display:none; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  .seo-content table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.85rem; }
+  .seo-content th, .seo-content td { padding:8px 10px; border:1px solid var(--border); text-align:left; }
+  .seo-content th { background:var(--section-bg); font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Metal Weight Calculator</h1>
+    <p>Calculate the weight of metal bar stock, tube, plate, sheet, and hex bar.</p>
+  </header>
+
+  <div class="card">
+    <h2>Calculate Metal Weight</h2>
+    <div class="row">
+      <div><label>Shape</label>
+        <select id="shape" onchange="updateInputs()">
+          <option value="round_bar">Round Bar</option>
+          <option value="square_bar">Square Bar</option>
+          <option value="flat">Flat / Plate</option>
+          <option value="round_tube">Round Tube</option>
+          <option value="square_tube">Square Tube</option>
+          <option value="hex_bar">Hex Bar</option>
+          <option value="sheet">Sheet</option>
+        </select>
+      </div>
+      <div><label>Material</label>
+        <select id="material" onchange="updateDensity()">
+          <option value="0.284">Steel (1018/A36)</option>
+          <option value="0.098">Aluminum 6061</option>
+          <option value="0.289">Stainless Steel 304</option>
+          <option value="0.307">Brass (C360)</option>
+          <option value="0.323">Copper (C110)</option>
+          <option value="0.163">Titanium (Grade 5)</option>
+          <option value="0.260">Cast Iron</option>
+          <option value="0.320">Bronze</option>
+          <option value="custom">Custom Density</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" id="customDensityRow" style="display:none;">
+      <div><label>Custom Density (lb/in³)</label>
+        <input type="number" id="customDensity" step="0.001" placeholder="e.g. 0.284">
+      </div>
+      <div></div>
+    </div>
+
+    <!-- Dynamic shape inputs -->
+    <div id="inputs_round_bar" class="shape-inputs">
+      <div class="row">
+        <div><label>Diameter (in)</label><input type="number" id="rb_dia" step="0.001" placeholder="e.g. 1.0"></div>
+        <div><label>Length (in)</label><input type="number" id="rb_len" step="0.001" placeholder="e.g. 12.0"></div>
+      </div>
+    </div>
+    <div id="inputs_square_bar" class="shape-inputs hidden">
+      <div class="row">
+        <div><label>Side (in)</label><input type="number" id="sb_side" step="0.001" placeholder="e.g. 1.0"></div>
+        <div><label>Length (in)</label><input type="number" id="sb_len" step="0.001" placeholder="e.g. 12.0"></div>
+      </div>
+    </div>
+    <div id="inputs_flat" class="shape-inputs hidden">
+      <div class="row">
+        <div><label>Width (in)</label><input type="number" id="fl_w" step="0.001" placeholder="e.g. 4.0"></div>
+        <div><label>Thickness (in)</label><input type="number" id="fl_t" step="0.001" placeholder="e.g. 0.25"></div>
+      </div>
+      <div class="row">
+        <div><label>Length (in)</label><input type="number" id="fl_l" step="0.001" placeholder="e.g. 12.0"></div>
+        <div></div>
+      </div>
+    </div>
+    <div id="inputs_round_tube" class="shape-inputs hidden">
+      <div class="row">
+        <div><label>Outer Diameter (in)</label><input type="number" id="rt_od" step="0.001" placeholder="e.g. 2.0"></div>
+        <div><label>Wall Thickness (in)</label><input type="number" id="rt_wall" step="0.001" placeholder="e.g. 0.125"></div>
+      </div>
+      <div class="row">
+        <div><label>Length (in)</label><input type="number" id="rt_len" step="0.001" placeholder="e.g. 24.0"></div>
+        <div></div>
+      </div>
+    </div>
+    <div id="inputs_square_tube" class="shape-inputs hidden">
+      <div class="row">
+        <div><label>Outer Side (in)</label><input type="number" id="st_side" step="0.001" placeholder="e.g. 2.0"></div>
+        <div><label>Wall Thickness (in)</label><input type="number" id="st_wall" step="0.001" placeholder="e.g. 0.125"></div>
+      </div>
+      <div class="row">
+        <div><label>Length (in)</label><input type="number" id="st_len" step="0.001" placeholder="e.g. 24.0"></div>
+        <div></div>
+      </div>
+    </div>
+    <div id="inputs_hex_bar" class="shape-inputs hidden">
+      <div class="row">
+        <div><label>Flat-to-Flat (in)</label><input type="number" id="hx_flat" step="0.001" placeholder="e.g. 1.0"></div>
+        <div><label>Length (in)</label><input type="number" id="hx_len" step="0.001" placeholder="e.g. 12.0"></div>
+      </div>
+    </div>
+    <div id="inputs_sheet" class="shape-inputs hidden">
+      <div class="row">
+        <div><label>Width (in)</label><input type="number" id="sh_w" step="0.001" placeholder="e.g. 48.0"></div>
+        <div><label>Length (in)</label><input type="number" id="sh_l" step="0.001" placeholder="e.g. 96.0"></div>
+      </div>
+      <div class="row">
+        <div><label>Thickness (in)</label><input type="number" id="sh_t" step="0.001" placeholder="e.g. 0.063"></div>
+        <div></div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate Weight</button>
+    <div id="results" class="result-grid" style="display:none;">
+      <div class="result-item"><div class="val" id="weightLbs">-</div><div class="lbl">Weight (lbs)</div></div>
+      <div class="result-item"><div class="val" id="weightKg">-</div><div class="lbl">Weight (kg)</div></div>
+      <div class="result-item"><div class="val" id="volIn3">-</div><div class="lbl">Volume (in³)</div></div>
+      <div class="result-item"><div class="val" id="volCm3">-</div><div class="lbl">Volume (cm³)</div></div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How to Calculate Metal Weight</h2>
+    <p>Calculating the weight of metal stock is essential for quoting jobs, estimating shipping costs, and verifying material orders. The formula is simple: <strong>Weight = Volume × Density</strong>. The challenge is calculating volume correctly for each shape.</p>
+
+    <h3>Volume Formulas by Shape</h3>
+    <ul>
+      <li><strong>Round Bar:</strong> V = π/4 × D² × L</li>
+      <li><strong>Square Bar:</strong> V = S² × L</li>
+      <li><strong>Flat / Plate:</strong> V = W × T × L</li>
+      <li><strong>Round Tube:</strong> V = π/4 × (OD² − ID²) × L, where ID = OD − 2×Wall</li>
+      <li><strong>Square Tube:</strong> V = (S² − (S − 2×Wall)²) × L</li>
+      <li><strong>Hex Bar:</strong> V = (3√3/2) × (F/2)² × L, where F = flat-to-flat dimension</li>
+      <li><strong>Sheet:</strong> V = W × L × T</li>
+    </ul>
+
+    <h2>Metal Density Reference Table</h2>
+    <table>
+      <tr><th>Material</th><th>lb/in³</th><th>g/cm³</th></tr>
+      <tr><td>Carbon Steel (1018, A36)</td><td>0.284</td><td>7.86</td></tr>
+      <tr><td>Stainless Steel 304</td><td>0.289</td><td>8.00</td></tr>
+      <tr><td>Aluminum 6061-T6</td><td>0.098</td><td>2.71</td></tr>
+      <tr><td>Aluminum 7075-T6</td><td>0.101</td><td>2.80</td></tr>
+      <tr><td>Brass (C360 Free-Cutting)</td><td>0.307</td><td>8.50</td></tr>
+      <tr><td>Copper (C110)</td><td>0.323</td><td>8.94</td></tr>
+      <tr><td>Titanium (Grade 5 / Ti-6Al-4V)</td><td>0.163</td><td>4.43</td></tr>
+      <tr><td>Cast Iron (Gray)</td><td>0.260</td><td>7.20</td></tr>
+      <tr><td>Bronze (C932 Bearing)</td><td>0.320</td><td>8.86</td></tr>
+    </table>
+
+    <h3>Bar Stock vs. Tube Weight</h3>
+    <p>A common question is how much lighter tube is compared to solid bar. For round stock, the weight savings depend on wall thickness. A 2" OD round tube with 0.125" wall weighs about 75% less than a solid 2" round bar of the same material and length. This matters for structural applications where tube can provide comparable stiffness at a fraction of the weight, since bending stiffness depends on the moment of inertia, which favors material placed further from the center.</p>
+
+    <h3>Practical Tips for Metal Weight Calculations</h3>
+    <p>Always account for mill tolerances. Hot-rolled steel can vary by several percent in cross-section dimensions, which directly affects weight. When ordering by weight, the actual length delivered may differ slightly from your estimate. Cold-finished bar stock holds tighter tolerances and gives more predictable weights. For aluminum extrusions, the actual alloy matters since 7075 is about 3% denser than 6061.</p>
+
+    <h3>Converting Between Unit Systems</h3>
+    <p>To convert from imperial to metric: multiply pounds by 0.4536 to get kilograms, and multiply cubic inches by 16.387 to get cubic centimeters. Metal suppliers in different countries may list density in g/cm³ instead of lb/in³. This calculator handles both automatically.</p>
+  </div>
+
+  <footer>Engineering Calculators</footer>
+</div>
+<script>
+function updateInputs() {
+  document.querySelectorAll('.shape-inputs').forEach(el => el.classList.add('hidden'));
+  const shape = document.getElementById('shape').value;
+  document.getElementById('inputs_' + shape).classList.remove('hidden');
+}
+function updateDensity() {
+  const sel = document.getElementById('material');
+  document.getElementById('customDensityRow').style.display = sel.value === 'custom' ? '' : 'none';
+}
+function getDensity() {
+  const sel = document.getElementById('material');
+  if (sel.value === 'custom') return parseFloat(document.getElementById('customDensity').value);
+  return parseFloat(sel.value);
+}
+function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function calculate() {
+  const shape = document.getElementById('shape').value;
+  const density = getDensity();
+  if (!density) { alert('Please enter a valid density.'); return; }
+  let volume = 0;
+  switch(shape) {
+    case 'round_bar': { const d=getVal('rb_dia'), l=getVal('rb_len'); volume=Math.PI/4*d*d*l; break; }
+    case 'square_bar': { const s=getVal('sb_side'), l=getVal('sb_len'); volume=s*s*l; break; }
+    case 'flat': { const w=getVal('fl_w'), t=getVal('fl_t'), l=getVal('fl_l'); volume=w*t*l; break; }
+    case 'round_tube': { const od=getVal('rt_od'), wall=getVal('rt_wall'), l=getVal('rt_len'); const id=od-2*wall; volume=Math.PI/4*(od*od-id*id)*l; break; }
+    case 'square_tube': { const s=getVal('st_side'), wall=getVal('st_wall'), l=getVal('st_len'); const inner=s-2*wall; volume=(s*s-inner*inner)*l; break; }
+    case 'hex_bar': { const f=getVal('hx_flat'), l=getVal('hx_len'); volume=(3*Math.sqrt(3)/2)*Math.pow(f/2,2)*l; break; }
+    case 'sheet': { const w=getVal('sh_w'), l=getVal('sh_l'), t=getVal('sh_t'); volume=w*l*t; break; }
+  }
+  const weightLbs = volume * density;
+  const weightKg = weightLbs * 0.453592;
+  const volCm3 = volume * 16.387064;
+  document.getElementById('weightLbs').textContent = weightLbs.toFixed(3);
+  document.getElementById('weightKg').textContent = weightKg.toFixed(3);
+  document.getElementById('volIn3').textContent = volume.toFixed(3);
+  document.getElementById('volCm3').textContent = volCm3.toFixed(2);
+  document.getElementById('results').style.display = 'grid';
+}
+</script>
+</body>
+</html>

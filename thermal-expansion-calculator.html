@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thermal Expansion Calculator - CTE for Steel, Aluminum, Stainless</title>
+<meta name="description" content="Free thermal expansion calculator. Calculate linear expansion for steel, aluminum, stainless, copper, brass, titanium, and Invar with custom CTE values.">
+<meta property="og:title" content="Thermal Expansion Calculator - Linear Expansion">
+<meta property="og:description" content="Calculate how much metal expands or contracts with temperature change. Supports steel, aluminum, stainless, copper, brass, titanium, Invar, and custom CTE.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.2rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  .seo-content table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.85rem; }
+  .seo-content th, .seo-content td { padding:8px 10px; border:1px solid var(--border); text-align:left; }
+  .seo-content th { background:var(--section-bg); font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Thermal Expansion Calculator</h1>
+    <p>Calculate how much metal expands or contracts with temperature change.</p>
+  </header>
+
+  <div class="card">
+    <h2>Calculate Linear Expansion</h2>
+    <div class="row">
+      <div><label>Material</label>
+        <select id="material" onchange="updateCTE()">
+          <option value="6.5">Carbon Steel</option>
+          <option value="12.8">Aluminum (6061)</option>
+          <option value="9.6">Stainless Steel (304)</option>
+          <option value="9.2">Copper</option>
+          <option value="10.4">Brass</option>
+          <option value="4.8">Titanium</option>
+          <option value="5.9">Cast Iron</option>
+          <option value="0.7">Invar</option>
+          <option value="custom">Custom CTE</option>
+        </select>
+      </div>
+      <div><label>Temperature Unit</label>
+        <select id="tempUnit" onchange="updateCTELabel()">
+          <option value="F">°F</option>
+          <option value="C">°C</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" id="customCTERow" style="display:none;">
+      <div><label id="cteLabel">CTE (×10⁻⁶ /°F)</label>
+        <input type="number" id="customCTE" step="0.1" placeholder="e.g. 6.5">
+      </div>
+      <div></div>
+    </div>
+    <div class="row">
+      <div><label>Length Unit</label>
+        <select id="lenUnit">
+          <option value="in">Inches</option>
+          <option value="mm">Millimeters</option>
+        </select>
+      </div>
+      <div><label>Original Length</label>
+        <input type="number" id="origLen" step="0.001" placeholder="e.g. 12.0">
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Initial Temperature</label>
+        <input type="number" id="tempInit" step="0.1" placeholder="e.g. 68">
+      </div>
+      <div><label>Final Temperature</label>
+        <input type="number" id="tempFinal" step="0.1" placeholder="e.g. 200">
+      </div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate Expansion</button>
+    <div id="results" class="result-grid" style="display:none;">
+      <div class="result-item"><div class="val" id="deltaL">-</div><div class="lbl" id="deltaLbl">Change (in)</div></div>
+      <div class="result-item"><div class="val" id="deltaThou">-</div><div class="lbl">Change (thou/mils)</div></div>
+      <div class="result-item"><div class="val" id="finalLen">-</div><div class="lbl" id="finalLbl">Final Length (in)</div></div>
+      <div class="result-item"><div class="val" id="strain">-</div><div class="lbl">Strain (in/in)</div></div>
+      <div class="result-item"><div class="val" id="deltaTemp">-</div><div class="lbl" id="deltaTempLbl">ΔT (°F)</div></div>
+      <div class="result-item"><div class="val" id="cteUsed">-</div><div class="lbl" id="cteLbl2">CTE (×10⁻⁶/°F)</div></div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>What Is the Coefficient of Thermal Expansion (CTE)?</h2>
+    <p>The coefficient of thermal expansion (CTE) describes how much a material changes in length per degree of temperature change. It is typically expressed in parts per million per degree — that is, ×10⁻⁶ per °F or per °C. For example, steel has a CTE of about 6.5 ×10⁻⁶/°F, meaning a 10-inch steel bar heated by 100°F will grow by about 0.0065 inches (6.5 mils).</p>
+
+    <h3>The Thermal Expansion Formula</h3>
+    <p>Linear thermal expansion is calculated using: <strong>ΔL = α × L₀ × ΔT</strong>, where ΔL is the change in length, α is the CTE, L₀ is the original length, and ΔT is the temperature change. This formula assumes the CTE is constant over the temperature range, which is a good approximation for moderate temperature changes in most metals.</p>
+
+    <h2>CTE Values for Common Engineering Materials</h2>
+    <table>
+      <tr><th>Material</th><th>CTE (×10⁻⁶/°F)</th><th>CTE (×10⁻⁶/°C)</th></tr>
+      <tr><td>Carbon Steel</td><td>6.5</td><td>11.7</td></tr>
+      <tr><td>Aluminum 6061</td><td>12.8</td><td>23.1</td></tr>
+      <tr><td>Stainless Steel 304</td><td>9.6</td><td>17.3</td></tr>
+      <tr><td>Copper (C110)</td><td>9.2</td><td>16.6</td></tr>
+      <tr><td>Brass (C360)</td><td>10.4</td><td>18.7</td></tr>
+      <tr><td>Titanium (Grade 5)</td><td>4.8</td><td>8.6</td></tr>
+      <tr><td>Cast Iron (Gray)</td><td>5.9</td><td>10.6</td></tr>
+      <tr><td>Invar (Fe-36Ni)</td><td>0.7</td><td>1.3</td></tr>
+    </table>
+
+    <h3>Why Thermal Expansion Matters in Machining</h3>
+    <p>Precision machining requires accounting for thermal expansion. A 12-inch aluminum part machined in a 90°F shop but measured in a 68°F quality lab will shrink by about 0.0034 inches — enough to push a tight tolerance out of spec. CNC machines themselves expand as spindle heat builds up during long run times. Many shops let machines warm up for 20-30 minutes before cutting final-dimension features.</p>
+
+    <h3>Invar: The Low-Expansion Alloy</h3>
+    <p>Invar is an iron-nickel alloy (36% Ni) with an exceptionally low CTE — about 10 times less than steel. It was developed in 1896 and is used in precision instruments, metrology standards, optical bench components, and scientific equipment where dimensional stability is critical. The trade-off is that Invar is expensive, difficult to machine, and has lower strength than many structural steels.</p>
+
+    <h3>Bi-Metallic Effects and Thermal Mismatch</h3>
+    <p>When two different metals are joined and heated, they expand at different rates, creating internal stress. This is the principle behind bi-metallic strips used in thermostats and circuit breakers. In engineering assemblies, thermal mismatch between bolted or welded dissimilar metals can cause warping, joint failure, or loosening of fasteners. Designers must account for differential expansion in composite structures, especially in aerospace and power generation applications where temperature swings are extreme.</p>
+
+    <h3>Converting CTE Between °F and °C</h3>
+    <p>To convert CTE from per-°F to per-°C, multiply by 1.8 (since a 1°C change equals a 1.8°F change). For example, steel's CTE of 6.5 ×10⁻⁶/°F equals 11.7 ×10⁻⁶/°C. This calculator automatically converts based on your selected temperature unit.</p>
+  </div>
+
+  <footer>Engineering Calculators</footer>
+</div>
+<script>
+function updateCTE() {
+  const sel = document.getElementById('material');
+  document.getElementById('customCTERow').style.display = sel.value === 'custom' ? '' : 'none';
+}
+function updateCTELabel() {
+  const unit = document.getElementById('tempUnit').value;
+  document.getElementById('cteLabel').textContent = 'CTE (×10⁻⁶ /°' + unit + ')';
+}
+function calculate() {
+  const matSel = document.getElementById('material');
+  const tempUnit = document.getElementById('tempUnit').value;
+  const lenUnit = document.getElementById('lenUnit').value;
+  let cte; // always in per-°F internally
+  if (matSel.value === 'custom') {
+    let raw = parseFloat(document.getElementById('customCTE').value);
+    if (!raw) { alert('Enter a valid CTE.'); return; }
+    cte = tempUnit === 'C' ? raw / 1.8 : raw;
+  } else {
+    cte = parseFloat(matSel.value); // stored as per-°F
+  }
+  const L0 = parseFloat(document.getElementById('origLen').value);
+  let T1 = parseFloat(document.getElementById('tempInit').value);
+  let T2 = parseFloat(document.getElementById('tempFinal').value);
+  if (!L0 || isNaN(T1) || isNaN(T2)) { alert('Fill in all fields.'); return; }
+  // convert temps to °F if entered in °C
+  let dT_F;
+  if (tempUnit === 'C') {
+    dT_F = (T2 - T1) * 1.8;
+  } else {
+    dT_F = T2 - T1;
+  }
+  const alpha = cte * 1e-6; // per °F
+  const deltaL = alpha * L0 * dT_F;
+  const finalL = L0 + deltaL;
+  const strainVal = alpha * dT_F;
+  const thouFactor = lenUnit === 'mm' ? deltaL * 1000 : deltaL * 1000; // thou for inches, µm for mm
+
+  document.getElementById('deltaL').textContent = deltaL.toFixed(6);
+  document.getElementById('deltaLbl').textContent = 'Change (' + lenUnit + ')';
+  if (lenUnit === 'mm') {
+    document.getElementById('deltaThou').textContent = (deltaL * 1000).toFixed(2);
+    document.getElementById('deltaThou').nextElementSibling.textContent = 'Change (µm)';
+  } else {
+    document.getElementById('deltaThou').textContent = (deltaL * 1000).toFixed(3);
+    document.getElementById('deltaThou').nextElementSibling.textContent = 'Change (thou/mils)';
+  }
+  document.getElementById('finalLen').textContent = finalL.toFixed(6);
+  document.getElementById('finalLbl').textContent = 'Final Length (' + lenUnit + ')';
+  document.getElementById('strain').textContent = strainVal.toExponential(3);
+  document.getElementById('deltaTemp').textContent = (tempUnit === 'C' ? (T2-T1).toFixed(1) : dT_F.toFixed(1));
+  document.getElementById('deltaTempLbl').textContent = 'ΔT (°' + tempUnit + ')';
+  const cteDisplay = tempUnit === 'C' ? (cte * 1.8).toFixed(1) : cte.toFixed(1);
+  document.getElementById('cteUsed').textContent = cteDisplay;
+  document.getElementById('cteLbl2').textContent = 'CTE (×10⁻⁶/°' + tempUnit + ')';
+  document.getElementById('results').style.display = 'grid';
+}
+</script>
+</body>
+</html>

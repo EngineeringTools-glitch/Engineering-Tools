@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electric Motor Sizing Calculator - HP, FLA & NEMA Frame</title>
+<meta name="description" content="Free electric motor sizing calculator. Calculate required horsepower from torque and RPM, estimate full load amps at 230V and 460V, and find suggested NEMA frame sizes.">
+<meta property="og:title" content="Electric Motor Sizing Calculator - HP, FLA & NEMA Frame">
+<meta property="og:description" content="Size an electric motor by torque and speed. Get HP, full load amps, and NEMA frame suggestions for 3-phase induction motors.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .table-wrap { overflow-x:auto; margin-top:16px; }
+  table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+  th, td { padding:8px 10px; border:1px solid var(--border); text-align:center; }
+  th { background:var(--section-bg); font-weight:600; font-size:0.75rem; text-transform:uppercase; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Electric Motor Sizing Calculator</h1>
+    <p>Calculate required HP, full load amps, and NEMA frame size.</p>
+  </header>
+
+  <div class="card">
+    <h2>Motor Sizing Inputs</h2>
+    <div class="row">
+      <div>
+        <label>Torque Required</label>
+        <input type="number" id="torque" value="10" step="any">
+      </div>
+      <div>
+        <label>Torque Unit</label>
+        <select id="torqueUnit">
+          <option value="ftlb">ft-lbs</option>
+          <option value="nm">Nm</option>
+          <option value="inlb">in-lbs</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Speed (RPM)</label>
+        <input type="number" id="rpm" value="1750" step="1">
+      </div>
+      <div>
+        <label>Service Factor</label>
+        <select id="sf">
+          <option value="1.0">1.0 (Exact)</option>
+          <option value="1.15" selected>1.15 (Standard)</option>
+          <option value="1.25">1.25 (Heavy Duty)</option>
+          <option value="1.35">1.35 (Severe Duty)</option>
+          <option value="1.5">1.5 (Extreme)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Motor Efficiency (%)</label>
+        <input type="number" id="eff" value="90" step="0.1" min="50" max="100">
+      </div>
+      <div>
+        <label>Power Factor</label>
+        <input type="number" id="pf" value="0.85" step="0.01" min="0.5" max="1.0">
+      </div>
+    </div>
+    <button class="btn" onclick="calcMotor()">Calculate Motor Size</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rHP">-</div><div class="lbl">Calculated HP</div></div>
+        <div class="result-item"><div class="val" id="rHPsel">-</div><div class="lbl">Select Motor (w/ SF)</div></div>
+      </div>
+      <div class="result-grid" style="margin-top:8px;">
+        <div class="result-item"><div class="val" id="rKW">-</div><div class="lbl">Power (kW)</div></div>
+        <div class="result-item"><div class="val" id="rTorque">-</div><div class="lbl">Torque (ft-lbs)</div></div>
+      </div>
+      <div class="result-grid" style="margin-top:8px;">
+        <div class="result-item"><div class="val" id="rFLA230">-</div><div class="lbl">FLA @ 230V 3Φ</div></div>
+        <div class="result-item"><div class="val" id="rFLA460">-</div><div class="lbl">FLA @ 460V 3Φ</div></div>
+      </div>
+      <div class="result-grid" style="margin-top:8px;">
+        <div class="result-item" style="grid-column:span 2"><div class="val" id="rFrame">-</div><div class="lbl">Suggested NEMA Frame</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Standard Motor HP & FLA Reference</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>HP</th><th>kW</th><th>FLA 230V 3Φ</th><th>FLA 460V 3Φ</th><th>NEMA Frame</th></tr>
+        </thead>
+        <tbody id="motorTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How to Size an Electric Motor</h2>
+    <p>Sizing an electric motor correctly is essential for reliable operation and energy efficiency. An undersized motor will overheat and fail prematurely, while an oversized motor wastes energy and costs more upfront. The fundamental relationship is HP = (Torque × RPM) / 5252, where torque is in foot-pounds and HP is mechanical horsepower.</p>
+
+    <h3>Understanding Service Factor</h3>
+    <p>The service factor (SF) is a multiplier that indicates how much a motor can safely exceed its rated horsepower under normal operating conditions. A motor rated 10 HP with a 1.15 SF can continuously deliver up to 11.5 HP without overheating. Standard general-purpose motors carry a 1.15 SF. However, running at service factor reduces motor life, increases heat, and should be considered a temporary overload capacity rather than a continuous operating point. For applications with frequent overloads or harsh environments, select a motor whose nameplate HP covers the full load without relying on the service factor.</p>
+
+    <h3>NEMA Frame Sizes</h3>
+    <p>NEMA frame sizes standardize motor mounting dimensions so that motors from different manufacturers are physically interchangeable. The frame number relates to shaft height: divide the first two digits by 4 to get shaft center height in inches. A 143T frame has a shaft height of 3.5 inches. The T suffix denotes the current standard, while older U-frame motors have different dimensions. Common frame sizes range from 42 (fractional HP) through 449T (up to 250 HP) for standard motors, with larger L-frame sizes for 300 HP and above.</p>
+
+    <h3>Full Load Amps (FLA)</h3>
+    <p>Full load amps represent the current drawn when the motor operates at its rated HP and voltage. FLA is critical for sizing wire, circuit breakers, motor starters, and VFDs. For 3-phase motors, FLA can be estimated using: FLA = (HP × 746) / (√3 × V × Eff × PF). The NEC provides standard FLA tables (Table 430.250) that should be used for conductor and overcurrent protection sizing rather than nameplate values.</p>
+
+    <h3>Motor Efficiency Classes</h3>
+    <p>NEMA defines three efficiency levels for motors: Standard Efficiency, Energy Efficient (now called NEMA Premium), and Super Premium (IE4). The Energy Independence and Security Act (EISA) requires most general-purpose motors from 1 to 200 HP to meet NEMA Premium efficiency levels. Higher efficiency motors cost more upfront but save energy over their lifetime. A 50 HP motor running 8,000 hours per year at $0.10/kWh costs about $30,000 annually in electricity, so even a 2% efficiency improvement saves $600 per year.</p>
+
+    <h3>Speed and Pole Count</h3>
+    <p>Standard induction motor synchronous speeds on 60 Hz power are 3600 RPM (2-pole), 1800 RPM (4-pole), 1200 RPM (6-pole), and 900 RPM (8-pole). Actual shaft speed is slightly less due to slip, typically 2-5%. A 4-pole motor at full load typically runs at 1750-1770 RPM. For applications requiring precise speed control, variable frequency drives (VFDs) offer continuous speed adjustment from near-zero to above synchronous speed.</p>
+  </div>
+
+  <footer>Free tool. Built for electricians and engineers.</footer>
+</div>
+<script>
+// Standard motor data: [HP, kW, FLA_230, FLA_460, Frame]
+const motorData = [
+  [0.5, 0.37, 2.2, 1.1, '56'],
+  [0.75, 0.56, 3.2, 1.6, '56'],
+  [1, 0.75, 4.2, 2.1, '143T'],
+  [1.5, 1.1, 6.0, 3.0, '145T'],
+  [2, 1.5, 7.8, 3.9, '145T'],
+  [3, 2.2, 11.0, 5.5, '182T'],
+  [5, 3.7, 17.5, 8.8, '184T'],
+  [7.5, 5.6, 25.3, 12.7, '213T'],
+  [10, 7.5, 32.2, 16.1, '215T'],
+  [15, 11.2, 48.3, 24.2, '254T'],
+  [20, 14.9, 62.1, 31.0, '256T'],
+  [25, 18.6, 78.2, 39.1, '284T'],
+  [30, 22.4, 92.0, 46.0, '286T'],
+  [40, 29.8, 120, 60, '324T'],
+  [50, 37.3, 150, 75, '326T'],
+  [60, 44.7, 177, 88, '364T'],
+  [75, 55.9, 221, 110, '365T'],
+  [100, 74.6, 285, 143, '405T'],
+  [125, 93.2, 359, 180, '444T'],
+  [150, 111.9, 414, 207, '445T'],
+  [200, 149.1, 552, 276, '447T'],
+];
+
+// Build reference table
+let thtml = '';
+for (const m of motorData) {
+  thtml += `<tr><td>${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td><td>${m[3]}</td><td>${m[4]}</td></tr>`;
+}
+document.getElementById('motorTable').innerHTML = thtml;
+
+function calcMotor() {
+  let torque_ftlb;
+  const tVal = +document.getElementById('torque').value;
+  const unit = document.getElementById('torqueUnit').value;
+  const rpm = +document.getElementById('rpm').value;
+  const sf = +document.getElementById('sf').value;
+  const eff = +document.getElementById('eff').value / 100;
+  const pf = +document.getElementById('pf').value;
+
+  if (unit === 'ftlb') torque_ftlb = tVal;
+  else if (unit === 'nm') torque_ftlb = tVal * 0.7376;
+  else if (unit === 'inlb') torque_ftlb = tVal / 12;
+
+  const hp = (torque_ftlb * rpm) / 5252;
+  const hpWithSF = hp * sf;
+  const kw = hp * 0.7457;
+
+  // Find next standard motor size
+  let selectedHP = motorData[motorData.length - 1][0];
+  for (const m of motorData) {
+    if (m[0] >= hpWithSF) { selectedHP = m[0]; break; }
+  }
+
+  // FLA estimate: HP × 746 / (√3 × V × eff × PF)
+  const fla230 = (hp * 746) / (1.732 * 230 * eff * pf);
+  const fla460 = (hp * 746) / (1.732 * 460 * eff * pf);
+
+  // Frame
+  let frame = '—';
+  for (const m of motorData) {
+    if (m[0] >= selectedHP) { frame = m[4]; break; }
+  }
+
+  document.getElementById('rHP').textContent = hp.toFixed(2) + ' HP';
+  document.getElementById('rHPsel').textContent = selectedHP + ' HP';
+  document.getElementById('rKW').textContent = kw.toFixed(2) + ' kW';
+  document.getElementById('rTorque').textContent = torque_ftlb.toFixed(1) + ' ft-lbs';
+  document.getElementById('rFLA230').textContent = fla230.toFixed(1) + ' A';
+  document.getElementById('rFLA460').textContent = fla460.toFixed(1) + ' A';
+  document.getElementById('rFrame').textContent = frame;
+  document.getElementById('results').style.display = '';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bearing Life (L10) Calculator - Ball &amp; Roller Bearing Hours</title>
+<meta name="description" content="Free bearing life calculator. Calculate L10 basic rating life in hours for ball and roller bearings. Supports equivalent dynamic load, reliability factors, and adjusted life (L10a).">
+<meta property="og:title" content="Bearing Life (L10) Calculator">
+<meta property="og:description" content="Calculate bearing L10 life in hours and millions of revolutions. Supports ball bearings, roller bearings, equivalent load, and adjusted life factors.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706;
+    --section-bg: #f1f5f9; --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24;
+      --section-bg: #162032; --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+</style>
+<style>
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; color: var(--muted); }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font-size: 0.95rem; font-family: inherit; transition: border-color 0.15s; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+</style>
+<style>
+  .results-card { background: var(--card); border: 2px solid var(--accent); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .results-card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; color: var(--accent); }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .result-box { background: var(--section-bg); border-radius: 10px; padding: 16px; text-align: center; }
+  .result-box .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .result-box .value { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .result-box .secondary { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .result-box.full { grid-column: 1 / -1; }
+  .note-box { margin-top: 16px; padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; line-height: 1.5; }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+  .note-warn { background: #fef3c7; color: #92400e; }
+  @media (prefers-color-scheme: dark) { .note-warn { background: #422006; color: var(--warn); } }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Bearing Life (L10) Calculator</h1>
+    <p>Calculate basic rating life and adjusted life for ball and roller bearings.</p>
+  </header>
+
+  <div class="card">
+    <h2><span class="icon">🔩</span> Bearing Parameters</h2>
+    <div class="field">
+      <label>Bearing Type</label>
+      <select id="bType" oninput="calc()">
+        <option value="ball">Ball Bearing (p = 3)</option>
+        <option value="roller">Roller Bearing (p = 10/3)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Unit System</label>
+      <select id="bUnits" oninput="calc()">
+        <option value="kn">Metric (kN)</option>
+        <option value="lbs">Imperial (lbs)</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Dynamic Load Rating (C) <span class="unit" id="cUnit">kN</span></label>
+        <input type="number" id="bC" value="25.5" step="0.1" oninput="calc()">
+        <div class="help">From bearing catalog (e.g., SKF, NSK, Timken)</div>
+      </div>
+      <div class="field">
+        <label>Shaft Speed (RPM)</label>
+        <input type="number" id="bRPM" value="1500" step="1" oninput="calc()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">⚖️</span> Applied Load</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Radial Load (Fr) <span class="unit" id="frUnit">kN</span></label>
+        <input type="number" id="bFr" value="5" step="0.1" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>Axial Load (Fa) <span class="unit" id="faUnit">kN</span></label>
+        <input type="number" id="bFa" value="1" step="0.1" oninput="calc()">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Radial Factor (X)</label>
+        <input type="number" id="bX" value="0.56" step="0.01" oninput="calc()">
+        <div class="help">Typically 0.56 for deep groove ball bearings</div>
+      </div>
+      <div class="field">
+        <label>Axial Factor (Y)</label>
+        <input type="number" id="bY" value="1.63" step="0.01" oninput="calc()">
+        <div class="help">Depends on bearing type and Fa/Fr ratio (see catalog)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">📊</span> Adjusted Life Factors</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Reliability</label>
+        <select id="bRel" oninput="calc()">
+          <option value="1.00">90% (a₁ = 1.00) — Standard</option>
+          <option value="0.62">95% (a₁ = 0.62)</option>
+          <option value="0.44">96% (a₁ = 0.44)</option>
+          <option value="0.33">97% (a₁ = 0.33)</option>
+          <option value="0.21">99% (a₁ = 0.21)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Life Mod Factor (a₂₃ or a_SKF)</label>
+        <input type="number" id="bA23" value="1" step="0.1" oninput="calc()">
+        <div class="help">Default 1.0 — increase for good lubrication/cleanliness</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-card">
+    <h2>📊 Results</h2>
+    <div id="results" class="result-grid"></div>
+    <div id="notes"></div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>Understanding Bearing L10 Life</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      L10 life (also called basic rating life or B10 life) is the number of revolutions or hours at which 10% of a group of identical bearings will have experienced fatigue failure under identical conditions. Put another way, there is a 90% probability that a bearing will reach its L10 life before showing signs of spalling. This statistical definition was established by Lundberg and Palmgren and is the foundation of modern bearing selection.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">The L10 Formula</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:4px;">
+      <strong>L₁₀ = (C/P)^p × 10⁶ revolutions</strong>
+    </p>
+    <ul style="font-size:0.92rem;color:var(--muted);line-height:1.8;margin:0 0 12px 20px;">
+      <li><strong>C</strong> = dynamic load rating (from catalog)</li>
+      <li><strong>P</strong> = equivalent dynamic bearing load</li>
+      <li><strong>p</strong> = life exponent: 3 for ball bearings, 10/3 for roller bearings</li>
+    </ul>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      To convert to hours: L₁₀h = L₁₀ / (60 × RPM). The dynamic load rating C represents the load at which 90% of a group of bearings will survive 1 million revolutions. It is a catalog value unique to each bearing — not a maximum load. The equivalent dynamic load P combines radial and axial forces into a single value using the equation P = X×Fr + Y×Fa, where X and Y are factors that depend on the bearing type and the ratio of axial to radial load.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Ball vs. Roller Life Exponent</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Ball bearings use an exponent of 3, while roller bearings use 10/3 (3.33). This means roller bearings are more sensitive to overloading — a 10% load increase reduces ball bearing life by 27%, but reduces roller bearing life by 30%. Conversely, reducing the load has a greater positive effect on roller bearing life.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Adjusted Life and Lubrication</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      The adjusted life L₁₀a = a₁ × a₂₃ × L₁₀ accounts for reliability requirements higher than 90% (a₁ factor) and the effects of lubrication quality, contamination, and material improvements (a₂₃ or a_SKF factor). With proper lubrication and clean conditions, the a₂₃ factor can be 2-5 or more, dramatically extending bearing life beyond the basic L10 prediction. This is why bearing lubrication and sealing are often more important than the initial bearing selection itself. The correct viscosity at operating temperature is essential — the oil film must be thick enough to separate the rolling elements from the raceways (kappa ratio greater than 1).
+    </p>
+  </div>
+
+  <footer>
+    <p>L10 life is a statistical estimate. Actual bearing life depends on lubrication, contamination, alignment, and operating conditions. Always consult bearing manufacturer guidelines.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function fmt(n) {
+  if (n >= 10000) return n.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  if (n >= 100) return n.toFixed(1);
+  return n.toFixed(2);
+}
+
+$('bUnits').addEventListener('change', () => {
+  const u = $('bUnits').value === 'lbs' ? 'lbs' : 'kN';
+  $('cUnit').textContent = u;
+  $('frUnit').textContent = u;
+  $('faUnit').textContent = u;
+  calc();
+});
+
+function calc() {
+  const type = $('bType').value;
+  const p = type === 'ball' ? 3 : 10/3;
+  let C = parseFloat($('bC').value) || 0;
+  const rpm = parseFloat($('bRPM').value) || 0;
+  const Fr = parseFloat($('bFr').value) || 0;
+  const Fa = parseFloat($('bFa').value) || 0;
+  const X = parseFloat($('bX').value) || 0;
+  const Y = parseFloat($('bY').value) || 0;
+  const a1 = parseFloat($('bRel').value);
+  const a23 = parseFloat($('bA23').value) || 1;
+  const isLbs = $('bUnits').value === 'lbs';
+
+  // Convert lbs to kN for calculation
+  if (isLbs) C = C * 0.00444822;
+  let P_calc = X * (isLbs ? Fr * 0.00444822 : Fr) + Y * (isLbs ? Fa * 0.00444822 : Fa);
+  const P_pure_radial = isLbs ? Fr * 0.00444822 : Fr;
+  if (P_calc < P_pure_radial) P_calc = P_pure_radial; // P cannot be less than Fr
+
+  if (!C || !P_calc) {
+    $('results').innerHTML = '<div class="result-box full"><div class="label">Enter values</div><div class="value">—</div></div>';
+    return;
+  }
+
+  const L10_rev = Math.pow(C / P_calc, p) * 1e6;
+  const L10_hrs = rpm > 0 ? L10_rev / (60 * rpm) : Infinity;
+  const L10a_rev = a1 * a23 * L10_rev;
+  const L10a_hrs = rpm > 0 ? L10a_rev / (60 * rpm) : Infinity;
+
+  const P_display = isLbs ? P_calc / 0.00444822 : P_calc;
+  const pUnit = isLbs ? 'lbs' : 'kN';
+
+  let html = `
+    <div class="result-box"><div class="label">L₁₀ Life</div><div class="value">${fmt(L10_rev/1e6)} M rev</div><div class="secondary">${(L10_rev/1e6).toFixed(1)} million revolutions</div></div>
+    <div class="result-box"><div class="label">L₁₀ Hours</div><div class="value">${rpm > 0 ? fmt(L10_hrs) : '∞'}</div><div class="secondary">at ${rpm} RPM</div></div>
+    <div class="result-box"><div class="label">L₁₀a Life (Adjusted)</div><div class="value">${fmt(L10a_rev/1e6)} M rev</div><div class="secondary">a₁=${a1} × a₂₃=${a23}</div></div>
+    <div class="result-box"><div class="label">L₁₀a Hours</div><div class="value">${rpm > 0 ? fmt(L10a_hrs) : '∞'}</div><div class="secondary">adjusted bearing life</div></div>
+    <div class="result-box"><div class="label">Equiv. Load (P)</div><div class="value">${fmt(P_display)} ${pUnit}</div><div class="secondary">P = X×Fr + Y×Fa</div></div>
+    <div class="result-box"><div class="label">C/P Ratio</div><div class="value">${fmt(C/P_calc)}</div><div class="secondary">${C/P_calc < 1 ? '⚠️ Overloaded!' : C/P_calc < 3 ? 'Short life' : 'Good'}</div></div>
+  `;
+
+  let notes = '';
+  if (L10_hrs < 3000 && rpm > 0) {
+    notes = '<div class="note-box note-warn">⚠️ L10 life below 3,000 hours. For continuous operation, consider a larger bearing (higher C) or reducing the applied load.</div>';
+  } else if (L10_hrs > 100000 && rpm > 0) {
+    notes = '<div class="note-box note-info">ℹ️ Calculated life exceeds 100,000 hours. At this level, fatigue life is rarely the failure mode — contamination, lubrication breakdown, or corrosion typically limits actual service life.</div>';
+  }
+
+  $('results').innerHTML = html;
+  $('notes').innerHTML = notes;
+}
+
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>

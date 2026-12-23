@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sheet Metal Weight Calculator - Steel, Aluminum, Copper Plate Weight</title>
+<meta name="description" content="Free sheet metal and plate weight calculator. Calculate weight for carbon steel, stainless steel, aluminum, copper, and brass. Supports gauge number, decimal inches, and millimeter thickness input. Subtract cutouts for net weight.">
+<meta property="og:title" content="Sheet Metal Weight Calculator">
+<meta property="og:description" content="Calculate sheet metal and plate weight by material, gauge, and dimensions. Carbon steel, stainless, aluminum, copper, brass. Subtract holes and cutouts.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --border: #e5e7eb;
+    --input-bg: #f9fafb;
+    --success: #059669;
+    --warn: #d97706;
+    --section-bg: #f1f5f9;
+    --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-light: #1e3a5f;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --section-bg: #162032;
+      --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+</style>
+<style>
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 8px;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.9; }
+</style>
+<style>
+  .results-card {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .results-card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .result-box {
+    background: var(--section-bg);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .result-box .label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .result-box .value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-box .secondary {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .result-box.full { grid-column: 1 / -1; }
+  .note-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+  .cutout-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px;
+    background: var(--section-bg);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+  }
+  .cutout-row input, .cutout-row select {
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
+  .add-cutout-btn {
+    background: var(--section-bg);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    width: 100%;
+    font-size: 0.85rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    margin-bottom: 12px;
+  }
+  .add-cutout-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  tr:last-child td { border-bottom: none; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 24px 0;
+  }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Sheet Metal Weight Calculator</h1>
+    <p>Calculate weight for steel, aluminum, copper, and brass sheet and plate.</p>
+  </header>
+
+  <div class="card">
+    <h2><span class="icon">⚖️</span> Sheet Dimensions</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Length</label>
+        <input type="number" id="length" value="48" step="0.1" min="0.01">
+      </div>
+      <div class="field">
+        <label>Width</label>
+        <input type="number" id="width" value="24" step="0.1" min="0.01">
+      </div>
+      <div class="field">
+        <label>Dimension Units</label>
+        <select id="dimUnits">
+          <option value="in">Inches</option>
+          <option value="mm">Millimeters</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">🔧</span> Material & Thickness</h2>
+    <div class="field">
+      <label>Material</label>
+      <select id="material">
+        <option value="cs" data-density="0.2836">Carbon Steel (0.2836 lb/in³)</option>
+        <option value="ss" data-density="0.289">Stainless Steel 304 (0.289 lb/in³)</option>
+        <option value="al" data-density="0.098">Aluminum (0.098 lb/in³)</option>
+        <option value="cu" data-density="0.323">Copper (0.323 lb/in³)</option>
+        <option value="br" data-density="0.307">Brass (0.307 lb/in³)</option>
+        <option value="gs" data-density="0.2836">Galvanized Steel (0.2836 lb/in³)</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Thickness Input</label>
+        <select id="thicknessMode">
+          <option value="gauge">Gauge Number</option>
+          <option value="decimal">Decimal Inches</option>
+          <option value="mm">Millimeters</option>
+        </select>
+      </div>
+      <div class="field" id="gaugeField">
+        <label>Gauge</label>
+        <select id="gauge"></select>
+      </div>
+      <div class="field" id="decimalField" style="display:none">
+        <label>Thickness (in)</label>
+        <input type="number" id="decThickness" value="0.060" step="0.001" min="0.001">
+      </div>
+      <div class="field" id="mmField" style="display:none">
+        <label>Thickness (mm)</label>
+        <input type="number" id="mmThickness" value="1.5" step="0.01" min="0.01">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">🕳️</span> Cutouts (Optional)</h2>
+    <p class="help" style="margin-bottom:10px;">Subtract holes or rectangular cutouts from the total weight.</p>
+    <div id="cutouts"></div>
+    <button class="add-cutout-btn" onclick="addCutout()">+ Add Cutout</button>
+  </div>
+
+  <button class="btn" onclick="calc()">Calculate Weight</button>
+
+  <div class="results-card" id="results">
+    <h2>Weight Results</h2>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">Weight</div>
+        <div class="value" id="resLbs">—</div>
+        <div class="secondary" id="resKg"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Thickness</div>
+        <div class="value" id="resThick">—</div>
+        <div class="secondary" id="resThickAlt"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Area</div>
+        <div class="value" id="resArea">—</div>
+        <div class="secondary" id="resAreaAlt"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Volume</div>
+        <div class="value" id="resVol">—</div>
+      </div>
+    </div>
+    <div class="note-box note-info" id="noteBox" style="display:none;margin-top:12px;"></div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>Sheet Metal Weight Reference</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Calculating sheet metal weight accurately is essential for shipping estimates, structural load calculations, crane and rigging planning, and material cost estimating. The basic formula is simple: Weight = Length × Width × Thickness × Density. However, the tricky part is converting between gauge numbers and actual thickness, since gauge systems differ between metals.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Gauge Thickness Differences</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Steel and aluminum use different gauge standards. Steel uses the USS (United States Standard) gauge, where 10 gauge = 0.1345 inches. Aluminum uses the Brown & Sharpe (B&S) gauge system, where 10 gauge = 0.1019 inches. This means a 10-gauge steel sheet is about 32% thicker than 10-gauge aluminum — not just lighter because of density, but actually thinner material. Stainless steel typically follows the same USS gauge as carbon steel, though some suppliers use their own tables. When ordering material, always confirm the actual decimal thickness rather than relying on gauge numbers alone.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Weight Per Square Foot Reference</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Some commonly ordered sheet weights per square foot: 16-gauge carbon steel weighs about 2.5 lb/sq ft, 14-gauge is about 3.125 lb/sq ft, 12-gauge is about 4.375 lb/sq ft, and 10-gauge is about 5.625 lb/sq ft. For aluminum, 0.063" (16 ga B&S) weighs about 0.882 lb/sq ft, while 0.125" (8 ga B&S) weighs about 1.764 lb/sq ft. These per-square-foot numbers make it easy to estimate shipping weight for large sheets without a calculator.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Tips for Ordering Flat Stock</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      When ordering sheet metal, standard sheet sizes are 48" × 96" (4×8 feet), 48" × 120" (4×10 feet), and 60" × 120" (5×10 feet). Plate (typically 3/16" and thicker) comes in similar sizes. Metal service centers sell by the pound for steel and copper alloys, and by the pound or per sheet for aluminum. Knowing the exact weight helps you compare quotes and plan material handling. For large orders, factor in the standard mill tolerance on thickness — typically ±5% — which means your actual weight may vary slightly from calculated values.
+    </p>
+  </div>
+
+  <footer>
+    <p>Weight = L × W × T × Density. Gauge thicknesses are nominal. Actual weight may vary ±5% due to mill tolerances.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// USS gauge table for steel (gauge -> thickness in inches)
+const steelGauge = {
+  7: 0.1793, 8: 0.1644, 9: 0.1495, 10: 0.1345, 11: 0.1196,
+  12: 0.1046, 13: 0.0897, 14: 0.0747, 15: 0.0673, 16: 0.0598,
+  17: 0.0538, 18: 0.0478, 19: 0.0418, 20: 0.0359, 21: 0.0329,
+  22: 0.0299, 23: 0.0269, 24: 0.0239, 25: 0.0209, 26: 0.0179,
+  27: 0.0164, 28: 0.0149
+};
+
+// B&S gauge table for aluminum
+const alGauge = {
+  1: 0.2893, 2: 0.2576, 3: 0.2294, 4: 0.2043, 5: 0.1819,
+  6: 0.1620, 7: 0.1443, 8: 0.1285, 9: 0.1144, 10: 0.1019,
+  11: 0.0907, 12: 0.0808, 13: 0.0720, 14: 0.0641, 15: 0.0571,
+  16: 0.0508, 17: 0.0453, 18: 0.0403, 19: 0.0359, 20: 0.0320,
+  21: 0.0285, 22: 0.0253, 23: 0.0226, 24: 0.0201
+};
+
+function getGaugeTable() {
+  const mat = $('material').value;
+  return (mat === 'al') ? alGauge : steelGauge;
+}
+
+function populateGauge() {
+  const table = getGaugeTable();
+  const sel = $('gauge');
+  sel.innerHTML = '';
+  for (const [g, t] of Object.entries(table)) {
+    const opt = document.createElement('option');
+    opt.value = g;
+    opt.textContent = g + ' ga (' + t.toFixed(4) + '")';
+    sel.appendChild(opt);
+  }
+  sel.value = '16';
+  if (!sel.value) sel.selectedIndex = 0;
+}
+
+$('material').addEventListener('change', populateGauge);
+populateGauge();
+
+$('thicknessMode').addEventListener('change', function() {
+  $('gaugeField').style.display = this.value === 'gauge' ? '' : 'none';
+  $('decimalField').style.display = this.value === 'decimal' ? '' : 'none';
+  $('mmField').style.display = this.value === 'mm' ? '' : 'none';
+});
+
+let cutoutCount = 0;
+function addCutout() {
+  cutoutCount++;
+  const div = document.createElement('div');
+  div.className = 'cutout-row';
+  div.innerHTML = `
+    <select style="width:100px" class="cutout-type" onchange="toggleCutoutFields(this)">
+      <option value="circle">Circle</option>
+      <option value="rect">Rectangle</option>
+    </select>
+    <div class="cutout-circle">
+      <input type="number" class="cutout-dia" placeholder="Dia" style="width:70px" step="0.01" min="0.01">
+    </div>
+    <div class="cutout-rect" style="display:none">
+      <input type="number" class="cutout-l" placeholder="L" style="width:60px" step="0.01" min="0.01">
+      <span style="color:var(--muted)">×</span>
+      <input type="number" class="cutout-w" placeholder="W" style="width:60px" step="0.01" min="0.01">
+    </div>
+    <span style="color:var(--muted);font-size:0.78rem">×</span>
+    <input type="number" class="cutout-qty" value="1" style="width:50px" step="1" min="1">
+    <span style="color:var(--muted);font-size:0.78rem">qty</span>
+    <button class="remove-btn" onclick="this.parentElement.remove()">&times;</button>
+  `;
+  $('cutouts').appendChild(div);
+}
+
+function toggleCutoutFields(sel) {
+  const row = sel.closest('.cutout-row');
+  row.querySelector('.cutout-circle').style.display = sel.value === 'circle' ? '' : 'none';
+  row.querySelector('.cutout-rect').style.display = sel.value === 'rect' ? '' : 'none';
+}
+
+function calc() {
+  const dimUnits = $('dimUnits').value;
+  let L = parseFloat($('length').value);
+  let W = parseFloat($('width').value);
+  if (isNaN(L) || isNaN(W) || L <= 0 || W <= 0) return;
+
+  // Convert to inches
+  if (dimUnits === 'mm') { L /= 25.4; W /= 25.4; }
+
+  // Get thickness in inches
+  let T_in;
+  const mode = $('thicknessMode').value;
+  if (mode === 'gauge') {
+    const table = getGaugeTable();
+    T_in = table[$('gauge').value];
+  } else if (mode === 'decimal') {
+    T_in = parseFloat($('decThickness').value);
+  } else {
+    T_in = parseFloat($('mmThickness').value) / 25.4;
+  }
+  if (!T_in || T_in <= 0) return;
+
+  const density = parseFloat($('material').selectedOptions[0].dataset.density);
+
+  // Gross area and volume in cubic inches
+  let area_sqin = L * W;
+  let vol = area_sqin * T_in;
+
+  // Subtract cutouts
+  let cutoutArea = 0;
+  document.querySelectorAll('.cutout-row').forEach(row => {
+    const type = row.querySelector('.cutout-type').value;
+    const qty = parseInt(row.querySelector('.cutout-qty').value) || 1;
+    if (type === 'circle') {
+      let dia = parseFloat(row.querySelector('.cutout-dia').value) || 0;
+      if (dimUnits === 'mm') dia /= 25.4;
+      cutoutArea += Math.PI * (dia/2) * (dia/2) * qty;
+    } else {
+      let cl = parseFloat(row.querySelector('.cutout-l').value) || 0;
+      let cw = parseFloat(row.querySelector('.cutout-w').value) || 0;
+      if (dimUnits === 'mm') { cl /= 25.4; cw /= 25.4; }
+      cutoutArea += cl * cw * qty;
+    }
+  });
+
+  const netArea = area_sqin - cutoutArea;
+  const netVol = netArea * T_in;
+  const weight_lb = netVol * density;
+  const weight_kg = weight_lb * 0.453592;
+
+  $('resLbs').textContent = weight_lb.toFixed(2) + ' lbs';
+  $('resKg').textContent = weight_kg.toFixed(2) + ' kg';
+  $('resThick').textContent = T_in.toFixed(4) + '"';
+  $('resThickAlt').textContent = (T_in * 25.4).toFixed(2) + ' mm';
+  $('resArea').textContent = netArea.toFixed(1) + ' in²';
+  $('resAreaAlt').textContent = (netArea / 144).toFixed(2) + ' ft²';
+  $('resVol').textContent = netVol.toFixed(3) + ' in³';
+
+  if (cutoutArea > 0) {
+    $('noteBox').textContent = 'Cutout area subtracted: ' + cutoutArea.toFixed(2) + ' in² (' + (cutoutArea/area_sqin*100).toFixed(1) + '% of gross area). Gross weight would be ' + (area_sqin*T_in*density).toFixed(2) + ' lbs.';
+    $('noteBox').style.display = '';
+  } else {
+    $('noteBox').style.display = 'none';
+  }
+
+  $('results').style.display = '';
+}
+</script>
+</body>
+</html>

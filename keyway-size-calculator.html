@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keyway &amp; Key Size Calculator - ANSI B17.1 Standard Key Dimensions</title>
+<meta name="description" content="Calculate standard keyway and key dimensions from shaft diameter per ANSI B17.1. Includes key stress analysis for shear and compression. Parallel and Woodruff key sizes.">
+<meta property="og:title" content="Keyway & Key Size Calculator">
+<meta property="og:description" content="Free keyway calculator. Standard key sizes from shaft diameter, plus shear and compressive stress check.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .result-wide { background:var(--section-bg); padding:14px; border-radius:8px; margin-top:12px; }
+  .result-wide table { width:100%; font-size:0.82rem; border-collapse:collapse; }
+  .result-wide th { text-align:left; color:var(--muted); font-weight:500; padding:4px 8px; }
+  .result-wide td { padding:4px 8px; font-weight:600; }
+  .note { background:var(--section-bg); border-radius:8px; padding:12px 16px; margin-top:12px; font-size:0.85rem; color:var(--muted); }
+  .warn-text { color: var(--warn); font-weight:600; }
+  .ok-text { color: var(--success); font-weight:600; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Keyway &amp; Key Size Calculator</h1>
+    <p>Find standard key and keyway dimensions from shaft diameter per ANSI B17.1, plus stress analysis.</p>
+  </header>
+
+  <div class="card">
+    <h2>Shaft &amp; Key Lookup</h2>
+    <div class="row">
+      <div><label>Shaft Diameter (in)</label><input type="number" id="shaftDia" value="1.000" step="0.0625" min="0.3125" max="6"></div>
+      <div><label>Key Length (in)</label><input type="number" id="keyLen" value="1.500" step="0.125" min="0.25"></div>
+    </div>
+
+    <h2 style="margin-top:16px">Stress Check (Optional)</h2>
+    <div class="row">
+      <div><label>Torque (lb-ft)</label><input type="number" id="torque" value="100" step="10" min="0"></div>
+      <div><label>Key Material Yield (psi)</label><input type="number" id="keyYield" value="60000" step="1000"></div>
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rKeyW">-</div><div class="lbl">Key Width (W)</div></div>
+        <div class="result-item"><div class="val" id="rKeyH">-</div><div class="lbl">Key Height (H)</div></div>
+        <div class="result-item"><div class="val" id="rShaftD">-</div><div class="lbl">Keyway Depth (Shaft)</div></div>
+        <div class="result-item"><div class="val" id="rHubD">-</div><div class="lbl">Keyway Depth (Hub)</div></div>
+      </div>
+      <div id="stressResults" class="result-wide" style="display:none">
+        <table>
+          <tr><th>Shear Stress on Key</th><td id="rShear">-</td></tr>
+          <tr><th>Compressive Stress on Key</th><td id="rComp">-</td></tr>
+          <tr><th>Shear Safety Factor</th><td id="rShearSF">-</td></tr>
+          <tr><th>Compressive Safety Factor</th><td id="rCompSF">-</td></tr>
+        </table>
+      </div>
+      <div id="stressNote" class="note" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Keys and Keyways</h2>
+    <p>Keys and keyways are one of the most common methods for transmitting torque between a shaft and a hub (gear, pulley, sprocket, coupling, or flywheel). The key sits in matching slots cut into both the shaft and hub, creating a positive mechanical connection that prevents relative rotation between the two parts.</p>
+
+    <h3>ANSI B17.1 Standard Key Sizes</h3>
+    <p>The ANSI B17.1 standard defines key dimensions based on shaft diameter. For a given shaft size, the standard specifies the key width, key height, keyway depth in the shaft, and keyway depth in the hub. Using standard sizes ensures interchangeability and proper fit. Square keys (width equals height) are used for smaller shaft sizes, while rectangular keys (width greater than height) are used for larger shafts.</p>
+
+    <h3>Parallel Keys vs. Woodruff Keys</h3>
+    <ul>
+      <li><strong>Parallel (Square/Rectangular) Keys:</strong> The most common type. Used for transmitting moderate to heavy torque. Available in square cross-section (smaller shafts) and rectangular cross-section (larger shafts). The key slides into a straight-sided keyway milled into the shaft.</li>
+      <li><strong>Woodruff Keys:</strong> Half-moon shaped keys that sit in a curved seat milled into the shaft. They self-align with tapered hubs and are used mainly for light-duty applications, automotive camshafts, and machine tool spindles. They weaken the shaft more than parallel keys but allow angular adjustment.</li>
+    </ul>
+
+    <h3>Key Stress Analysis</h3>
+    <p>Keys experience two types of stress during torque transmission. Shear stress acts across the width of the key at the shaft-hub interface. Compressive (bearing) stress acts on the sides of the key where it contacts the shaft and hub keyway walls. The formulas are:</p>
+    <ul>
+      <li>Shear Stress: &tau; = 2T / (d &times; W &times; L)</li>
+      <li>Compressive Stress: &sigma; = 4T / (d &times; H &times; L)</li>
+    </ul>
+    <p>Where T is torque, d is shaft diameter, W is key width, H is key height, and L is key length. For a typical steel key (AISI 1018, yield ~54,000 psi), a safety factor of 2-3 is recommended for steady loads and 4-6 for shock or reversing loads.</p>
+
+    <h3>Keyway Tolerances</h3>
+    <p>Keyways are classified by fit: Class 1 (normal, clearance fit) is used for most power transmission, allowing easy assembly. Class 2 (close, transition fit) provides minimal play for applications needing precise shaft-to-hub alignment. The tolerances are defined in ANSI B17.1 and apply to both the width and depth of the keyway.</p>
+
+    <h3>Key Materials</h3>
+    <p>Standard keys are made from cold-drawn low-carbon steel (AISI 1018 or 1045). For higher-strength applications, medium-carbon steel (1045) or alloy steel (4140) keys are used. The key should always be softer than the shaft and hub so it fails first, acting as a sacrificial element that is cheaper to replace than the shaft or gear.</p>
+
+    <h3>Set Screw vs. Key Torque Capacity</h3>
+    <p>Set screws alone can only transmit about 10-20% of the torque a properly sized key can handle. A set screw on a 1-inch shaft might hold 50-100 lb-ft reliably, while a standard key on the same shaft can handle 500+ lb-ft. For any significant torque transmission, a key is required. Set screws are used in combination with keys to prevent axial movement of the hub on the shaft.</p>
+  </div>
+
+  <footer>Free tool. Built for engineers and machinists.</footer>
+</div>
+<script>
+// ANSI B17.1 key size table [minShaftDia, maxShaftDia, keyWidth, keyHeight, shaftDepth, hubDepth]
+const keyTable = [
+  [0.3125, 0.4375, 3/32, 3/32, 3/64, 3/64],
+  [0.5000, 0.5625, 1/8,  1/8,  1/16, 1/16],
+  [0.6250, 0.8750, 3/16, 3/16, 3/32, 3/32],
+  [0.9375, 1.2500, 1/4,  1/4,  1/8,  1/8],
+  [1.3125, 1.3750, 5/16, 5/16, 5/32, 5/32],
+  [1.4375, 1.7500, 3/8,  3/8,  3/16, 3/16],
+  [1.8125, 2.2500, 1/2,  1/2,  1/4,  1/4],
+  [2.2500, 2.7500, 5/8,  7/16, 1/4,  3/16],
+  [2.7500, 3.2500, 3/4,  1/2,  5/16, 3/16],
+  [3.2500, 3.7500, 7/8,  5/8,  3/8,  1/4],
+  [3.7500, 4.5000, 1.0,  3/4,  7/16, 5/16],
+  [4.5000, 5.5000, 1.25, 7/8,  1/2,  3/8],
+  [5.5000, 6.5000, 1.50, 1.0,  9/16, 7/16],
+];
+
+function fracStr(dec) {
+  // Convert decimal to fraction string for display
+  const denoms = [1,2,4,8,16,32,64];
+  for (const d of denoms) {
+    const n = Math.round(dec * d);
+    if (Math.abs(n/d - dec) < 0.0001) {
+      if (d === 1) return n + '"';
+      return n + '/' + d + '"';
+    }
+  }
+  return dec.toFixed(4) + '"';
+}
+
+function lookupKey(shaftDia) {
+  for (const row of keyTable) {
+    if (shaftDia >= row[0] && shaftDia <= row[1]) {
+      return { w: row[2], h: row[3], sd: row[4], hd: row[5] };
+    }
+  }
+  // Interpolate for sizes between ranges
+  for (let i = 0; i < keyTable.length - 1; i++) {
+    if (shaftDia > keyTable[i][1] && shaftDia < keyTable[i+1][0]) {
+      // Use the larger key
+      const row = keyTable[i+1];
+      return { w: row[2], h: row[3], sd: row[4], hd: row[5] };
+    }
+  }
+  // Default to largest if above range
+  if (shaftDia > keyTable[keyTable.length-1][1]) {
+    const row = keyTable[keyTable.length-1];
+    return { w: row[2], h: row[3], sd: row[4], hd: row[5] };
+  }
+  // Default to smallest if below range
+  const row = keyTable[0];
+  return { w: row[2], h: row[3], sd: row[4], hd: row[5] };
+}
+
+function calculate() {
+  const d = +document.getElementById('shaftDia').value;
+  const L = +document.getElementById('keyLen').value;
+  const T_ftlb = +document.getElementById('torque').value;
+  const Sy = +document.getElementById('keyYield').value;
+
+  const key = lookupKey(d);
+
+  document.getElementById('rKeyW').textContent = fracStr(key.w);
+  document.getElementById('rKeyH').textContent = fracStr(key.h);
+  document.getElementById('rShaftD').textContent = fracStr(key.sd);
+  document.getElementById('rHubD').textContent = fracStr(key.hd);
+  document.getElementById('results').style.display = '';
+
+  if (T_ftlb > 0) {
+    const T = T_ftlb * 12; // convert to lb-in
+    const shear = (2 * T) / (d * key.w * L);
+    const comp = (4 * T) / (d * key.h * L);
+    const shearAllow = Sy * 0.577; // von Mises shear yield
+    const sfShear = shearAllow / shear;
+    const sfComp = Sy / comp;
+
+    document.getElementById('rShear').textContent = Math.round(shear).toLocaleString() + ' psi';
+    document.getElementById('rComp').textContent = Math.round(comp).toLocaleString() + ' psi';
+    document.getElementById('rShearSF').innerHTML = sfShear.toFixed(1) + (sfShear >= 2 ? ' <span class="ok-text">✓ OK</span>' : ' <span class="warn-text">⚠ Low</span>');
+    document.getElementById('rCompSF').innerHTML = sfComp.toFixed(1) + (sfComp >= 2 ? ' <span class="ok-text">✓ OK</span>' : ' <span class="warn-text">⚠ Low</span>');
+    document.getElementById('stressResults').style.display = '';
+
+    let noteText = 'Safety factor ≥ 2 recommended for steady loads, ≥ 4 for shock/reversing loads.';
+    if (sfShear < 2 || sfComp < 2) noteText += ' Consider a longer key or higher-strength key material.';
+    document.getElementById('stressNote').textContent = noteText;
+    document.getElementById('stressNote').style.display = '';
+  } else {
+    document.getElementById('stressResults').style.display = 'none';
+    document.getElementById('stressNote').style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>

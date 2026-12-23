@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tube Bending Calculator - CLR, Wall Thinning & Flat Length</title>
+<meta name="description" content="Free tube bending calculator. Calculate centerline radius, arc length, wall thinning, and total tube length for single and multi-bend parts. Includes minimum CLR recommendations and D-of-bend ratios.">
+<meta property="og:title" content="Tube Bending Calculator">
+<meta property="og:description" content="Calculate tube bending arc length, wall thinning, minimum bend radius, and flat tube length for multi-bend parts. Supports hydraulic, structural, and exhaust tubing.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --border: #e5e7eb;
+    --input-bg: #f9fafb;
+    --success: #059669;
+    --warn: #d97706;
+    --section-bg: #f1f5f9;
+    --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-light: #1e3a5f;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --section-bg: #162032;
+      --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+</style>
+<style>
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 8px;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.9; }
+</style>
+<style>
+  .results-card {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .results-card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .result-box {
+    background: var(--section-bg);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .result-box .label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .result-box .value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-box .secondary {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .result-box.full { grid-column: 1 / -1; }
+  .note-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+  .note-warn { background: #fef3c7; color: #92400e; }
+  @media (prefers-color-scheme: dark) {
+    .note-warn { background: #422006; color: var(--warn); }
+  }
+  .segment-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px;
+    background: var(--section-bg);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    flex-wrap: wrap;
+  }
+  .segment-row input {
+    width: 70px;
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
+  .segment-row label { font-size: 0.78rem; color: var(--muted); margin-bottom: 0; min-width: 40px; }
+  .add-seg-btn {
+    background: var(--section-bg);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    width: 100%;
+    font-size: 0.85rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    margin-bottom: 12px;
+  }
+  .add-seg-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 4px;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 24px 0;
+  }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Tube Bending Calculator</h1>
+    <p>Calculate arc length, wall thinning, and total tube length for bent tubing.</p>
+  </header>
+
+  <div class="card">
+    <h2><span class="icon">🔧</span> Tube Specifications</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Tube OD</label>
+        <input type="number" id="tubeOD" value="1.500" step="0.001" min="0.1">
+      </div>
+      <div class="field">
+        <label>Wall Thickness</label>
+        <input type="number" id="wallThick" value="0.065" step="0.001" min="0.001">
+      </div>
+      <div class="field">
+        <label>Units</label>
+        <select id="units">
+          <option value="in">Inches</option>
+          <option value="mm">Millimeters</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Material</label>
+      <select id="material">
+        <option value="mild">Mild Steel (A513 / DOM)</option>
+        <option value="stainless">Stainless Steel (304/316)</option>
+        <option value="aluminum">Aluminum (6061-T6)</option>
+        <option value="copper">Copper</option>
+        <option value="titanium">Titanium</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">📐</span> Primary Bend</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Centerline Radius (CLR)</label>
+        <input type="number" id="clr" value="2.250" step="0.001" min="0.1">
+        <p class="help" id="clrHelp">1.5× OD = standard, 1× OD = tight</p>
+      </div>
+      <div class="field">
+        <label>Bend Angle <span class="unit">degrees</span></label>
+        <input type="number" id="bendAngle" value="90" step="1" min="1" max="180">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Straight Before Bend</label>
+        <input type="number" id="straightBefore" value="6.000" step="0.001" min="0">
+      </div>
+      <div class="field">
+        <label>Straight After Bend</label>
+        <input type="number" id="straightAfter" value="6.000" step="0.001" min="0">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">🔄</span> Additional Bends (Optional)</h2>
+    <p class="help" style="margin-bottom:10px;">Add more bend-straight segments to calculate total tube length.</p>
+    <div id="extraSegs"></div>
+    <button class="add-seg-btn" id="addSegBtn" onclick="addSegment()">+ Add Bend + Straight Segment</button>
+  </div>
+
+  <button class="btn" onclick="calc()">Calculate</button>
+
+  <div class="results-card" id="results">
+    <h2>Bend Results</h2>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">Arc Length (CLR)</div>
+        <div class="value" id="resArc">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">D-of-Bend Ratio</div>
+        <div class="value" id="resDRatio">—</div>
+        <div class="secondary" id="resDNote"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Wall Thinning (Outside)</div>
+        <div class="value" id="resThin">—</div>
+        <div class="secondary" id="resThinPct"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Min Wall After Bend</div>
+        <div class="value" id="resMinWall">—</div>
+        <div class="secondary" id="resMinWallNote"></div>
+      </div>
+      <div class="result-box full">
+        <div class="label">Total Tube Length (Cut Length)</div>
+        <div class="value" id="resTotalLen">—</div>
+        <div class="secondary" id="resTotalBreakdown"></div>
+      </div>
+    </div>
+    <div class="note-box note-warn" id="warnBox" style="display:none;"></div>
+    <div class="note-box note-info" id="noteBox" style="display:none;"></div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>Tube Bending Fundamentals</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Tube bending deforms a straight tube into a curved shape by applying force around a die with a specific centerline radius (CLR). During bending, the outside wall of the tube stretches and thins while the inside wall compresses and thickens. Understanding these deformations is critical for selecting the right tube size, wall thickness, and bend radius to prevent failures like wrinkling, flattening, or cracking.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Centerline Radius (CLR) Explained</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The CLR is the distance from the center of the tube to the center of the bend radius — it defines how tight the bend is. CLR is usually expressed as a multiple of the tube OD. A CLR of 1.5× OD (called 1.5D) is the standard for rotary draw bending and is achievable with most materials without a mandrel. A CLR of 1× OD (1D) is considered a tight bend and typically requires a mandrel and wiper die to prevent wrinkling. Bends tighter than 1D require specialized tooling and are limited to certain materials and wall thicknesses.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Wall Thinning and the D-of-Bend Ratio</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The D-of-bend ratio (CLR divided by OD) is the primary indicator of bend difficulty. At 1.5D, wall thinning on the outside is typically 15-20%. At 1D, thinning can reach 25-33%. The approximate minimum wall thickness after bending can be estimated with: t_min = t × (R - r) / (R + r), where R is the CLR and r is the tube radius (OD/2). This calculator warns you when the estimated thinning exceeds 25%, which is the common safety limit for pressure-containing and structural applications.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Mandrel vs. Non-Mandrel Bending</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      A mandrel is an internal support inserted into the tube during bending to prevent the cross-section from collapsing or wrinkling. For bends at 1.5D or looser with thick walls, no mandrel is needed. For tighter bends or thin walls (wall factor = OD/wall &gt; 20), a mandrel is essential. Ball mandrels with links can follow the bend and support the tube through the entire arc. A wiper die works with the mandrel to prevent wrinkles on the inside of the bend. Without proper mandrel support, tight bends will wrinkle, flatten to an oval cross-section, or buckle.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Common Tube Sizes</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      Standard tube sizes for bending include: 3/4" OD × 0.049" wall, 1" OD × 0.065" wall, 1.25" OD × 0.065" wall, 1.5" OD × 0.065" wall (popular for roll cages and exhaust), 1.75" OD × 0.120" wall (structural and roll cages), and 2" OD × 0.065" wall (exhaust). DOM (Drawn Over Mandrel) tube is preferred for structural applications because it has consistent wall thickness and better mechanical properties than ERW (Electric Resistance Welded) tube. For hydraulic lines, seamless tubing is specified per SAE J524 or J525 standards.
+    </p>
+  </div>
+
+  <footer>
+    <p>Wall thinning is an approximation: t_min ≈ t × (CLR − r)/(CLR + r). Actual results depend on material, tooling, and process. Verify with test bends for critical applications.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let segCount = 0;
+
+function addSegment() {
+  if (segCount >= 5) return;
+  segCount++;
+  const div = document.createElement('div');
+  div.className = 'segment-row';
+  div.innerHTML = `
+    <div>
+      <label>CLR</label>
+      <input type="number" class="seg-clr" value="${$('clr').value}" step="0.001" min="0.1">
+    </div>
+    <div>
+      <label>Angle°</label>
+      <input type="number" class="seg-angle" value="90" step="1" min="1" max="180">
+    </div>
+    <div>
+      <label>Straight After</label>
+      <input type="number" class="seg-straight" value="6.000" step="0.001" min="0">
+    </div>
+    <button class="remove-btn" onclick="this.parentElement.remove();segCount--;">&times;</button>
+  `;
+  $('extraSegs').appendChild(div);
+}
+
+function calc() {
+  const OD = parseFloat($('tubeOD').value);
+  const wall = parseFloat($('wallThick').value);
+  const CLR = parseFloat($('clr').value);
+  const angle = parseFloat($('bendAngle').value);
+  const before = parseFloat($('straightBefore').value) || 0;
+  const after = parseFloat($('straightAfter').value) || 0;
+  const u = $('units').value;
+
+  if (isNaN(OD) || isNaN(wall) || isNaN(CLR) || isNaN(angle)) return;
+  if (OD <= 0 || wall <= 0 || CLR <= 0 || angle <= 0) return;
+
+  const r = OD / 2;
+  const dec = u === 'mm' ? 2 : 4;
+
+  // Primary bend arc length
+  const arcLen = (angle / 360) * 2 * Math.PI * CLR;
+
+  // D-of-bend ratio
+  const dRatio = CLR / OD;
+  let dNote = '';
+  if (dRatio >= 2) dNote = 'Easy bend';
+  else if (dRatio >= 1.5) dNote = 'Standard (mandrel optional)';
+  else if (dRatio >= 1.0) dNote = 'Tight (mandrel required)';
+  else dNote = 'Very tight (specialized tooling)';
+
+  // Wall thinning estimate
+  const tMin = wall * (CLR - r) / (CLR + r);
+  const thinPct = ((wall - tMin) / wall * 100);
+
+  // Total length: before + arc1 + after + (extra bends)
+  let totalLen = before + arcLen + after;
+  let breakdown = `${before.toFixed(dec)} + ${arcLen.toFixed(dec)} + ${after.toFixed(dec)}`;
+
+  // Extra segments
+  const segCLRs = document.querySelectorAll('.seg-clr');
+  const segAngles = document.querySelectorAll('.seg-angle');
+  const segStraights = document.querySelectorAll('.seg-straight');
+  for (let i = 0; i < segCLRs.length; i++) {
+    const sCLR = parseFloat(segCLRs[i].value) || CLR;
+    const sAngle = parseFloat(segAngles[i].value) || 90;
+    const sStraight = parseFloat(segStraights[i].value) || 0;
+    const sArc = (sAngle / 360) * 2 * Math.PI * sCLR;
+    totalLen += sArc + sStraight;
+    breakdown += ` + ${sArc.toFixed(dec)} + ${sStraight.toFixed(dec)}`;
+  }
+
+  // Display results
+  $('resArc').textContent = arcLen.toFixed(dec) + ' ' + u;
+  $('resDRatio').textContent = dRatio.toFixed(2) + 'D';
+  $('resDNote').textContent = dNote;
+  $('resThin').textContent = thinPct.toFixed(1) + '%';
+  $('resThinPct').textContent = 'of original ' + wall.toFixed(dec) + ' ' + u;
+  $('resMinWall').textContent = tMin.toFixed(dec) + ' ' + u;
+
+  // Min wall check
+  if (thinPct > 25) {
+    $('resMinWallNote').textContent = '⚠️ Exceeds 25% thinning limit';
+    $('resMinWallNote').style.color = 'var(--danger)';
+    $('warnBox').textContent = 'Warning: Estimated wall thinning of ' + thinPct.toFixed(1) + '% exceeds the typical 25% safety limit. Consider using a larger CLR, heavier wall tube, or a different material. For pressure applications, verify against code requirements (ASME B31.3 allows up to ' + (u === 'mm' ? '12.5%' : '12.5%') + ' for some services).';
+    $('warnBox').style.display = '';
+  } else {
+    $('resMinWallNote').textContent = thinPct > 15 ? 'Within limits (monitor)' : 'Well within limits';
+    $('resMinWallNote').style.color = 'var(--muted)';
+    $('warnBox').style.display = 'none';
+  }
+
+  $('resTotalLen').textContent = totalLen.toFixed(dec) + ' ' + u;
+  $('resTotalBreakdown').textContent = breakdown;
+
+  // Min CLR recommendations
+  const minStd = 1.5 * OD;
+  const minTight = 1.0 * OD;
+  $('noteBox').textContent = 'Min CLR recommendations: Standard (no mandrel) = ' + minStd.toFixed(dec) + ' ' + u + ' (1.5D), Tight (with mandrel) = ' + minTight.toFixed(dec) + ' ' + u + ' (1D). Wall factor (OD/wall) = ' + (OD/wall).toFixed(1) + (OD/wall > 20 ? ' — mandrel recommended even for standard bends.' : '.');
+  $('noteBox').style.display = '';
+
+  $('results').style.display = '';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shaft Torsion Calculator - Shear Stress & Angle of Twist</title>
+<meta name="description" content="Free shaft torsion calculator. Calculate maximum shear stress, angle of twist, and polar moment of inertia for solid and hollow shafts. Includes steel, aluminum, and stainless steel presets.">
+<meta property="og:title" content="Shaft Torsion Calculator">
+<meta property="og:description" content="Calculate torsional shear stress and angle of twist for solid and hollow shafts with material presets.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706;
+    --section-bg: #f1f5f9; --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24;
+      --section-bg: #162032; --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; color: var(--muted); }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font-size: 0.95rem; font-family: inherit; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .results-card { background: var(--card); border: 2px solid var(--accent); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .results-card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; color: var(--accent); }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .result-box { background: var(--section-bg); border-radius: 10px; padding: 16px; text-align: center; }
+  .result-box .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .result-box .value { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .result-box .secondary { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .result-box.full { grid-column: 1 / -1; }
+  .note-box { margin-top: 16px; padding: 12px 16px; border-radius: 8px; font-size: 0.85rem; line-height: 1.5; }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+  .note-warn { background: #fef3c7; color: #92400e; }
+  @media (prefers-color-scheme: dark) { .note-warn { background: #422006; color: var(--warn); } }
+  .tabs { display: flex; gap: 0; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .tab { flex: 1; padding: 12px; text-align: center; font-size: 0.95rem; font-weight: 500; cursor: pointer; background: var(--card); border: none; color: var(--muted); font-family: inherit; }
+  .tab.active { background: var(--accent); color: #fff; }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Shaft Torsion Calculator</h1>
+    <p>Calculate shear stress and angle of twist for solid and hollow shafts under torsional loading.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setUnit('imp')">Imperial (in, ft·lb)</button>
+    <button class="tab" onclick="setUnit('met')">Metric (mm, N·m)</button>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">⚙️</span> Shaft Properties</h2>
+    <div class="field">
+      <label>Shaft Type</label>
+      <select id="shaftType">
+        <option value="solid">Solid Shaft</option>
+        <option value="hollow">Hollow Shaft</option>
+      </select>
+    </div>
+    <div class="field-row" id="diaRow">
+      <div class="field">
+        <label>Shaft Diameter <span class="unit" id="diaUnit">(in)</span></label>
+        <input type="number" id="dia" value="2" step="any">
+      </div>
+    </div>
+    <div class="field-row" id="hollowRow" style="display:none;">
+      <div class="field">
+        <label>Outside Diameter <span class="unit" id="odUnit">(in)</span></label>
+        <input type="number" id="od" value="2" step="any">
+      </div>
+      <div class="field">
+        <label>Inside Diameter <span class="unit" id="idUnit">(in)</span></label>
+        <input type="number" id="id" value="1.5" step="any">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Shaft Length <span class="unit" id="lenUnit">(in)</span></label>
+        <input type="number" id="length" value="24" step="any">
+      </div>
+      <div class="field">
+        <label>Applied Torque <span class="unit" id="torqueUnit">(ft·lb)</span></label>
+        <input type="number" id="torque" value="500" step="any">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">🔩</span> Material</h2>
+    <div class="field">
+      <label>Material Preset</label>
+      <select id="material">
+        <option value="steel">Steel (G = 11.5 Msi / 79.3 GPa)</option>
+        <option value="aluminum">Aluminum (G = 3.75 Msi / 25.9 GPa)</option>
+        <option value="stainless">Stainless Steel (G = 11.2 Msi / 77.2 GPa)</option>
+        <option value="titanium">Titanium (G = 6.1 Msi / 42.1 GPa)</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Shear Modulus (G) <span class="unit" id="gUnit">(psi)</span></label>
+      <input type="number" id="shearMod" value="11500000" step="any">
+    </div>
+  </div>
+
+  <div class="results-card">
+    <h2>Results</h2>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">Max Shear Stress (τ)</div>
+        <div class="value" id="shearStress">—</div>
+        <div class="secondary" id="shearSec"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Angle of Twist (θ)</div>
+        <div class="value" id="twist">—</div>
+        <div class="secondary" id="twistSec"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Polar Moment of Inertia (J)</div>
+        <div class="value" id="polarJ">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Outer Radius (c)</div>
+        <div class="value" id="outerR">—</div>
+      </div>
+    </div>
+    <div class="note-box note-info" id="noteBox" style="display:none;"></div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>Understanding Torsional Shear Stress</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      When a shaft is subjected to a twisting moment (torque), shear stress develops across the cross section. The stress varies linearly from zero at the center to a maximum at the outer surface. This is described by the torsion formula: τ = Tc/J, where T is the applied torque, c is the distance from the center to the outer fiber, and J is the polar moment of inertia. This formula assumes the shaft is straight, has a uniform cross section, and the material is within its elastic range.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Solid vs. Hollow Shafts</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Hollow shafts are significantly more weight-efficient than solid shafts in torsion. Because the material near the center of a solid shaft carries very little stress (stress is proportional to radius), removing the core material has a small effect on strength but a large effect on weight. A hollow shaft with an ID/OD ratio of 0.75 retains about 68% of a solid shaft's torsional strength while using only 44% of the material. This is why hollow shafts are preferred in automotive driveshafts, aircraft structures, and anywhere weight matters.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Angle of Twist</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The angle of twist θ = TL/JG describes how much the shaft rotates under torque over its length L. G is the shear modulus (also called modulus of rigidity), which is a material property. The angle of twist is important in power transmission systems where excessive angular deflection can cause timing issues, vibration, or misalignment. As a rule of thumb, the angle of twist should not exceed 1 degree per 20 diameters of shaft length for general machinery.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Keyway Stress Concentration</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      In practice, most shafts have keyways, splines, or other geometric features that create stress concentrations. A standard keyway with sharp corners can multiply the theoretical shear stress by a factor of 2.0 to 3.0 at the corner. Using a profiled (sled-runner) keyway or increasing the fillet radius at the keyway end reduces this factor significantly. When designing for fatigue, the stress concentration factor must be applied to the calculated shear stress.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Power Transmission</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      Torque and power are related by T = P/(2πn), where P is power in watts and n is speed in rev/s. In imperial units: T(ft·lb) = HP × 5252 / RPM. This relationship is fundamental to shaft design — once you know the power and speed, you can calculate the required torque, then size the shaft for acceptable shear stress and angle of twist. Electric motors, gearboxes, and driveshafts are all designed around this calculation.
+    </p>
+  </div>
+
+  <footer>
+    <p>Calculated using τ = Tc/J and θ = TL/JG. Apply stress concentration factors for keyways and other features.</p>
+    <p style="margin-top:4px;">Free tools for the engineering community.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let unitSys = 'imp';
+
+const materials = {
+  steel: {imp: 11500000, met: 79300},
+  aluminum: {imp: 3750000, met: 25900},
+  stainless: {imp: 11200000, met: 77200},
+  titanium: {imp: 6100000, met: 42100},
+};
+
+function setUnit(u) {
+  unitSys = u;
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (i===0&&u==='imp')||(i===1&&u==='met')));
+  const lu = u==='imp'?'in':'mm';
+  const tu = u==='imp'?'ft·lb':'N·m';
+  const gu = u==='imp'?'psi':'MPa';
+  $('diaUnit').textContent='('+lu+')';
+  $('odUnit').textContent='('+lu+')';
+  $('idUnit').textContent='('+lu+')';
+  $('lenUnit').textContent='('+lu+')';
+  $('torqueUnit').textContent='('+tu+')';
+  $('gUnit').textContent='('+gu+')';
+  updateMat();
+  calc();
+}
+
+function updateMat() {
+  const m = $('material').value;
+  if (m !== 'custom') {
+    $('shearMod').value = materials[m][unitSys];
+  }
+}
+
+function calc() {
+  const type = $('shaftType').value;
+  let D, di;
+  if (type === 'solid') {
+    D = parseFloat($('dia').value);
+    di = 0;
+    $('diaRow').style.display = '';
+    $('hollowRow').style.display = 'none';
+  } else {
+    D = parseFloat($('od').value);
+    di = parseFloat($('id').value);
+    $('diaRow').style.display = 'none';
+    $('hollowRow').style.display = '';
+  }
+
+  const L = parseFloat($('length').value);
+  let T = parseFloat($('torque').value);
+  const G = parseFloat($('shearMod').value);
+
+  if (!D || !L || !T || !G) return;
+
+  const c = D / 2;
+  const J = Math.PI * (Math.pow(D, 4) - Math.pow(di, 4)) / 32;
+
+  // Convert torque to consistent units
+  let T_consistent;
+  if (unitSys === 'imp') {
+    T_consistent = T * 12; // ft·lb to in·lb
+  } else {
+    T_consistent = T * 1000; // N·m to N·mm
+  }
+
+  const tau = T_consistent * c / J;
+  const theta_rad = T_consistent * L / (J * G);
+  const theta_deg = theta_rad * 180 / Math.PI;
+
+  const stressUnit = unitSys === 'imp' ? 'psi' : 'MPa';
+  const lenUnit = unitSys === 'imp' ? 'in' : 'mm';
+
+  $('shearStress').textContent = tau.toFixed(0) + ' ' + stressUnit;
+  if (unitSys === 'imp') {
+    $('shearSec').textContent = (tau / 1000).toFixed(2) + ' ksi | ' + (tau * 0.00689476).toFixed(2) + ' MPa';
+  } else {
+    $('shearSec').textContent = (tau * 145.038).toFixed(0) + ' psi';
+  }
+
+  $('twist').textContent = theta_deg.toFixed(4) + '°';
+  $('twistSec').textContent = theta_rad.toFixed(6) + ' rad';
+
+  const jUnit = unitSys === 'imp' ? 'in⁴' : 'mm⁴';
+  $('polarJ').textContent = J.toFixed(4) + ' ' + jUnit;
+  $('outerR').textContent = c.toFixed(3) + ' ' + lenUnit;
+
+  // Notes
+  const noteBox = $('noteBox');
+  if (type === 'hollow' && di > 0) {
+    const ratio = di / D;
+    const solidJ = Math.PI * Math.pow(D, 4) / 32;
+    const strengthRatio = J / solidJ * 100;
+    const weightRatio = (D*D - di*di) / (D*D) * 100;
+    noteBox.style.display = 'block';
+    noteBox.textContent = 'ℹ️ ID/OD ratio: ' + ratio.toFixed(2) + '. This hollow shaft retains ' + strengthRatio.toFixed(1) + '% of the solid shaft\'s torsional capacity while using ' + weightRatio.toFixed(1) + '% of the material.';
+  } else {
+    noteBox.style.display = 'none';
+  }
+}
+
+$('shaftType').addEventListener('change', calc);
+$('material').addEventListener('change', () => { updateMat(); calc(); });
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>

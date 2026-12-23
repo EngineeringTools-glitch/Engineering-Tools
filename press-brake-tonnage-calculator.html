@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Press Brake Tonnage Calculator - Air Bending Force for Sheet Metal</title>
+<meta name="description" content="Calculate the required press brake tonnage for air bending sheet metal. Supports mild steel, stainless, aluminum, and custom materials with die opening recommendations.">
+<meta property="og:title" content="Press Brake Tonnage Calculator">
+<meta property="og:description" content="Free press brake tonnage calculator for air bending. Covers steel, aluminum, stainless, and custom materials.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Press Brake Tonnage Calculator</h1>
+    <p>Calculate the required bending force for air bending sheet metal.</p>
+  </header>
+
+  <div class="card">
+    <h2>Bend Parameters</h2>
+    <div class="row">
+      <div><label>Material</label>
+        <select id="material" onchange="setFactor()">
+          <option value="1.0">Mild Steel (60 ksi)</option>
+          <option value="1.4">Stainless Steel (304)</option>
+          <option value="0.5">Aluminum (5052-H32)</option>
+          <option value="0.35">Aluminum (6061-T6, soft)</option>
+          <option value="1.6">High Strength Steel (80 ksi)</option>
+          <option value="0.45">Copper</option>
+          <option value="0.55">Brass</option>
+          <option value="custom">Custom Factor</option>
+        </select>
+      </div>
+      <div><label>Material Factor</label><input type="number" id="factor" value="1.0" step="0.05"></div>
+    </div>
+    <div class="row">
+      <div><label>Material Thickness (in)</label><input type="number" id="thickness" value="0.125" step="0.001"></div>
+      <div><label>Bend Length (in)</label><input type="number" id="bendLength" value="48" step="0.1"></div>
+    </div>
+    <div class="row">
+      <div><label>Die Opening (in)</label><input type="number" id="dieOpening" value="1.0" step="0.01"></div>
+      <div><label>Auto Die Opening</label>
+        <select id="autoDie" onchange="autoDieCalc()">
+          <option value="no">Manual Entry</option>
+          <option value="yes">Use 8x Thickness Rule</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate Tonnage</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rTonnage">-</div><div class="lbl">Required Tonnage (US tons)</div></div>
+        <div class="result-item"><div class="val" id="rTonFt">-</div><div class="lbl">Tons per Foot</div></div>
+        <div class="result-item"><div class="val" id="rMinFlange">-</div><div class="lbl">Min Flange Length (in)</div></div>
+        <div class="result-item"><div class="val" id="rInsideR">-</div><div class="lbl">Inside Bend Radius (in)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How Press Brake Tonnage Is Calculated</h2>
+    <p>Air bending requires less force than bottom bending or coining because the punch pushes the material into the die without fully compressing it. The standard tonnage formula for air bending mild steel is:</p>
+    <ul><li>Tonnage = (575 x T&sup2; x L x F) / (1000 x D)</li></ul>
+    <p>Where T is material thickness in inches, L is bend length in inches, F is the material factor relative to mild steel, and D is the die opening in inches.</p>
+
+    <h3>Die Opening Selection</h3>
+    <p>The standard rule of thumb is to use a die opening that is 8 times the material thickness. Smaller die openings require more force and produce a tighter bend radius. Larger die openings require less force but result in a larger radius and less bend accuracy.</p>
+    <ul>
+      <li>Under 0.125" thick: 6x to 8x thickness</li>
+      <li>0.125" to 0.5": 8x thickness</li>
+      <li>Over 0.5": 10x to 12x thickness</li>
+    </ul>
+
+    <h3>Material Factors</h3>
+    <p>Different materials require different forces to bend. The factor is relative to mild steel at 60,000 PSI tensile strength. Stainless steel at 1.4x requires 40% more force than mild steel of the same thickness. Soft aluminum at 0.35x requires about one third the force.</p>
+
+    <h3>Minimum Flange Length</h3>
+    <p>The minimum flange length is the shortest leg that can be reliably formed. It is typically calculated as the die opening multiplied by 0.67. Attempting to bend a flange shorter than this results in the part slipping into the die.</p>
+  </div>
+
+  <footer>Free tool. Built for engineers and fabricators.</footer>
+</div>
+<script>
+function setFactor() {
+  const val = document.getElementById('material').value;
+  if (val !== 'custom') document.getElementById('factor').value = val;
+}
+
+function autoDieCalc() {
+  if (document.getElementById('autoDie').value === 'yes') {
+    const t = +document.getElementById('thickness').value;
+    document.getElementById('dieOpening').value = (t * 8).toFixed(3);
+  }
+}
+
+function calculate() {
+  const t = +document.getElementById('thickness').value;
+  const L = +document.getElementById('bendLength').value;
+  const F = +document.getElementById('factor').value;
+  const D = +document.getElementById('dieOpening').value;
+
+  const tonnage = (575 * t * t * L * F) / (1000 * D);
+  const tonPerFt = tonnage / (L / 12);
+  const minFlange = D * 0.67;
+  const insideR = D / 6;
+
+  document.getElementById('rTonnage').textContent = tonnage.toFixed(1);
+  document.getElementById('rTonFt').textContent = tonPerFt.toFixed(2);
+  document.getElementById('rMinFlange').textContent = minFlange.toFixed(3);
+  document.getElementById('rInsideR').textContent = insideR.toFixed(3);
+  document.getElementById('results').style.display = '';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reynolds Number Calculator | Pipe Flow & Flat Plate</title>
+<meta name="description" content="Calculate Reynolds number for pipe flow and flat plate. Determine laminar, transition, or turbulent flow regime with fluid presets for water, oil, air, and hydraulic fluid.">
+<meta property="og:title" content="Reynolds Number Calculator">
+<meta property="og:description" content="Free Reynolds number calculator for pipe flow and external flat plate flow. Laminar vs turbulent flow classification with fluid presets.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-big { text-align:center; margin-top:20px; }
+  .result-big .number { font-size:2.2rem; font-weight:800; color:var(--accent); }
+  .result-big .label { font-size:0.85rem; color:var(--muted); }
+  .regime-tag { display:inline-block; padding:8px 20px; border-radius:24px; font-size:1rem; font-weight:700; margin-top:12px; }
+  .regime-laminar { background:#d1fae5; color:#065f46; }
+  .regime-transition { background:#fef3c7; color:#92400e; }
+  .regime-turbulent { background:#fee2e2; color:#991b1b; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .tab-row { display:flex; gap:4px; margin-bottom:16px; }
+  .tab-btn { flex:1; padding:10px; border:1px solid var(--border); background:var(--section-bg); color:var(--text); border-radius:8px; cursor:pointer; font-size:0.9rem; font-weight:600; text-align:center; font-family:inherit; }
+  .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  .seo-content table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.85rem; }
+  .seo-content th, .seo-content td { padding:8px 12px; border:1px solid var(--border); text-align:left; }
+  .seo-content th { background:var(--section-bg); font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Reynolds Number Calculator</h1>
+    <p>Determine flow regime for internal pipe flow or external flat plate flow.</p>
+  </header>
+
+  <div class="card">
+    <h2>Flow Configuration</h2>
+    <div class="tab-row">
+      <button class="tab-btn active" id="tabPipe" onclick="setMode('pipe')">Internal Pipe Flow</button>
+      <button class="tab-btn" id="tabPlate" onclick="setMode('plate')">External Flat Plate</button>
+    </div>
+
+    <div class="row">
+      <div><label>Velocity</label><input type="number" id="velocity" value="5" step="0.1" min="0.01"></div>
+      <div><label>Velocity Unit</label>
+        <select id="velUnit">
+          <option value="fps">ft/s</option>
+          <option value="mps">m/s</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label id="lenLabel">Pipe Inner Diameter (in)</label><input type="number" id="charLen" value="2" step="0.125" min="0.01"></div>
+      <div><label>Length Unit</label>
+        <select id="lenUnit">
+          <option value="in">inches</option>
+          <option value="ft">feet</option>
+          <option value="mm">mm</option>
+          <option value="m">meters</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Fluid Preset</label>
+        <select id="fluidPreset" onchange="setFluidVisc()">
+          <option value="1.217e-5">Water @ 60°F</option>
+          <option value="7.39e-6">Water @ 100°F</option>
+          <option value="4.70e-6">Water @ 150°F</option>
+          <option value="4.11e-4">SAE 30 Oil @ 100°F</option>
+          <option value="1.64e-4">Air @ 70°F (1 atm)</option>
+          <option value="1.13e-4">Air @ 150°F (1 atm)</option>
+          <option value="5.00e-4">Hydraulic Oil (ISO 46)</option>
+          <option value="custom">Custom Viscosity</option>
+        </select>
+      </div>
+      <div><label>Kinematic Viscosity ν (ft²/s)</label><input type="number" id="visc" value="1.217e-5" step="1e-7"></div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate Reynolds Number</button>
+
+    <div id="results" style="display:none;">
+      <div class="result-big">
+        <div class="label">Reynolds Number</div>
+        <div class="number" id="rRe">-</div>
+      </div>
+      <div style="text-align:center;">
+        <span class="regime-tag" id="regimeTag">-</span>
+      </div>
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rVel">-</div><div class="lbl">Velocity Used (ft/s)</div></div>
+        <div class="result-item"><div class="val" id="rLen">-</div><div class="lbl" id="rLenLbl">Diameter Used (ft)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>What is the Reynolds Number?</h2>
+    <p>The Reynolds number (Re) is a dimensionless quantity that predicts whether fluid flow will be laminar (smooth, orderly) or turbulent (chaotic, mixed). Named after Osborne Reynolds, who demonstrated in 1883 that the transition from laminar to turbulent flow depends on the ratio of inertial forces to viscous forces. This ratio is expressed as: <strong>Re = VL/ν = ρVL/μ</strong>, where V is the flow velocity, L is a characteristic length (pipe diameter for internal flow, plate length for external flow), ν is the kinematic viscosity, ρ is the fluid density, and μ is the dynamic viscosity.</p>
+
+    <h3>Critical Reynolds Numbers</h3>
+    <p>Different flow configurations have different critical Reynolds numbers:</p>
+    <table>
+      <tr><th>Flow Type</th><th>Laminar</th><th>Transition</th><th>Turbulent</th></tr>
+      <tr><td>Internal Pipe Flow</td><td>Re &lt; 2,300</td><td>2,300 – 4,000</td><td>Re &gt; 4,000</td></tr>
+      <tr><td>External Flat Plate</td><td>Re &lt; 500,000</td><td>~500,000</td><td>Re &gt; 500,000</td></tr>
+      <tr><td>Flow Around Sphere</td><td>Re &lt; 10</td><td>10 – 1,000</td><td>Re &gt; 1,000</td></tr>
+      <tr><td>Open Channel</td><td>Re &lt; 500</td><td>500 – 2,000</td><td>Re &gt; 2,000</td></tr>
+    </table>
+
+    <h3>Why Reynolds Number Matters</h3>
+    <p>The Reynolds number is fundamental to virtually every fluid dynamics calculation. In pipe flow, it determines the friction factor used in pressure drop calculations. For heat exchangers, it governs the convection coefficient and heat transfer rate. In aerodynamics, it affects drag and lift coefficients. In mixing and chemical engineering, it predicts mixing efficiency and mass transfer rates. Understanding the flow regime is essential for accurate engineering analysis because the governing equations and correlations are different for laminar and turbulent flow.</p>
+
+    <h3>Dimensional Analysis and Similarity</h3>
+    <p>Reynolds number is a key parameter in dimensional analysis and similitude. Two flows with the same Reynolds number are dynamically similar, meaning the flow patterns are geometrically identical regardless of the actual fluid, velocity, or size. This principle enables scale model testing — a wind tunnel model of an airplane at the correct Reynolds number will produce the same drag coefficient as the full-scale aircraft. This is why Reynolds number matching is essential in experimental fluid dynamics and CFD validation.</p>
+
+    <h3>Common Kinematic Viscosity Values</h3>
+    <table>
+      <tr><th>Fluid</th><th>Temperature</th><th>ν (ft²/s)</th><th>ν (m²/s)</th></tr>
+      <tr><td>Water</td><td>60°F / 15.6°C</td><td>1.217 × 10⁻⁵</td><td>1.131 × 10⁻⁶</td></tr>
+      <tr><td>Water</td><td>100°F / 37.8°C</td><td>7.39 × 10⁻⁶</td><td>6.87 × 10⁻⁷</td></tr>
+      <tr><td>Air (1 atm)</td><td>70°F / 21°C</td><td>1.64 × 10⁻⁴</td><td>1.52 × 10⁻⁵</td></tr>
+      <tr><td>SAE 30 Oil</td><td>100°F / 37.8°C</td><td>4.11 × 10⁻⁴</td><td>3.82 × 10⁻⁵</td></tr>
+      <tr><td>Hydraulic Oil (ISO 46)</td><td>100°F / 37.8°C</td><td>5.0 × 10⁻⁴</td><td>4.6 × 10⁻⁵</td></tr>
+    </table>
+
+    <h3>Practical Engineering Applications</h3>
+    <ul>
+      <li><strong>Pipe sizing:</strong> Keeping Re below 2,300 ensures laminar flow for sensitive processes like pharmaceutical manufacturing. For most industrial applications, turbulent flow (Re > 10,000) is preferred for better heat transfer and mixing.</li>
+      <li><strong>Heat exchangers:</strong> Higher Reynolds numbers increase the convection coefficient but also increase pressure drop. Optimal Re is a balance between heat transfer performance and pumping cost.</li>
+      <li><strong>Aerodynamics:</strong> Aircraft wings and turbine blades are designed for specific Reynolds number ranges. Performance drops significantly outside the design Re range.</li>
+      <li><strong>Viscosity effects:</strong> Heating a fluid reduces its viscosity, increasing Re and potentially shifting flow from laminar to turbulent. This is important in oil pipelines and polymer processing.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p>Engineering Calculator Suite &mdash; Free tools for mechanical, structural, and manufacturing engineers.</p>
+  </footer>
+</div>
+
+<script>
+let mode = 'pipe';
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('tabPipe').classList.toggle('active', m === 'pipe');
+  document.getElementById('tabPlate').classList.toggle('active', m === 'plate');
+  document.getElementById('lenLabel').textContent = m === 'pipe' ? 'Pipe Inner Diameter' : 'Plate Length';
+  document.getElementById('rLenLbl').textContent = m === 'pipe' ? 'Diameter Used (ft)' : 'Length Used (ft)';
+}
+
+function setFluidVisc() {
+  const val = document.getElementById('fluidPreset').value;
+  if (val !== 'custom') {
+    document.getElementById('visc').value = val;
+  }
+}
+
+function calculate() {
+  let V = parseFloat(document.getElementById('velocity').value);
+  const velUnit = document.getElementById('velUnit').value;
+  let L = parseFloat(document.getElementById('charLen').value);
+  const lenUnit = document.getElementById('lenUnit').value;
+  const nu = parseFloat(document.getElementById('visc').value);
+
+  if (!V || !L || !nu) return;
+
+  // Convert velocity to ft/s
+  if (velUnit === 'mps') V *= 3.28084;
+
+  // Convert length to ft
+  if (lenUnit === 'in') L /= 12;
+  else if (lenUnit === 'mm') L /= 304.8;
+  else if (lenUnit === 'm') L *= 3.28084;
+
+  const Re = V * L / nu;
+
+  let regime, cls;
+  if (mode === 'pipe') {
+    if (Re < 2300) { regime = 'Laminar Flow'; cls = 'regime-laminar'; }
+    else if (Re < 4000) { regime = 'Transition Zone'; cls = 'regime-transition'; }
+    else { regime = 'Turbulent Flow'; cls = 'regime-turbulent'; }
+  } else {
+    if (Re < 5e5) { regime = 'Laminar Flow'; cls = 'regime-laminar'; }
+    else { regime = 'Turbulent Flow'; cls = 'regime-turbulent'; }
+  }
+
+  document.getElementById('rRe').textContent = Re < 1e7 ? Math.round(Re).toLocaleString() : Re.toExponential(3);
+  const tag = document.getElementById('regimeTag');
+  tag.textContent = regime;
+  tag.className = 'regime-tag ' + cls;
+
+  document.getElementById('rVel').textContent = V.toFixed(2);
+  document.getElementById('rLen').textContent = L.toFixed(4);
+  document.getElementById('results').style.display = 'block';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bolt Pattern Calculator - Bolt Circle Layout & PCD Calculator</title>
+<meta name="description" content="Free bolt circle and bolt pattern calculator. Generate X,Y coordinates for evenly spaced holes on a bolt circle. Reverse-calculate BCD from hole positions. DXF-ready coordinate output for CNC and manual layout.">
+<meta property="og:title" content="Bolt Pattern Calculator">
+<meta property="og:description" content="Calculate bolt circle hole coordinates, arc distances, and reverse-calculate BCD from existing holes. Supports 2-24 holes with custom starting angles.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --border: #e5e7eb;
+    --input-bg: #f9fafb;
+    --success: #059669;
+    --warn: #d97706;
+    --section-bg: #f1f5f9;
+    --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-light: #1e3a5f;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --section-bg: #162032;
+      --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+</style>
+<style>
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--card);
+    border: none;
+    color: var(--muted);
+    transition: background 0.15s, color 0.15s;
+    font-family: inherit;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 8px;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-secondary {
+    background: var(--section-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 8px;
+  }
+  .btn-secondary:hover { background: var(--accent-light); color: var(--accent); }
+</style>
+<style>
+  .results-card {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .results-card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .result-box {
+    background: var(--section-bg);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .result-box .label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .result-box .value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-box .secondary {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .result-box.full { grid-column: 1 / -1; }
+  .note-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th, td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  tr:last-child td { border-bottom: none; }
+  .coord-output {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: 'SF Mono', 'Consolas', monospace;
+    font-size: 0.82rem;
+    white-space: pre;
+    overflow-x: auto;
+    margin-top: 12px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .svg-preview {
+    text-align: center;
+    margin: 16px 0;
+  }
+  .svg-preview svg {
+    max-width: 100%;
+    height: auto;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 24px 0;
+  }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Bolt Pattern Calculator</h1>
+    <p>Generate hole coordinates for bolt circles or reverse-calculate BCD from existing holes.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchMode('forward')">Layout Holes</button>
+    <button class="tab" onclick="switchMode('reverse')">Find BCD</button>
+  </div>
+
+  <!-- Forward Calculator -->
+  <div id="forwardMode">
+    <div class="card">
+      <h2><span class="icon">⭕</span> Bolt Circle Setup</h2>
+      <div class="field-row">
+        <div class="field">
+          <label>Bolt Circle Diameter (BCD)</label>
+          <input type="number" id="bcd" value="4.000" step="0.001" min="0.01">
+        </div>
+        <div class="field">
+          <label>Units</label>
+          <select id="units">
+            <option value="in">Inches</option>
+            <option value="mm">Millimeters</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Number of Holes</label>
+          <input type="number" id="numHoles" value="6" step="1" min="2" max="24">
+        </div>
+        <div class="field">
+          <label>Hole Diameter</label>
+          <input type="number" id="holeDia" value="0.375" step="0.001" min="0.01">
+        </div>
+      </div>
+      <div class="field">
+        <label>Starting Angle <span class="unit">degrees from 3 o'clock, CCW</span></label>
+        <input type="number" id="startAngle" value="0" step="1">
+      </div>
+    </div>
+    <button class="btn" onclick="calcForward()">Calculate Hole Positions</button>
+  </div>
+
+  <!-- Reverse Calculator -->
+  <div id="reverseMode" style="display:none;">
+    <div class="card">
+      <h2><span class="icon">🔍</span> Find BCD from Hole Positions</h2>
+      <p class="help" style="margin-bottom:12px;">Enter X,Y coordinates of 2 or 3 existing holes to calculate the bolt circle diameter.</p>
+      <div class="field-row">
+        <div class="field">
+          <label>Hole 1 X</label>
+          <input type="number" id="rx1" step="0.001">
+        </div>
+        <div class="field">
+          <label>Hole 1 Y</label>
+          <input type="number" id="ry1" step="0.001">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Hole 2 X</label>
+          <input type="number" id="rx2" step="0.001">
+        </div>
+        <div class="field">
+          <label>Hole 2 Y</label>
+          <input type="number" id="ry2" step="0.001">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Hole 3 X <span class="unit">(optional)</span></label>
+          <input type="number" id="rx3" step="0.001">
+        </div>
+        <div class="field">
+          <label>Hole 3 Y <span class="unit">(optional)</span></label>
+          <input type="number" id="ry3" step="0.001">
+        </div>
+      </div>
+    </div>
+    <button class="btn" onclick="calcReverse()">Calculate BCD</button>
+  </div>
+
+  <div class="results-card" id="results">
+    <h2 id="resultsTitle">Hole Coordinates</h2>
+    <div id="resultsSummary" class="result-grid" style="margin-bottom:16px;"></div>
+    <div id="svgPreview" class="svg-preview"></div>
+    <table id="coordTable" style="display:none;">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>X</th>
+          <th>Y</th>
+          <th>Angle</th>
+        </tr>
+      </thead>
+      <tbody id="coordBody"></tbody>
+    </table>
+    <div id="arcDistBox" style="margin-top:12px;display:none;"></div>
+    <div id="dxfOutput" style="display:none;">
+      <h3 style="font-size:0.9rem;font-weight:600;margin:16px 0 6px;">Coordinate List (Copy for CNC/DXF)</h3>
+      <div class="coord-output" id="dxfText"></div>
+      <button class="btn-secondary" onclick="copyCoords()">Copy Coordinates</button>
+    </div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>How to Lay Out Bolt Circles</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      A bolt circle (also called bolt pattern or pitch circle diameter) is a circular arrangement of holes used to mount flanges, plates, wheels, and other circular components. The bolt circle diameter (BCD) is the diameter of the imaginary circle that passes through the center of each bolt hole. Laying out a bolt circle accurately is critical for proper alignment and even load distribution across all fasteners.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Calculating Hole Positions</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      For evenly spaced holes, each hole center is calculated using: X = (BCD/2) × cos(angle) and Y = (BCD/2) × sin(angle). The angle for each hole is: starting angle + (360° / number of holes) × hole number. This calculator outputs coordinates from the center of the bolt circle, which is how most CNC programs and DXF files reference positions. For manual layout on a mill, you can use these coordinates directly with a DRO (digital readout) by touching off the center point.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Measuring Existing Bolt Patterns</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      To measure an existing bolt pattern, use the center-to-center distance between two adjacent holes and the number of holes. For even-numbered patterns (4, 6, 8), you can measure directly across the pattern through the center. For odd-numbered patterns (3, 5, 7), you cannot measure straight across — instead, measure the distance between two adjacent holes and use the reverse calculator above to find the BCD. Alternatively, measure from the center to any hole and double that measurement. Common automotive bolt patterns include 4×100mm, 5×114.3mm (5×4.5"), 5×120mm, and 6×139.7mm (6×5.5").
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">PCD vs BCD Terminology</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      PCD (Pitch Circle Diameter) and BCD (Bolt Circle Diameter) mean the same thing — the diameter of the circle passing through the hole centers. PCD is the more common term in European and ISO standards, while BCD is used more in American manufacturing. In automotive applications, the bolt pattern is specified as "number of holes × BCD" — for example, 5×114.3 means 5 holes on a 114.3mm bolt circle. When working with flanges, the bolt circle is usually specified alongside the flange OD, bolt size, and number of bolts. ASME B16.5 and B16.47 are the standard references for pipe flange bolt circles.
+    </p>
+  </div>
+
+  <footer>
+    <p>Coordinates calculated from center of bolt circle. X = (BCD/2)×cos(θ), Y = (BCD/2)×sin(θ). Verify critical dimensions before machining.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function switchMode(mode) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', (mode === 'forward' && i === 0) || (mode === 'reverse' && i === 1));
+  });
+  $('forwardMode').style.display = mode === 'forward' ? '' : 'none';
+  $('reverseMode').style.display = mode === 'reverse' ? '' : 'none';
+  $('results').style.display = 'none';
+}
+
+function calcForward() {
+  const bcd = parseFloat($('bcd').value);
+  const n = parseInt($('numHoles').value);
+  const holeDia = parseFloat($('holeDia').value);
+  const startAngle = parseFloat($('startAngle').value) || 0;
+  const u = $('units').value;
+  if (isNaN(bcd) || isNaN(n) || n < 2) return;
+
+  const r = bcd / 2;
+  const dec = u === 'mm' ? 3 : 4;
+  const holes = [];
+  const angleStep = 360 / n;
+
+  for (let i = 0; i < n; i++) {
+    const angle = startAngle + angleStep * i;
+    const rad = angle * Math.PI / 180;
+    holes.push({
+      num: i + 1,
+      x: r * Math.cos(rad),
+      y: r * Math.sin(rad),
+      angle: angle % 360
+    });
+  }
+
+  const arcDist = Math.PI * bcd / n;
+
+  // Summary
+  $('resultsSummary').innerHTML = `
+    <div class="result-box">
+      <div class="label">BCD</div>
+      <div class="value">${bcd.toFixed(dec)} ${u}</div>
+    </div>
+    <div class="result-box">
+      <div class="label">Arc Distance</div>
+      <div class="value">${arcDist.toFixed(dec)} ${u}</div>
+      <div class="secondary">between adjacent holes</div>
+    </div>
+  `;
+
+  // Table
+  let tbody = '';
+  holes.forEach(h => {
+    tbody += `<tr>
+      <td>${h.num}</td>
+      <td>${h.x.toFixed(dec)}</td>
+      <td>${h.y.toFixed(dec)}</td>
+      <td>${h.angle.toFixed(1)}°</td>
+    </tr>`;
+  });
+  $('coordBody').innerHTML = tbody;
+  $('coordTable').style.display = '';
+
+  // DXF output
+  let dxf = holes.map(h => `X${h.x.toFixed(dec)}  Y${h.y.toFixed(dec)}`).join('\n');
+  $('dxfText').textContent = dxf;
+  $('dxfOutput').style.display = '';
+
+  // SVG preview
+  const size = 240;
+  const margin = 30;
+  const scale = (size - 2 * margin) / bcd;
+  const cx = size / 2, cy = size / 2;
+  let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="${r*scale}" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="4,4"/>`;
+  svg += `<circle cx="${cx}" cy="${cy}" r="2" fill="var(--muted)"/>`;
+  holes.forEach(h => {
+    const sx = cx + h.x * scale;
+    const sy = cy - h.y * scale;
+    const hr = Math.max((holeDia/2)*scale, 4);
+    svg += `<circle cx="${sx}" cy="${sy}" r="${hr}" fill="var(--accent)" opacity="0.3" stroke="var(--accent)" stroke-width="1.5"/>`;
+    svg += `<text x="${sx}" y="${sy+3}" text-anchor="middle" font-size="9" fill="var(--text)">${h.num}</text>`;
+  });
+  svg += '</svg>';
+  $('svgPreview').innerHTML = svg;
+
+  $('resultsTitle').textContent = 'Hole Coordinates';
+  $('results').style.display = '';
+}
+
+function calcReverse() {
+  const x1 = parseFloat($('rx1').value);
+  const y1 = parseFloat($('ry1').value);
+  const x2 = parseFloat($('rx2').value);
+  const y2 = parseFloat($('ry2').value);
+  const x3 = parseFloat($('rx3').value);
+  const y3 = parseFloat($('ry3').value);
+
+  if (isNaN(x1) || isNaN(y1) || isNaN(x2) || isNaN(y2)) return;
+
+  let centerX, centerY, radius;
+
+  if (!isNaN(x3) && !isNaN(y3)) {
+    // 3-point circle calculation
+    const ax = x1, ay = y1, bx = x2, by = y2, ccx = x3, ccy = y3;
+    const D = 2 * (ax * (by - ccy) + bx * (ccy - ay) + ccx * (ay - by));
+    if (Math.abs(D) < 1e-10) {
+      $('resultsSummary').innerHTML = '<div class="result-box full"><div class="label">Error</div><div class="value" style="color:var(--danger)">Points are collinear</div></div>';
+      $('results').style.display = '';
+      return;
+    }
+    centerX = ((ax*ax + ay*ay) * (by - ccy) + (bx*bx + by*by) * (ccy - ay) + (ccx*ccx + ccy*ccy) * (ay - by)) / D;
+    centerY = ((ax*ax + ay*ay) * (ccx - bx) + (bx*bx + by*by) * (ax - ccx) + (ccx*ccx + ccy*ccy) * (bx - ax)) / D;
+    radius = Math.sqrt((ax - centerX)**2 + (ay - centerY)**2);
+  } else {
+    // 2-point: assume equidistant from origin (0,0)
+    const r1 = Math.sqrt(x1*x1 + y1*y1);
+    const r2 = Math.sqrt(x2*x2 + y2*y2);
+    radius = (r1 + r2) / 2;
+    centerX = 0;
+    centerY = 0;
+  }
+
+  const bcd = radius * 2;
+
+  $('resultsSummary').innerHTML = `
+    <div class="result-box">
+      <div class="label">Bolt Circle Diameter</div>
+      <div class="value">${bcd.toFixed(4)}</div>
+      <div class="secondary">radius: ${radius.toFixed(4)}</div>
+    </div>
+    <div class="result-box">
+      <div class="label">Center Point</div>
+      <div class="value">(${centerX.toFixed(4)}, ${centerY.toFixed(4)})</div>
+    </div>
+  `;
+
+  $('coordTable').style.display = 'none';
+  $('dxfOutput').style.display = 'none';
+  $('svgPreview').innerHTML = '';
+  $('resultsTitle').textContent = 'Reverse BCD Result';
+  $('results').style.display = '';
+}
+
+function copyCoords() {
+  const text = $('dxfText').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-secondary');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy Coordinates', 2000);
+  });
+}
+</script>
+</body>
+</html>

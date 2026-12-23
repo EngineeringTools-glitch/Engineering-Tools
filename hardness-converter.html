@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hardness Converter - Rockwell, Brinell, Vickers, Shore</title>
+<meta name="description" content="Free hardness conversion calculator. Convert between Rockwell (HRC, HRB), Brinell (HBW), Vickers (HV), Shore D, and approximate tensile strength for steel.">
+<meta property="og:title" content="Hardness Converter - Rockwell, Brinell, Vickers">
+<meta property="og:description" content="Convert hardness values between HRC, HRB, Brinell, Vickers, and Shore D scales. Includes tensile strength estimate.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.2rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Hardness Converter</h1>
+    <p>Convert between Rockwell, Brinell, Vickers, and Shore D hardness scales.</p>
+  </header>
+
+  <div class="card">
+    <h2>Convert Hardness</h2>
+    <div class="row">
+      <div><label>Input Scale</label>
+        <select id="fromScale">
+          <option value="hrc">Rockwell C (HRC)</option>
+          <option value="hrb">Rockwell B (HRB)</option>
+          <option value="hbw">Brinell (HBW)</option>
+          <option value="hv">Vickers (HV)</option>
+        </select>
+      </div>
+      <div><label>Value</label><input type="number" id="fromVal" value="30" step="1"></div>
+    </div>
+    <button class="btn" onclick="convert()">Convert</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rHRC">-</div><div class="lbl">Rockwell C (HRC)</div></div>
+        <div class="result-item"><div class="val" id="rHRB">-</div><div class="lbl">Rockwell B (HRB)</div></div>
+        <div class="result-item"><div class="val" id="rHBW">-</div><div class="lbl">Brinell (HBW)</div></div>
+        <div class="result-item"><div class="val" id="rHV">-</div><div class="lbl">Vickers (HV)</div></div>
+        <div class="result-item"><div class="val" id="rShore">-</div><div class="lbl">Shore D</div></div>
+        <div class="result-item"><div class="val" id="rTensile">-</div><div class="lbl">Tensile (ksi approx)</div></div>
+      </div>
+      <p style="margin-top:12px; font-size:0.78rem; color:var(--muted);">Conversions are approximate and based on ASTM E140 for non-austenitic steel. Results outside the standard range may be less accurate.</p>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>About Hardness Testing and Conversion</h2>
+    <p>Material hardness measures resistance to indentation. Different industries and applications use different hardness scales, and engineers frequently need to convert between them. This tool uses the relationships defined in ASTM E140 (Standard Hardness Conversion Tables for Metals) to provide approximate conversions for non-austenitic steels.</p>
+
+    <h3>Rockwell C (HRC)</h3>
+    <p>The most common scale for hardened steels. Uses a diamond cone indenter with a 150 kgf load. Range: 20 to 70 HRC. Commonly specified for tool steels, bearing steels, and heat-treated parts.</p>
+
+    <h3>Rockwell B (HRB)</h3>
+    <p>Used for softer materials like annealed steel, brass, and copper alloys. Uses a 1/16" steel ball indenter with a 100 kgf load. Range: 0 to 100 HRB. When a material is too soft for HRC, HRB is the typical alternative.</p>
+
+    <h3>Brinell (HBW)</h3>
+    <p>Uses a tungsten carbide ball indenter. Standard test uses 10mm ball with 3000 kgf load. Common in castings and forgings. The large indentation averages out local variations in microstructure, making Brinell well suited for materials with coarse or non-uniform grain.</p>
+
+    <h3>Vickers (HV)</h3>
+    <p>Uses a diamond pyramid indenter. Works across the full range of materials, from soft to hard. Microhardness testing (low loads) allows measuring individual grains, case depth layers, and thin coatings. The Vickers number is proportional to load divided by the indentation surface area.</p>
+
+    <h3>Approximate Tensile Strength</h3>
+    <p>For carbon and alloy steels, there is a rough correlation between Brinell hardness and ultimate tensile strength: UTS (psi) is approximately 500 x HBW. This is a shop-floor estimate, not a substitute for tensile testing.</p>
+  </div>
+
+  <footer>Free tool. Built for engineers and metallurgists.</footer>
+</div>
+<script>
+// ASTM E140 conversion table (non-austenitic steels)
+// [HRC, HV, HBW, HRB (approx), Shore D (approx), Tensile ksi (approx)]
+const table = [
+  [68, 940, 0, 0, 97, 0],
+  [67, 900, 0, 0, 95, 0],
+  [66, 865, 0, 0, 93, 0],
+  [65, 832, 0, 0, 92, 0],
+  [64, 800, 0, 0, 91, 0],
+  [63, 772, 0, 0, 89, 0],
+  [62, 746, 0, 0, 88, 0],
+  [61, 720, 0, 0, 87, 0],
+  [60, 697, 0, 0, 85, 0],
+  [59, 674, 0, 0, 84, 0],
+  [58, 653, 0, 0, 83, 0],
+  [57, 633, 0, 0, 81, 0],
+  [56, 613, 0, 0, 80, 0],
+  [55, 595, 0, 0, 79, 0],
+  [54, 577, 0, 0, 78, 0],
+  [53, 560, 0, 0, 76, 0],
+  [52, 544, 0, 0, 75, 0],
+  [51, 528, 0, 0, 74, 0],
+  [50, 513, 0, 0, 73, 0],
+  [49, 498, 0, 0, 72, 0],
+  [48, 484, 0, 0, 71, 0],
+  [47, 471, 0, 0, 69, 0],
+  [46, 458, 0, 0, 68, 0],
+  [45, 446, 421, 0, 67, 0],
+  [44, 434, 409, 0, 66, 0],
+  [43, 423, 400, 0, 65, 0],
+  [42, 412, 390, 0, 64, 0],
+  [41, 402, 381, 0, 63, 210],
+  [40, 392, 371, 0, 62, 205],
+  [39, 382, 362, 0, 61, 200],
+  [38, 372, 353, 0, 60, 195],
+  [37, 363, 344, 0, 59, 190],
+  [36, 354, 336, 0, 58, 185],
+  [35, 345, 327, 0, 57, 180],
+  [34, 337, 319, 0, 56, 175],
+  [33, 328, 311, 0, 55, 170],
+  [32, 321, 301, 0, 54, 165],
+  [31, 313, 294, 0, 53, 160],
+  [30, 305, 286, 0, 52, 155],
+  [29, 298, 279, 0, 51, 150],
+  [28, 290, 271, 0, 50, 146],
+  [27, 284, 264, 0, 49, 142],
+  [26, 277, 258, 0, 48, 138],
+  [25, 271, 253, 0, 47, 135],
+  [24, 265, 247, 0, 46, 131],
+  [23, 259, 243, 0, 45, 128],
+  [22, 253, 237, 98, 44, 125],
+  [21, 248, 231, 97, 43, 122],
+  [20, 243, 226, 96, 42, 119],
+];
+
+// Extended HRB range (below HRC 20)
+const hrbTable = [
+  [0, 240, 228, 97, 42, 116],
+  [0, 230, 219, 95, 40, 110],
+  [0, 220, 209, 93, 38, 105],
+  [0, 210, 200, 91, 36, 100],
+  [0, 200, 190, 89, 34, 95],
+  [0, 190, 181, 87, 32, 91],
+  [0, 180, 171, 85, 30, 86],
+  [0, 170, 162, 82, 28, 81],
+  [0, 160, 152, 79, 26, 76],
+  [0, 150, 143, 75, 24, 72],
+  [0, 140, 133, 71, 22, 67],
+  [0, 130, 124, 67, 20, 62],
+  [0, 120, 114, 62, 18, 57],
+  [0, 110, 105, 56, 16, 53],
+  [0, 100, 95, 48, 14, 48],
+];
+
+function findClosest(val, colIdx, tbl) {
+  let best = 0, bestDiff = Infinity;
+  for (let i = 0; i < tbl.length; i++) {
+    if (tbl[i][colIdx] === 0) continue;
+    const d = Math.abs(tbl[i][colIdx] - val);
+    if (d < bestDiff) { bestDiff = d; best = i; }
+  }
+  return best;
+}
+
+function interp(val, colIdx, tbl) {
+  // find the two rows that bracket the value
+  let lo = -1, hi = -1;
+  for (let i = 0; i < tbl.length - 1; i++) {
+    if (tbl[i][colIdx] === 0 || tbl[i+1][colIdx] === 0) continue;
+    const a = tbl[i][colIdx], b = tbl[i+1][colIdx];
+    if ((val >= Math.min(a,b)) && (val <= Math.max(a,b))) {
+      lo = i; hi = i+1; break;
+    }
+  }
+  if (lo === -1) return findClosest(val, colIdx, tbl);
+  const a = tbl[lo][colIdx], b = tbl[hi][colIdx];
+  const t = (val - a) / (b - a);
+  // return interpolation factor and indices
+  return { lo, hi, t };
+}
+
+function getVal(result, colIdx, tbl) {
+  if (typeof result === 'number') {
+    return tbl[result][colIdx];
+  }
+  const a = tbl[result.lo][colIdx], b = tbl[result.hi][colIdx];
+  if (a === 0 || b === 0) return 0;
+  return a + (b - a) * result.t;
+}
+
+function convert() {
+  const scale = document.getElementById('fromScale').value;
+  const val = +document.getElementById('fromVal').value;
+
+  // Column indices: 0=HRC, 1=HV, 2=HBW, 3=HRB, 4=Shore, 5=Tensile
+  const colMap = { hrc: 0, hv: 1, hbw: 2, hrb: 3 };
+  const col = colMap[scale];
+
+  // Determine which table(s) to search
+  let combined = [...table, ...hrbTable];
+  let result = interp(val, col, combined);
+
+  const hrc = getVal(result, 0, combined);
+  const hv = getVal(result, 1, combined);
+  const hbw = getVal(result, 2, combined);
+  const hrb = getVal(result, 3, combined);
+  const shore = getVal(result, 4, combined);
+  const tensile = getVal(result, 5, combined);
+
+  document.getElementById('rHRC').textContent = hrc > 0 ? Math.round(hrc) : '-';
+  document.getElementById('rHRB').textContent = hrb > 0 ? Math.round(hrb) : '-';
+  document.getElementById('rHBW').textContent = hbw > 0 ? Math.round(hbw) : '-';
+  document.getElementById('rHV').textContent = hv > 0 ? Math.round(hv) : '-';
+  document.getElementById('rShore').textContent = shore > 0 ? Math.round(shore) : '-';
+  document.getElementById('rTensile').textContent = tensile > 0 ? Math.round(tensile) : '-';
+
+  document.getElementById('results').style.display = '';
+}
+</script>
+</body>
+</html>

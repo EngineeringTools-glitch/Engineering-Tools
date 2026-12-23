@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tap Drill Size Calculator and Chart - Metric and Imperial Threads</title>
+<meta name="description" content="Free tap drill size calculator and chart. Find the right drill bit for any tapped hole. Covers metric M1.6-M36, imperial UNC and UNF, with adjustable thread engagement percentage.">
+<meta property="og:title" content="Tap Drill Size Calculator and Chart">
+<meta property="og:description" content="Find the correct tap drill size for any thread. Metric and imperial charts with nearest standard drill lookup and adjustable engagement percentage.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --border: #e5e7eb;
+    --input-bg: #f9fafb;
+    --success: #059669;
+    --warn: #d97706;
+    --section-bg: #f1f5f9;
+    --danger: #dc2626;
+    --highlight: #fef9c3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-light: #1e3a5f;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --section-bg: #162032;
+      --danger: #f87171;
+      --highlight: #422006;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .container { max-width: 780px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .tabs {
+    display: flex; gap: 0; margin-bottom: 24px;
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .tab {
+    flex: 1; padding: 12px; text-align: center; font-size: 0.95rem; font-weight: 500;
+    cursor: pointer; background: var(--card); border: none; color: var(--muted);
+    transition: background 0.15s, color 0.15s; font-family: inherit;
+  }
+  .tab.active { background: var(--accent); color: #fff; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 0.85rem; font-weight: 500;
+    margin-bottom: 4px; color: var(--muted);
+  }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--input-bg); color: var(--text);
+    font-size: 0.95rem; font-family: inherit; transition: border-color 0.15s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .results-card {
+    background: var(--card); border: 2px solid var(--accent);
+    border-radius: 12px; padding: 24px; margin-bottom: 20px;
+  }
+  .results-card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; color: var(--accent); }
+  .result-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .result-box {
+    background: var(--section-bg); border-radius: 10px; padding: 16px; text-align: center;
+  }
+  .result-box .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .result-box .value { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .result-box .secondary { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .result-box.full { grid-column: 1 / -1; }
+  .result-box.highlight { border: 2px solid var(--accent); }
+  .note-box {
+    margin-top: 16px; padding: 12px 16px; border-radius: 8px;
+    font-size: 0.85rem; line-height: 1.5;
+  }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th, td { padding: 8px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+  th {
+    font-weight: 600; color: var(--muted); font-size: 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.03em;
+    position: sticky; top: 0; background: var(--card); z-index: 1;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.active-row { background: var(--highlight); }
+  .chart-wrap { max-height: 480px; overflow-y: auto; border-radius: 8px; }
+
+  .search-box {
+    margin-bottom: 12px;
+  }
+  .search-box input {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--input-bg); color: var(--text);
+    font-size: 0.9rem;
+  }
+
+  footer {
+    text-align: center; color: var(--muted); font-size: 0.78rem; padding: 24px 0;
+  }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Tap Drill Size Calculator</h1>
+    <p>Find the right drill bit for any tapped hole. Metric and imperial thread charts included.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-unit="metric" id="tabMetric">Metric</button>
+    <button class="tab" data-unit="imperial" id="tabImperial">Imperial (UNC/UNF)</button>
+  </div>
+
+  <!-- Calculator -->
+  <div class="card">
+    <h2><span class="icon">🔧</span> Calculator</h2>
+    <div class="field-row">
+      <div class="field" id="metricThreadRow">
+        <label>Thread Size</label>
+        <select id="metricThread"></select>
+      </div>
+      <div class="field" id="imperialThreadRow" style="display:none;">
+        <label>Thread Size</label>
+        <select id="imperialThread"></select>
+      </div>
+      <div class="field">
+        <label>Thread Engagement <span class="unit">%</span></label>
+        <input type="number" id="threadPct" value="75" min="50" max="100" step="5">
+        <p class="help">75% is standard. 60% for aluminum, cast iron. 83% max practical.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="results-card">
+    <h2>Recommended Drill</h2>
+    <div class="result-grid">
+      <div class="result-box highlight">
+        <div class="label">Tap Drill Size</div>
+        <div class="value" id="resDrill">-</div>
+        <div class="secondary" id="resDrillAlt"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Nearest Standard Drill</div>
+        <div class="value" id="resStandard">-</div>
+        <div class="secondary" id="resStandardAlt"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Major Diameter</div>
+        <div class="value" id="resMajor">-</div>
+        <div class="secondary" id="resMajorAlt"></div>
+      </div>
+      <div class="result-box">
+        <div class="label">Minor Diameter</div>
+        <div class="value" id="resMinor">-</div>
+        <div class="secondary" id="resMinorAlt"></div>
+      </div>
+    </div>
+    <div class="note-box note-info" id="noteBox" style="display:none;"></div>
+  </div>
+
+  <!-- Full Chart -->
+  <div class="card">
+    <h2><span class="icon">📋</span> <span id="chartTitle">Metric Tap Drill Chart</span></h2>
+    <div class="search-box">
+      <input type="text" id="chartSearch" placeholder="Search thread size (e.g. M8, 3/8)...">
+    </div>
+    <div class="chart-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Thread</th>
+            <th>Pitch/TPI</th>
+            <th>Tap Drill (75%)</th>
+            <th>Decimal</th>
+            <th>Nearest Std</th>
+          </tr>
+        </thead>
+        <tbody id="chartBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>How Tap Drill Sizes Work</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      A tap drill is the hole you drill before tapping threads into it. The tap drill diameter determines how much thread engagement you get, which is the percentage of full thread depth that actually forms. Too small a tap drill and the tap will bind, break, or produce threads that are difficult to assemble. Too large and the threads will be shallow and weak. This calculator finds the right tap drill for any metric or imperial thread at any engagement percentage.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">The Formula</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:4px;">
+      <strong>Metric:</strong> Tap Drill = Major Diameter - (Pitch x Thread% / 76.98)
+    </p>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      <strong>Imperial:</strong> Tap Drill = Major Diameter - (1/TPI x Thread% / 76.98)
+    </p>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The constant 76.98 comes from the geometry of a 60-degree thread form (used by both ISO metric and Unified threads). It converts the thread percentage into the actual depth of cut.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Thread Engagement Percentage</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      75% thread engagement is the industry standard for steel-into-steel applications. It provides a strong thread with reasonable tapping effort. For softer materials like aluminum, cast iron, or plastic, 60% engagement is often recommended because the lower tapping force reduces the risk of broken taps. Going above 83% provides almost no additional strength but dramatically increases tapping difficulty and tap breakage. The strength gain from 75% to 100% engagement is only about 5%, which is why most machinists stick to 75%.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Standard Drill Sizes</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The calculated tap drill size rarely lands on a standard drill bit. This calculator finds the nearest available drill from three systems: numbered drills (#80 through #1, common in the US), letter drills (A through Z), and fractional drills (1/64" increments). Metric drills in 0.1mm increments are also available. The chart shows which standard drill is closest to the ideal size, so you can grab one off the shelf instead of special-ordering.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Pre-Paired Tap and Drill Sets</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Yes, manufacturers sell tap and drill bit sets that come pre-matched for common thread sizes. These are convenient for standard 75% engagement in steel. However, this calculator is still useful when you need a non-standard engagement percentage (like 60% for aluminum), when you are working with fine-pitch threads that are not in common sets, or when you need to cross-reference what size a drill actually is.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Tips for Tapping</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      Always use cutting fluid when hand tapping. Back the tap out a half turn for every full turn forward to break chips. For blind holes, use a bottoming tap after starting with a taper tap. Spiral flute taps pull chips upward and work well in blind holes. For CNC tapping, rigid tapping with a floating holder gives the best thread quality. And always chamfer the hole entry slightly, it helps the tap start straight and prevents the first thread from tearing.
+    </p>
+  </div>
+
+  <footer>
+    <p>Tap drill = Major diameter &minus; Pitch (metric) or Major diameter &minus; 1/TPI (imperial). Thread engagement adjusted from 75% standard. Always verify with manufacturer specs.</p>
+  </footer>
+</div>
+
+<script>
+// Metric threads: [name, major_mm, pitch_mm]
+const metricThreads = [
+  ['M1.6', 1.6, 0.35], ['M2', 2, 0.4], ['M2.5', 2.5, 0.45],
+  ['M3', 3, 0.5], ['M3.5', 3.5, 0.6], ['M4', 4, 0.7],
+  ['M5', 5, 0.8], ['M6', 6, 1.0], ['M7', 7, 1.0],
+  ['M8', 8, 1.25], ['M8x1', 8, 1.0],
+  ['M10', 10, 1.5], ['M10x1.25', 10, 1.25], ['M10x1', 10, 1.0],
+  ['M12', 12, 1.75], ['M12x1.5', 12, 1.5], ['M12x1.25', 12, 1.25],
+  ['M14', 14, 2.0], ['M14x1.5', 14, 1.5],
+  ['M16', 16, 2.0], ['M16x1.5', 16, 1.5],
+  ['M18', 18, 2.5], ['M18x1.5', 18, 1.5],
+  ['M20', 20, 2.5], ['M20x1.5', 20, 1.5],
+  ['M22', 22, 2.5], ['M22x1.5', 22, 1.5],
+  ['M24', 24, 3.0], ['M24x2', 24, 2.0],
+  ['M27', 27, 3.0], ['M27x2', 27, 2.0],
+  ['M30', 30, 3.5], ['M30x2', 30, 2.0],
+  ['M33', 33, 3.5], ['M36', 36, 4.0],
+];
+
+// Imperial threads: [name, major_in, tpi]
+const imperialThreads = [
+  ['#0-80 UNF', 0.0600, 80], ['#1-64 UNC', 0.0730, 64], ['#1-72 UNF', 0.0730, 72],
+  ['#2-56 UNC', 0.0860, 56], ['#2-64 UNF', 0.0860, 64],
+  ['#3-48 UNC', 0.0990, 48], ['#3-56 UNF', 0.0990, 56],
+  ['#4-40 UNC', 0.1120, 40], ['#4-48 UNF', 0.1120, 48],
+  ['#5-40 UNC', 0.1250, 40], ['#5-44 UNF', 0.1250, 44],
+  ['#6-32 UNC', 0.1380, 32], ['#6-40 UNF', 0.1380, 40],
+  ['#8-32 UNC', 0.1640, 32], ['#8-36 UNF', 0.1640, 36],
+  ['#10-24 UNC', 0.1900, 24], ['#10-32 UNF', 0.1900, 32],
+  ['#12-24 UNC', 0.2160, 24], ['#12-28 UNF', 0.2160, 28],
+  ['1/4-20 UNC', 0.2500, 20], ['1/4-28 UNF', 0.2500, 28],
+  ['5/16-18 UNC', 0.3125, 18], ['5/16-24 UNF', 0.3125, 24],
+  ['3/8-16 UNC', 0.3750, 16], ['3/8-24 UNF', 0.3750, 24],
+  ['7/16-14 UNC', 0.4375, 14], ['7/16-20 UNF', 0.4375, 20],
+  ['1/2-13 UNC', 0.5000, 13], ['1/2-20 UNF', 0.5000, 20],
+  ['9/16-12 UNC', 0.5625, 12], ['9/16-18 UNF', 0.5625, 18],
+  ['5/8-11 UNC', 0.6250, 11], ['5/8-18 UNF', 0.6250, 18],
+  ['3/4-10 UNC', 0.7500, 10], ['3/4-16 UNF', 0.7500, 16],
+  ['7/8-9 UNC', 0.8750, 9], ['7/8-14 UNF', 0.8750, 14],
+  ['1-8 UNC', 1.0000, 8], ['1-12 UNF', 1.0000, 12],
+  ['1-1/8-7 UNC', 1.1250, 7], ['1-1/4-7 UNC', 1.2500, 7],
+];
+
+// Standard metric drills (mm)
+const stdMetricDrills = [
+  0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9,
+  2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3.0, 3.1, 3.2, 3.3, 3.4, 3.5,
+  3.6, 3.7, 3.8, 3.9, 4.0, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 5.0,
+  5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 6.0, 6.1, 6.2, 6.3, 6.4, 6.5,
+  6.6, 6.7, 6.8, 6.9, 7.0, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8.0,
+  8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 9.0, 9.1, 9.2, 9.3, 9.4, 9.5,
+  9.6, 9.7, 9.8, 9.9, 10.0, 10.2, 10.5, 10.8, 11.0, 11.5, 12.0, 12.5, 13.0,
+  13.5, 14.0, 14.5, 15.0, 15.5, 16.0, 16.5, 17.0, 17.5, 18.0, 18.5, 19.0,
+  19.5, 20.0, 20.5, 21.0, 21.5, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0,
+  29.0, 30.0, 31.0, 32.0, 33.0, 34.0, 35.0
+];
+
+// Standard imperial drills (inches) - number, letter, and fractional
+const stdImperialDrills = [
+  {name:'#80', d:0.0135}, {name:'#79', d:0.0145}, {name:'#78', d:0.0160},
+  {name:'#77', d:0.0180}, {name:'#76', d:0.0200}, {name:'#75', d:0.0210},
+  {name:'#74', d:0.0225}, {name:'#73', d:0.0240}, {name:'#72', d:0.0250},
+  {name:'#71', d:0.0260}, {name:'#70', d:0.0280}, {name:'#69', d:0.0292},
+  {name:'#68', d:0.0310}, {name:'#67', d:0.0320}, {name:'#66', d:0.0330},
+  {name:'#65', d:0.0350}, {name:'#64', d:0.0360}, {name:'#63', d:0.0370},
+  {name:'#62', d:0.0380}, {name:'#61', d:0.0390}, {name:'#60', d:0.0400},
+  {name:'#59', d:0.0410}, {name:'#58', d:0.0420}, {name:'#57', d:0.0430},
+  {name:'#56', d:0.0465}, {name:'#55', d:0.0520}, {name:'#54', d:0.0550},
+  {name:'#53', d:0.0595}, {name:'#52', d:0.0635}, {name:'#51', d:0.0670},
+  {name:'#50', d:0.0700}, {name:'#49', d:0.0730}, {name:'#48', d:0.0760},
+  {name:'#47', d:0.0785}, {name:'#46', d:0.0810}, {name:'#45', d:0.0820},
+  {name:'#44', d:0.0860}, {name:'#43', d:0.0890}, {name:'#42', d:0.0935},
+  {name:'#41', d:0.0960}, {name:'#40', d:0.0980}, {name:'#39', d:0.0995},
+  {name:'#38', d:0.1015}, {name:'#37', d:0.1040}, {name:'#36', d:0.1065},
+  {name:'#35', d:0.1100}, {name:'#34', d:0.1110}, {name:'#33', d:0.1130},
+  {name:'#32', d:0.1160}, {name:'#31', d:0.1200}, {name:'#30', d:0.1285},
+  {name:'#29', d:0.1360}, {name:'#28', d:0.1405}, {name:'#27', d:0.1440},
+  {name:'#26', d:0.1470}, {name:'#25', d:0.1495}, {name:'#24', d:0.1520},
+  {name:'#23', d:0.1540}, {name:'#22', d:0.1570}, {name:'#21', d:0.1590},
+  {name:'#20', d:0.1610}, {name:'#19', d:0.1660}, {name:'#18', d:0.1695},
+  {name:'#17', d:0.1730}, {name:'#16', d:0.1770}, {name:'#15', d:0.1800},
+  {name:'#14', d:0.1820}, {name:'#13', d:0.1850}, {name:'#12', d:0.1890},
+  {name:'#11', d:0.1910}, {name:'#10', d:0.1935}, {name:'#9', d:0.1960},
+  {name:'#8', d:0.1990}, {name:'#7', d:0.2010}, {name:'#6', d:0.2040},
+  {name:'#5', d:0.2055}, {name:'#4', d:0.2090}, {name:'#3', d:0.2130},
+  {name:'#2', d:0.2210}, {name:'#1', d:0.2280},
+  {name:'A', d:0.2340}, {name:'B', d:0.2380}, {name:'C', d:0.2420},
+  {name:'D', d:0.2460}, {name:'E', d:0.2500}, {name:'F', d:0.2570},
+  {name:'G', d:0.2610}, {name:'H', d:0.2660}, {name:'I', d:0.2720},
+  {name:'J', d:0.2770}, {name:'K', d:0.2810}, {name:'L', d:0.2900},
+  {name:'M', d:0.2950}, {name:'N', d:0.3020}, {name:'O', d:0.3160},
+  {name:'P', d:0.3230}, {name:'Q', d:0.3320}, {name:'R', d:0.3390},
+  {name:'S', d:0.3480}, {name:'T', d:0.3580}, {name:'U', d:0.3680},
+  {name:'V', d:0.3770}, {name:'W', d:0.3860}, {name:'X', d:0.3970},
+  {name:'Y', d:0.4040}, {name:'Z', d:0.4130},
+  {name:'17/64"', d:0.2656}, {name:'9/32"', d:0.2812},
+  {name:'19/64"', d:0.2969}, {name:'5/16"', d:0.3125},
+  {name:'21/64"', d:0.3281}, {name:'11/32"', d:0.3438},
+  {name:'23/64"', d:0.3594}, {name:'3/8"', d:0.3750},
+  {name:'25/64"', d:0.3906}, {name:'13/32"', d:0.4062},
+  {name:'27/64"', d:0.4219}, {name:'7/16"', d:0.4375},
+  {name:'29/64"', d:0.4531}, {name:'15/32"', d:0.4688},
+  {name:'31/64"', d:0.4844}, {name:'1/2"', d:0.5000},
+  {name:'33/64"', d:0.5156}, {name:'17/32"', d:0.5312},
+  {name:'35/64"', d:0.5469}, {name:'9/16"', d:0.5625},
+  {name:'37/64"', d:0.5781}, {name:'19/32"', d:0.5938},
+  {name:'39/64"', d:0.6094}, {name:'5/8"', d:0.6250},
+  {name:'41/64"', d:0.6406}, {name:'21/32"', d:0.6562},
+  {name:'43/64"', d:0.6719}, {name:'11/16"', d:0.6875},
+  {name:'45/64"', d:0.7031}, {name:'23/32"', d:0.7188},
+  {name:'47/64"', d:0.7344}, {name:'3/4"', d:0.7500},
+  {name:'49/64"', d:0.7656}, {name:'25/32"', d:0.7812},
+  {name:'51/64"', d:0.7969}, {name:'13/16"', d:0.8125},
+  {name:'53/64"', d:0.8281}, {name:'27/32"', d:0.8438},
+  {name:'55/64"', d:0.8594}, {name:'7/8"', d:0.8750},
+  {name:'57/64"', d:0.8906}, {name:'29/32"', d:0.9062},
+  {name:'59/64"', d:0.9219}, {name:'15/16"', d:0.9375},
+  {name:'61/64"', d:0.9531}, {name:'31/32"', d:0.9688},
+  {name:'63/64"', d:0.9844}, {name:'1"', d:1.0000},
+  {name:'1-1/64"', d:1.0156}, {name:'1-1/32"', d:1.0312},
+  {name:'1-3/64"', d:1.0469}, {name:'1-1/16"', d:1.0625},
+  {name:'1-5/64"', d:1.0781}, {name:'1-3/32"', d:1.0938},
+  {name:'1-7/64"', d:1.1094}, {name:'1-1/8"', d:1.1250},
+];
+
+function nearestMetricDrill(mm) {
+  let best = stdMetricDrills[0], bestDiff = Math.abs(mm - best);
+  for (const d of stdMetricDrills) {
+    const diff = Math.abs(mm - d);
+    if (diff < bestDiff) { best = d; bestDiff = diff; }
+  }
+  return best;
+}
+
+function nearestImperialDrill(inches) {
+  let best = stdImperialDrills[0], bestDiff = Math.abs(inches - best.d);
+  for (const d of stdImperialDrills) {
+    const diff = Math.abs(inches - d.d);
+    if (diff < bestDiff) { best = d; bestDiff = diff; }
+  }
+  return best;
+}
+
+const $ = id => document.getElementById(id);
+let unitSystem = 'metric';
+
+// Populate selects
+function populateSelects() {
+  let mHtml = '';
+  metricThreads.forEach((t, i) => {
+    const sel = i === 3 ? ' selected' : '';
+    mHtml += `<option value="${i}"${sel}>${t[0]} (${t[2]}mm pitch)</option>`;
+  });
+  $('metricThread').innerHTML = mHtml;
+
+  let iHtml = '';
+  imperialThreads.forEach((t, i) => {
+    const sel = i === 19 ? ' selected' : '';
+    iHtml += `<option value="${i}"${sel}>${t[0]}</option>`;
+  });
+  $('imperialThread').innerHTML = iHtml;
+}
+
+// Tap drill formula: drill = major - pitch (for 75%)
+// General: drill = major - (pitch * (threadPct / 76.98))
+// More accurate: drill = major - ((0.9743 * pitch * threadPct) / 100) for metric
+// Simplified standard: drill = D - P for 75%, adjust for other %
+function calcTapDrill(major, pitch, pct) {
+  // Using the standard formula:
+  // For metric: Drill = Major - (Pitch * (pct/76.98))
+  // For imperial: Drill = Major - (1/TPI * (pct/76.98))
+  return major - (pitch * (pct / 76.98));
+}
+
+function calc() {
+  const pct = parseFloat($('threadPct').value) || 75;
+
+  if (unitSystem === 'metric') {
+    const idx = parseInt($('metricThread').value);
+    const t = metricThreads[idx];
+    const major_mm = t[1];
+    const pitch_mm = t[2];
+    const drill_mm = calcTapDrill(major_mm, pitch_mm, pct);
+    const minor_mm = major_mm - (1.0825 * pitch_mm);
+    const nearest = nearestMetricDrill(drill_mm);
+
+    $('resDrill').textContent = drill_mm.toFixed(2) + ' mm';
+    $('resDrillAlt').textContent = (drill_mm / 25.4).toFixed(4) + '"';
+    $('resStandard').textContent = nearest.toFixed(1) + ' mm';
+    $('resStandardAlt').textContent = (nearest / 25.4).toFixed(4) + '"';
+    $('resMajor').textContent = major_mm.toFixed(2) + ' mm';
+    $('resMajorAlt').textContent = (major_mm / 25.4).toFixed(4) + '"';
+    $('resMinor').textContent = minor_mm.toFixed(2) + ' mm';
+    $('resMinorAlt').textContent = (minor_mm / 25.4).toFixed(4) + '"';
+  } else {
+    const idx = parseInt($('imperialThread').value);
+    const t = imperialThreads[idx];
+    const major_in = t[1];
+    const tpi = t[2];
+    const pitch_in = 1 / tpi;
+    const drill_in = calcTapDrill(major_in, pitch_in, pct);
+    const minor_in = major_in - (1.0825 * pitch_in);
+    const nearest = nearestImperialDrill(drill_in);
+
+    $('resDrill').textContent = drill_in.toFixed(4) + '"';
+    $('resDrillAlt').textContent = (drill_in * 25.4).toFixed(2) + ' mm';
+    $('resStandard').textContent = nearest.name;
+    $('resStandardAlt').textContent = nearest.d.toFixed(4) + '" (' + (nearest.d * 25.4).toFixed(2) + ' mm)';
+    $('resMajor').textContent = major_in.toFixed(4) + '"';
+    $('resMajorAlt').textContent = (major_in * 25.4).toFixed(2) + ' mm';
+    $('resMinor').textContent = minor_in.toFixed(4) + '"';
+    $('resMinorAlt').textContent = (minor_in * 25.4).toFixed(2) + ' mm';
+  }
+
+  const noteText = pct === 75
+    ? '75% thread engagement is the industry standard. Increasing beyond 83% adds minimal strength but significantly increases tapping difficulty and tap breakage risk.'
+    : `Using ${pct}% thread engagement. The standard is 75%. Higher values increase tapping difficulty. Values above 83% are generally not recommended.`;
+  $('noteBox').textContent = noteText;
+  $('noteBox').style.display = '';
+
+  buildChart();
+}
+
+function buildChart() {
+  const pct = parseFloat($('threadPct').value) || 75;
+  const search = $('chartSearch').value.toLowerCase().trim();
+  let selectedIdx;
+
+  if (unitSystem === 'metric') {
+    selectedIdx = parseInt($('metricThread').value);
+    $('chartTitle').textContent = 'Metric Tap Drill Chart';
+    let html = '';
+    metricThreads.forEach((t, i) => {
+      const name = t[0], major = t[1], pitch = t[2];
+      if (search && !name.toLowerCase().includes(search)) return;
+      const drill = calcTapDrill(major, pitch, pct);
+      const nearest = nearestMetricDrill(drill);
+      const cls = i === selectedIdx ? ' class="active-row"' : '';
+      html += `<tr${cls}>
+        <td><strong>${name}</strong></td>
+        <td>${pitch} mm</td>
+        <td>${drill.toFixed(2)} mm</td>
+        <td>${(drill / 25.4).toFixed(4)}"</td>
+        <td>${nearest.toFixed(1)} mm</td>
+      </tr>`;
+    });
+    $('chartBody').innerHTML = html;
+  } else {
+    selectedIdx = parseInt($('imperialThread').value);
+    $('chartTitle').textContent = 'Imperial Tap Drill Chart (UNC/UNF)';
+    let html = '';
+    imperialThreads.forEach((t, i) => {
+      const name = t[0], major = t[1], tpi = t[2];
+      if (search && !name.toLowerCase().includes(search)) return;
+      const drill = calcTapDrill(major, 1/tpi, pct);
+      const nearest = nearestImperialDrill(drill);
+      const cls = i === selectedIdx ? ' class="active-row"' : '';
+      html += `<tr${cls}>
+        <td><strong>${name}</strong></td>
+        <td>${tpi} TPI</td>
+        <td>${drill.toFixed(4)}"</td>
+        <td>${(drill * 25.4).toFixed(2)} mm</td>
+        <td>${nearest.name} (${nearest.d.toFixed(4)}")</td>
+      </tr>`;
+    });
+    $('chartBody').innerHTML = html;
+  }
+}
+
+// Tab switching
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  t.classList.add('active');
+  unitSystem = t.dataset.unit;
+  $('metricThreadRow').style.display = unitSystem === 'metric' ? '' : 'none';
+  $('imperialThreadRow').style.display = unitSystem === 'imperial' ? '' : 'none';
+  $('chartSearch').value = '';
+  calc();
+}));
+
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calc));
+$('chartSearch').addEventListener('input', buildChart);
+
+populateSelects();
+calc();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

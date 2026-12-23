@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heat Transfer Calculator | Conduction, Convection & Radiation</title>
+<meta name="description" content="Calculate heat transfer rate for conduction, convection, and radiation. Multi-layer conduction, convection coefficients, and emissivity presets for engineering analysis.">
+<meta property="og:title" content="Heat Transfer Calculator">
+<meta property="og:description" content="Free heat transfer calculator for conduction, convection, and radiation. R-value, thermal resistance, and heat flux calculations.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .tab-row { display:flex; gap:4px; margin-bottom:16px; }
+  .tab-btn { flex:1; padding:10px; border:1px solid var(--border); background:var(--section-bg); color:var(--text); border-radius:8px; cursor:pointer; font-size:0.85rem; font-weight:600; text-align:center; font-family:inherit; }
+  .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .layer-row { display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px; margin-bottom:8px; align-items:end; }
+  .layer-row label { font-size:0.78rem; }
+  .mode-section { display:none; }
+  .mode-section.active { display:block; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  .seo-content table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.85rem; }
+  .seo-content th, .seo-content td { padding:8px 12px; border:1px solid var(--border); text-align:left; }
+  .seo-content th { background:var(--section-bg); font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Heat Transfer Calculator</h1>
+    <p>Conduction, convection, and radiation heat transfer analysis.</p>
+  </header>
+
+  <div class="card">
+    <h2>Heat Transfer Mode</h2>
+    <div class="tab-row">
+      <button class="tab-btn active" id="tabCond" onclick="setMode('cond')">Conduction</button>
+      <button class="tab-btn" id="tabConv" onclick="setMode('conv')">Convection</button>
+      <button class="tab-btn" id="tabRad" onclick="setMode('rad')">Radiation</button>
+    </div>
+
+    <!-- CONDUCTION -->
+    <div class="mode-section active" id="secCond">
+      <div class="row">
+        <div><label>Number of Layers</label>
+          <select id="numLayers" onchange="updateLayers()">
+            <option value="1" selected>1 Layer</option>
+            <option value="2">2 Layers (Series)</option>
+            <option value="3">3 Layers (Series)</option>
+          </select>
+        </div>
+        <div><label>Area (m²)</label><input type="number" id="condArea" value="1" step="0.1" min="0.01"></div>
+      </div>
+      <div id="layerInputs">
+        <div class="layer-row" id="layer1">
+          <div><label>Layer 1 Material</label>
+            <select onchange="setK(this, 'k1')">
+              <option value="50">Carbon Steel (50 W/m·K)</option>
+              <option value="205">Aluminum (205 W/m·K)</option>
+              <option value="385">Copper (385 W/m·K)</option>
+              <option value="16">Stainless Steel (16 W/m·K)</option>
+              <option value="0.17">Wood (0.17 W/m·K)</option>
+              <option value="0.04">Insulation / Fiberglass (0.04 W/m·K)</option>
+              <option value="1.0">Concrete (1.0 W/m·K)</option>
+              <option value="0.6">Glass (0.6 W/m·K)</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div><label>k (W/m·K)</label><input type="number" id="k1" value="50" step="0.01" min="0.001"></div>
+          <div><label>Thickness (mm)</label><input type="number" id="t1" value="10" step="0.5" min="0.1"></div>
+        </div>
+        <div class="layer-row" id="layer2" style="display:none;">
+          <div><label>Layer 2 Material</label>
+            <select onchange="setK(this, 'k2')">
+              <option value="50">Carbon Steel</option>
+              <option value="205">Aluminum</option>
+              <option value="385">Copper</option>
+              <option value="16">Stainless Steel</option>
+              <option value="0.17">Wood</option>
+              <option value="0.04" selected>Insulation (0.04 W/m·K)</option>
+              <option value="1.0">Concrete</option>
+              <option value="0.6">Glass</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div><label>k (W/m·K)</label><input type="number" id="k2" value="0.04" step="0.01" min="0.001"></div>
+          <div><label>Thickness (mm)</label><input type="number" id="t2" value="50" step="0.5" min="0.1"></div>
+        </div>
+        <div class="layer-row" id="layer3" style="display:none;">
+          <div><label>Layer 3 Material</label>
+            <select onchange="setK(this, 'k3')">
+              <option value="50">Carbon Steel</option>
+              <option value="205" selected>Aluminum</option>
+              <option value="385">Copper</option>
+              <option value="16">Stainless Steel</option>
+              <option value="0.17">Wood</option>
+              <option value="0.04">Insulation</option>
+              <option value="1.0">Concrete</option>
+              <option value="0.6">Glass</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div><label>k (W/m·K)</label><input type="number" id="k3" value="205" step="0.01" min="0.001"></div>
+          <div><label>Thickness (mm)</label><input type="number" id="t3" value="3" step="0.5" min="0.1"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>Hot Side Temperature (°C)</label><input type="number" id="condT1" value="200" step="1"></div>
+        <div><label>Cold Side Temperature (°C)</label><input type="number" id="condT2" value="25" step="1"></div>
+      </div>
+    </div>
+
+    <!-- CONVECTION -->
+    <div class="mode-section" id="secConv">
+      <div class="row">
+        <div><label>Convection Type</label>
+          <select id="convType" onchange="setH()">
+            <option value="10">Natural Air (5-25 W/m²·K) → 10</option>
+            <option value="50">Forced Air (25-250 W/m²·K) → 50</option>
+            <option value="500">Water, Low Flow (100-1000 W/m²·K) → 500</option>
+            <option value="5000">Water, High Flow (1000-20000 W/m²·K) → 5000</option>
+            <option value="10000">Boiling Water (~10000 W/m²·K)</option>
+            <option value="25000">Condensing Steam (~25000 W/m²·K)</option>
+            <option value="custom">Custom h value</option>
+          </select>
+        </div>
+        <div><label>h (W/m²·K)</label><input type="number" id="convH" value="10" step="0.1" min="0.1"></div>
+      </div>
+      <div class="row">
+        <div><label>Surface Area (m²)</label><input type="number" id="convArea" value="1" step="0.1" min="0.01"></div>
+        <div>&nbsp;</div>
+      </div>
+      <div class="row">
+        <div><label>Surface Temperature (°C)</label><input type="number" id="convTs" value="150" step="1"></div>
+        <div><label>Fluid Temperature (°C)</label><input type="number" id="convTf" value="25" step="1"></div>
+      </div>
+    </div>
+
+    <!-- RADIATION -->
+    <div class="mode-section" id="secRad">
+      <div class="row">
+        <div><label>Surface Type</label>
+          <select id="radSurface" onchange="setEmissivity()">
+            <option value="0.05">Polished Metal (ε ≈ 0.05)</option>
+            <option value="0.3">Oxidized Metal (ε ≈ 0.3)</option>
+            <option value="0.6">Rough/Machined Metal (ε ≈ 0.6)</option>
+            <option value="0.9" selected>Painted / Non-metallic (ε ≈ 0.9)</option>
+            <option value="0.95">Matte Black Paint (ε ≈ 0.95)</option>
+            <option value="1.0">Black Body (ε = 1.0)</option>
+            <option value="custom">Custom Emissivity</option>
+          </select>
+        </div>
+        <div><label>Emissivity (ε)</label><input type="number" id="radEps" value="0.9" step="0.01" min="0.01" max="1.0"></div>
+      </div>
+      <div class="row">
+        <div><label>Surface Area (m²)</label><input type="number" id="radArea" value="1" step="0.1" min="0.01"></div>
+        <div>&nbsp;</div>
+      </div>
+      <div class="row">
+        <div><label>Surface Temperature (°C)</label><input type="number" id="radT1" value="500" step="1"></div>
+        <div><label>Surrounding Temperature (°C)</label><input type="number" id="radT2" value="25" step="1"></div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate Heat Transfer</button>
+
+    <div id="results" style="display:none;">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rQw">-</div><div class="lbl">Heat Transfer (W)</div></div>
+        <div class="result-item"><div class="val" id="rQbtu">-</div><div class="lbl">Heat Transfer (BTU/hr)</div></div>
+        <div class="result-item"><div class="val" id="rFlux">-</div><div class="lbl">Heat Flux (W/m²)</div></div>
+        <div class="result-item"><div class="val" id="rRtot">-</div><div class="lbl" id="rRlbl">Total R-value (m²·K/W)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Heat Transfer Modes</h2>
+    <p>Heat transfer occurs through three fundamental mechanisms: conduction, convection, and radiation. Most real-world engineering problems involve a combination of all three, but isolating each mode allows engineers to analyze and optimize thermal systems. This calculator handles each mode independently, providing the heat transfer rate in both watts and BTU/hr.</p>
+
+    <h3>Conduction: Heat Through Solids</h3>
+    <p>Conduction is heat transfer through a solid material due to molecular vibration and free electron movement. It is governed by Fourier's Law: <strong>Q = kA(T₁ - T₂)/L</strong>, where k is the thermal conductivity of the material, A is the cross-sectional area, T₁ and T₂ are the temperatures on each side, and L is the material thickness. For multi-layer walls (such as insulated pipes or building walls), the total thermal resistance is the sum of each layer's resistance: R<sub>total</sub> = R₁ + R₂ + R₃ = L₁/k₁ + L₂/k₂ + L₃/k₃. The heat transfer rate through the composite wall is then Q = A × ΔT / R<sub>total</sub>.</p>
+
+    <h3>Convection: Heat Between Surfaces and Fluids</h3>
+    <p>Convection is heat transfer between a solid surface and a moving fluid, described by Newton's Law of Cooling: <strong>Q = hA(T<sub>s</sub> - T<sub>f</sub>)</strong>. The convection coefficient h depends on fluid properties, flow velocity, surface geometry, and whether the convection is natural (buoyancy-driven) or forced (fan or pump-driven). Natural convection in air produces h values of 5-25 W/m²·K, while forced water convection can reach 1,000-20,000 W/m²·K. Phase change processes like boiling and condensation produce even higher h values.</p>
+
+    <h3>Radiation: Heat Through Electromagnetic Waves</h3>
+    <p>All surfaces above absolute zero emit thermal radiation. The net heat exchange between a surface and its surroundings follows the Stefan-Boltzmann Law: <strong>Q = εσA(T₁⁴ - T₂⁴)</strong>, where ε is the surface emissivity (0 to 1), σ is the Stefan-Boltzmann constant (5.67 × 10⁻⁸ W/m²·K⁴), and temperatures must be in absolute units (Kelvin). Radiation becomes the dominant heat transfer mode at high temperatures and in vacuum conditions (such as space applications).</p>
+
+    <h3>R-Value and Thermal Resistance</h3>
+    <p>The R-value (thermal resistance) is used extensively in building design and insulation engineering. It represents how well a material resists heat flow — higher R-value means better insulation. The R-value is simply L/k for conduction, 1/h for convection, and the total thermal resistance of a wall assembly is the sum of all individual resistances in series. Building codes specify minimum R-values for walls, roofs, and floors based on climate zone.</p>
+
+    <h3>Common Thermal Conductivity Values</h3>
+    <table>
+      <tr><th>Material</th><th>k (W/m·K)</th><th>Category</th></tr>
+      <tr><td>Copper</td><td>385</td><td>Excellent conductor</td></tr>
+      <tr><td>Aluminum</td><td>205</td><td>Good conductor</td></tr>
+      <tr><td>Carbon Steel</td><td>50</td><td>Moderate conductor</td></tr>
+      <tr><td>Stainless Steel</td><td>16</td><td>Poor metal conductor</td></tr>
+      <tr><td>Concrete</td><td>1.0</td><td>Moderate insulator</td></tr>
+      <tr><td>Glass</td><td>0.6</td><td>Moderate insulator</td></tr>
+      <tr><td>Wood</td><td>0.17</td><td>Good insulator</td></tr>
+      <tr><td>Fiberglass Insulation</td><td>0.04</td><td>Excellent insulator</td></tr>
+      <tr><td>Aerogel</td><td>0.013</td><td>Superinsulator</td></tr>
+    </table>
+
+    <h3>Insulation Thickness Optimization</h3>
+    <p>Adding insulation reduces heat loss but increases material cost. The economic thickness of insulation is the point where the marginal cost of adding more insulation equals the marginal savings in energy cost. For industrial pipe insulation, common thicknesses range from 1" for small, low-temperature pipes to 4"+ for large, high-temperature steam lines. The first inch of insulation typically reduces heat loss by 90% for bare metal pipes, making it the most cost-effective improvement.</p>
+  </div>
+
+  <footer>
+    <p>Engineering Calculator Suite &mdash; Free tools for mechanical, structural, and manufacturing engineers.</p>
+  </footer>
+</div>
+
+<script>
+let currentMode = 'cond';
+
+function setMode(m) {
+  currentMode = m;
+  document.getElementById('tabCond').classList.toggle('active', m === 'cond');
+  document.getElementById('tabConv').classList.toggle('active', m === 'conv');
+  document.getElementById('tabRad').classList.toggle('active', m === 'rad');
+  document.getElementById('secCond').classList.toggle('active', m === 'cond');
+  document.getElementById('secConv').classList.toggle('active', m === 'conv');
+  document.getElementById('secRad').classList.toggle('active', m === 'rad');
+  document.getElementById('results').style.display = 'none';
+}
+
+function updateLayers() {
+  const n = parseInt(document.getElementById('numLayers').value);
+  document.getElementById('layer2').style.display = n >= 2 ? 'grid' : 'none';
+  document.getElementById('layer3').style.display = n >= 3 ? 'grid' : 'none';
+}
+
+function setK(sel, inputId) {
+  if (sel.value !== 'custom') document.getElementById(inputId).value = sel.value;
+}
+
+function setH() {
+  const val = document.getElementById('convType').value;
+  if (val !== 'custom') document.getElementById('convH').value = val;
+}
+
+function setEmissivity() {
+  const val = document.getElementById('radSurface').value;
+  if (val !== 'custom') document.getElementById('radEps').value = val;
+}
+
+function calculate() {
+  let Q, A, flux, Rtot;
+  const sigma = 5.670374419e-8; // Stefan-Boltzmann constant
+
+  if (currentMode === 'cond') {
+    A = parseFloat(document.getElementById('condArea').value);
+    const T1 = parseFloat(document.getElementById('condT1').value);
+    const T2 = parseFloat(document.getElementById('condT2').value);
+    const n = parseInt(document.getElementById('numLayers').value);
+    const dT = Math.abs(T1 - T2);
+
+    Rtot = 0;
+    for (let i = 1; i <= n; i++) {
+      const k = parseFloat(document.getElementById('k' + i).value);
+      const t_mm = parseFloat(document.getElementById('t' + i).value);
+      const t_m = t_mm / 1000;
+      Rtot += t_m / k;
+    }
+    Q = A * dT / Rtot;
+    flux = Q / A;
+    document.getElementById('rRlbl').textContent = 'Total R-value (m²·K/W)';
+    document.getElementById('rRtot').textContent = Rtot.toFixed(4);
+  } else if (currentMode === 'conv') {
+    const h = parseFloat(document.getElementById('convH').value);
+    A = parseFloat(document.getElementById('convArea').value);
+    const Ts = parseFloat(document.getElementById('convTs').value);
+    const Tf = parseFloat(document.getElementById('convTf').value);
+    const dT = Math.abs(Ts - Tf);
+
+    Q = h * A * dT;
+    flux = Q / A;
+    Rtot = 1 / h;
+    document.getElementById('rRlbl').textContent = 'Convective R (m²·K/W)';
+    document.getElementById('rRtot').textContent = Rtot.toFixed(4);
+  } else {
+    const eps = parseFloat(document.getElementById('radEps').value);
+    A = parseFloat(document.getElementById('radArea').value);
+    const T1c = parseFloat(document.getElementById('radT1').value);
+    const T2c = parseFloat(document.getElementById('radT2').value);
+    const T1k = T1c + 273.15;
+    const T2k = T2c + 273.15;
+
+    Q = eps * sigma * A * (Math.pow(T1k, 4) - Math.pow(T2k, 4));
+    flux = Q / A;
+    // Equivalent radiation h
+    const hRad = Q / (A * Math.abs(T1c - T2c));
+    document.getElementById('rRlbl').textContent = 'Equiv. h_rad (W/m²·K)';
+    document.getElementById('rRtot').textContent = hRad.toFixed(1);
+  }
+
+  const Qbtu = Q * 3.41214;
+  document.getElementById('rQw').textContent = Q < 1e6 ? Q.toFixed(1) : Q.toExponential(2);
+  document.getElementById('rQbtu').textContent = Qbtu < 1e6 ? Qbtu.toFixed(1) : Qbtu.toExponential(2);
+  document.getElementById('rFlux').textContent = flux < 1e6 ? flux.toFixed(1) : flux.toExponential(2);
+  document.getElementById('results').style.display = 'block';
+}
+</script>
+</body>
+</html>

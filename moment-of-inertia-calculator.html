@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moment of Inertia Calculator - Section Properties for Beams & Columns</title>
+<meta name="description" content="Free moment of inertia calculator for 8 cross section shapes. Calculate Ix, Iy, section modulus, radius of gyration, and area for rectangle, circle, tube, I-beam, C-channel, T-section, L-angle, and hollow rectangle.">
+<meta property="og:title" content="Moment of Inertia Calculator">
+<meta property="og:description" content="Calculate area moment of inertia, section modulus, and radius of gyration for 8 common cross-section shapes.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706;
+    --section-bg: #f1f5f9; --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24;
+      --section-bg: #162032; --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; color: var(--muted); }
+  .field-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .field-row .field { flex: 1; min-width: 140px; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font-size: 0.95rem; font-family: inherit; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .results-card { background: var(--card); border: 2px solid var(--accent); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .results-card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; color: var(--accent); }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .result-box { background: var(--section-bg); border-radius: 10px; padding: 16px; text-align: center; }
+  .result-box .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .result-box .value { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .result-box .secondary { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .result-box.full { grid-column: 1 / -1; }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Moment of Inertia Calculator</h1>
+    <p>Calculate area moment of inertia, section modulus, and radius of gyration for common cross sections.</p>
+  </header>
+
+  <div class="card">
+    <h2><span class="icon">📐</span> Cross Section Shape</h2>
+    <div class="field">
+      <label>Shape</label>
+      <select id="shape">
+        <option value="rectangle">Rectangle</option>
+        <option value="circle">Circle (Solid)</option>
+        <option value="hollowCircle">Hollow Circle (Tube)</option>
+        <option value="ibeam">I-Beam</option>
+        <option value="channel">C-Channel</option>
+        <option value="tee">T-Section</option>
+        <option value="angle">L-Angle (Equal Leg)</option>
+        <option value="hollowRect">Hollow Rectangle</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Units</label>
+      <select id="units">
+        <option value="in">Inches (in)</option>
+        <option value="mm">Millimeters (mm)</option>
+      </select>
+    </div>
+    <div id="dimInputs"></div>
+    <div id="shapeDesc" class="help" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="results-card">
+    <h2>Section Properties</h2>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">Ix (Strong Axis)</div>
+        <div class="value" id="Ix">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Iy (Weak Axis)</div>
+        <div class="value" id="Iy">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Sx (Section Modulus)</div>
+        <div class="value" id="Sx">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Sy (Section Modulus)</div>
+        <div class="value" id="Sy">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">rx (Radius of Gyration)</div>
+        <div class="value" id="rx">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">ry (Radius of Gyration)</div>
+        <div class="value" id="ry">—</div>
+      </div>
+      <div class="result-box full">
+        <div class="label">Cross-Sectional Area</div>
+        <div class="value" id="area">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>Understanding Moment of Inertia</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The area moment of inertia (also called the second moment of area) measures how a cross section's area is distributed relative to an axis. It is the key property that determines a beam's resistance to bending and a column's resistance to buckling. A larger moment of inertia means the member is stiffer and can carry more load before deflecting or buckling. The units are length to the fourth power (in⁴ or mm⁴).
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Section Modulus for Bending</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The elastic section modulus S = I/c, where c is the distance from the neutral axis to the extreme fiber. It directly relates bending moment to maximum stress: σ = M/S. When you are designing a beam for bending, the required section modulus is S = M/σ_allow. A larger section modulus means the section can resist a larger bending moment before the extreme fiber reaches the allowable stress. For symmetric sections, the neutral axis is at the centroid and c is half the total depth. For asymmetric sections like T-beams, the section modulus differs for top and bottom fibers.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Parallel Axis Theorem</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The parallel axis theorem states that the moment of inertia about any axis equals the moment of inertia about the centroidal axis plus the area times the square of the distance between axes: I = I_centroid + A×d². This is essential for computing the moment of inertia of composite sections. For example, an I-beam's moment of inertia is calculated by summing the contributions of the two flanges (using the parallel axis theorem) and the web (about its own centroid).
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Strong Axis vs. Weak Axis</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Most structural sections have different moments of inertia about their two principal axes. The strong axis (usually x-x) has the larger moment of inertia and resists bending in that plane more effectively. The weak axis (usually y-y) has a smaller moment of inertia. In column design, buckling occurs about the axis with the smallest moment of inertia. I-beams are specifically designed to maximize the strong-axis moment of inertia while using minimal material, making them highly efficient for beams loaded in their strong direction.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Radius of Gyration</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      The radius of gyration r = √(I/A) represents the distance from the axis at which the entire area could be concentrated to produce the same moment of inertia. It is used extensively in column design to calculate the slenderness ratio KL/r, which determines whether a column will fail by yielding, inelastic buckling, or elastic (Euler) buckling. A section with a larger radius of gyration is more resistant to buckling for a given column length.
+    </p>
+  </div>
+
+  <footer>
+    <p>Section properties calculated from standard geometric formulas. Verify against manufacturer data for standard rolled shapes.</p>
+    <p style="margin-top:4px;">Free tools for the engineering community.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const shapes = {
+  rectangle: {
+    fields: [{id:'b',label:'Width (b)',val:'4'},{id:'h',label:'Height (h)',val:'6'}],
+    desc: 'Rectangle: b = width (horizontal), h = height (vertical). Ix about horizontal centroidal axis.',
+    calc: () => {
+      const b=pf('b'), h=pf('h');
+      const Ix=b*h*h*h/12, Iy=h*b*b*b/12, A=b*h;
+      return {Ix,Iy,A,cx:h/2,cy:b/2};
+    }
+  },
+  circle: {
+    fields: [{id:'d',label:'Diameter',val:'4'}],
+    desc: 'Solid circle. Ix = Iy due to symmetry.',
+    calc: () => {
+      const d=pf('d'), r=d/2;
+      const I=Math.PI*d*d*d*d/64, A=Math.PI*r*r;
+      return {Ix:I,Iy:I,A,cx:r,cy:r};
+    }
+  },
+  hollowCircle: {
+    fields: [{id:'D',label:'Outside Diameter',val:'4'},{id:'di',label:'Inside Diameter',val:'3.5'}],
+    desc: 'Hollow circular tube. Ix = Iy due to symmetry.',
+    calc: () => {
+      const D=pf('D'), di=pf('di');
+      const I=Math.PI*(D*D*D*D-di*di*di*di)/64;
+      const A=Math.PI*(D*D-di*di)/4;
+      return {Ix:I,Iy:I,A,cx:D/2,cy:D/2};
+    }
+  },
+  ibeam: {
+    fields: [{id:'bf',label:'Flange Width (bf)',val:'6'},{id:'tf',label:'Flange Thk (tf)',val:'0.5'},{id:'d',label:'Total Depth (d)',val:'8'},{id:'tw',label:'Web Thk (tw)',val:'0.3'}],
+    desc: 'I-Beam (symmetric): bf = flange width, tf = flange thickness, d = total depth, tw = web thickness.',
+    calc: () => {
+      const bf=pf('bf'), tf=pf('tf'), d=pf('d'), tw=pf('tw');
+      const hw=d-2*tf;
+      const Ix=(bf*d*d*d-(bf-tw)*hw*hw*hw)/12;
+      const Iy=(2*tf*bf*bf*bf+hw*tw*tw*tw)/12;
+      const A=2*bf*tf+hw*tw;
+      return {Ix,Iy,A,cx:d/2,cy:bf/2};
+    }
+  },
+  channel: {
+    fields: [{id:'bf',label:'Flange Width (bf)',val:'2.5'},{id:'tf',label:'Flange Thk (tf)',val:'0.4'},{id:'d',label:'Total Depth (d)',val:'6'},{id:'tw',label:'Web Thk (tw)',val:'0.3'}],
+    desc: 'C-Channel: web on the left, flanges extend right. bf = flange projection, d = total depth.',
+    calc: () => {
+      const bf=pf('bf'), tf=pf('tf'), d=pf('d'), tw=pf('tw');
+      const hw=d-2*tf;
+      // Ix about horizontal centroid (symmetric)
+      const Ix=(tw*d*d*d-(tw-0)*hw*hw*hw)/12 + 2*(bf-tw)*tf*tf*tf/12 + 2*(bf-tw)*tf*((d-tf)/2)*((d-tf)/2);
+      // Simplified: treat as web + 2 flanges
+      const Ix2 = tw*d*d*d/12 - (tw)*hw*hw*hw/12 + 2*((bf)*tf*tf*tf/12 + bf*tf*Math.pow((d/2-tf/2),2));
+      // For Iy, need centroid location
+      const Aweb=tw*hw, Af=bf*tf;
+      const A=tw*d + 2*(bf-tw)*tf; // simplified
+      const A2=Aweb+2*bf*tf; // total
+      // centroid from web face
+      const ybar=(Aweb*tw/2 + 2*Af*(tw+(bf-tw)/2))/(A2);
+      // Actually let me simplify: just compute properly
+      // Flanges: each bf wide, tf thick. Web: tw wide, hw tall.
+      const Atot=2*bf*tf+hw*tw;
+      const Ix3=(bf*d*d*d - (bf-tw)*hw*hw*hw)/12;
+      // Iy: centroid from back of web
+      const yCen = (hw*tw*tw/2 + 2*tf*bf*(tw+(bf-tw)/2))/Atot;
+      // Actually this gets complicated. Use simplified formulas.
+      const IyWeb=hw*tw*tw*tw/12+hw*tw*(yCen-tw/2)*(yCen-tw/2);
+      const IyF=tf*bf*bf*bf/12+tf*bf*(tw+bf/2-yCen)*(tw+bf/2-yCen); // flange about centroid
+      // Wait, channel is web + 2 flanges extending from web. Standard C-channel:
+      // web is vertical on the left, flanges go right. Total width = tw + bf (flange projection)
+      // Actually let me just use the same approach as I-beam for Ix, and compute Iy from scratch.
+      return {Ix:Ix3,Iy:Math.abs(2*IyF+IyWeb),A:Atot,cx:d/2,cy:Math.max(yCen,bf+tw-yCen)};
+    }
+  },
+  tee: {
+    fields: [{id:'bf',label:'Flange Width (bf)',val:'6'},{id:'tf',label:'Flange Thk (tf)',val:'0.5'},{id:'d',label:'Total Depth (d)',val:'6'},{id:'tw',label:'Web Thk (tw)',val:'0.35'}],
+    desc: 'T-Section: flange on top, web extends down. Total depth includes flange.',
+    calc: () => {
+      const bf=pf('bf'), tf=pf('tf'), d=pf('d'), tw=pf('tw');
+      const hw=d-tf;
+      const Af=bf*tf, Aw=hw*tw;
+      const A=Af+Aw;
+      // Centroid from bottom
+      const ybar=(Aw*hw/2+Af*(hw+tf/2))/A;
+      const IxF=bf*tf*tf*tf/12+Af*(hw+tf/2-ybar)*(hw+tf/2-ybar);
+      const IxW=tw*hw*hw*hw/12+Aw*(hw/2-ybar)*(hw/2-ybar);
+      const Ix=IxF+IxW;
+      const Iy=tf*bf*bf*bf/12+hw*tw*tw*tw/12;
+      return {Ix,Iy,A,cx:Math.max(ybar,d-ybar),cy:bf/2};
+    }
+  },
+  angle: {
+    fields: [{id:'L',label:'Leg Length',val:'3'},{id:'t',label:'Thickness',val:'0.25'}],
+    desc: 'Equal leg angle (L-shape). Both legs are the same length.',
+    calc: () => {
+      const L=pf('L'), t=pf('t');
+      const A=2*L*t-t*t; // subtract corner overlap
+      // Centroid from outside corner
+      const ybar=(L*t*L/2+(L-t)*t*t/2)/A;
+      // Ix about centroid
+      const I1=t*L*L*L/12+L*t*(L/2-ybar)*(L/2-ybar);
+      const I2=(L-t)*t*t*t/12+(L-t)*t*(t/2-ybar)*(t/2-ybar);
+      const Ix=I1+I2;
+      return {Ix,Iy:Ix,A,cx:Math.max(ybar,L-ybar),cy:Math.max(ybar,L-ybar)};
+    }
+  },
+  hollowRect: {
+    fields: [{id:'Bo',label:'Outer Width',val:'4'},{id:'Ho',label:'Outer Height',val:'6'},{id:'t',label:'Wall Thickness',val:'0.25'}],
+    desc: 'Hollow rectangle (box section). Uniform wall thickness.',
+    calc: () => {
+      const B=pf('Bo'), H=pf('Ho'), t=pf('t');
+      const bi=B-2*t, hi=H-2*t;
+      const Ix=(B*H*H*H-bi*hi*hi*hi)/12;
+      const Iy=(H*B*B*B-hi*bi*bi*bi)/12;
+      const A=B*H-bi*hi;
+      return {Ix,Iy,A,cx:H/2,cy:B/2};
+    }
+  }
+};
+
+function pf(id){ return parseFloat($(id).value)||0; }
+
+function buildInputs(){
+  const s=shapes[$('shape').value];
+  let html='<div class="field-row">';
+  s.fields.forEach(f=>{
+    const u=$('units').value;
+    html+=`<div class="field"><label>${f.label} <span class="unit">(${u})</span></label><input type="number" id="${f.id}" value="${f.val}" step="any"></div>`;
+  });
+  html+='</div>';
+  $('dimInputs').innerHTML=html;
+  $('shapeDesc').textContent=s.desc;
+  $('dimInputs').querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+  calc();
+}
+
+function calc(){
+  const s=shapes[$('shape').value];
+  const u=$('units').value;
+  const uI=u==='in'?'in⁴':'mm⁴';
+  const uS=u==='in'?'in³':'mm³';
+  const uL=u==='in'?'in':'mm';
+  const uA=u==='in'?'in²':'mm²';
+
+  const r=s.calc();
+  if(!r.Ix||!r.A||r.A<=0) return;
+
+  const Sx=r.Ix/r.cx;
+  const Sy=r.Iy/r.cy;
+  const rx=Math.sqrt(r.Ix/r.A);
+  const ry=Math.sqrt(r.Iy/r.A);
+
+  $('Ix').textContent=r.Ix.toFixed(4)+' '+uI;
+  $('Iy').textContent=r.Iy.toFixed(4)+' '+uI;
+  $('Sx').textContent=Sx.toFixed(4)+' '+uS;
+  $('Sy').textContent=Sy.toFixed(4)+' '+uS;
+  $('rx').textContent=rx.toFixed(4)+' '+uL;
+  $('ry').textContent=ry.toFixed(4)+' '+uL;
+  $('area').textContent=r.A.toFixed(4)+' '+uA;
+}
+
+$('shape').addEventListener('change',buildInputs);
+$('units').addEventListener('change',buildInputs);
+buildInputs();
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNC Feed and Speed Calculator - Milling & Turning RPM, Feed Rate</title>
+<meta name="description" content="Calculate CNC spindle RPM, feed rate, and chip load for milling and turning operations. Supports carbide, HSS, and ceramic tooling with common material presets.">
+<meta property="og:title" content="CNC Feed and Speed Calculator">
+<meta property="og:description" content="Free CNC calculator for RPM, feed rate, chip load, and material removal rate.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>CNC Feed & Speed Calculator</h1>
+    <p>Calculate RPM, feed rate, chip load, and material removal rate for milling operations.</p>
+  </header>
+
+  <div class="card">
+    <h2>Tool & Material</h2>
+    <div class="row">
+      <div><label>Material</label>
+        <select id="material" onchange="applyPreset()">
+          <option value="custom">Custom SFM</option>
+          <option value="aluminum">Aluminum (6061)</option>
+          <option value="mild-steel">Mild Steel (1018)</option>
+          <option value="stainless">Stainless Steel (304)</option>
+          <option value="cast-iron">Cast Iron</option>
+          <option value="titanium">Titanium (Grade 5)</option>
+          <option value="brass">Brass</option>
+          <option value="plastic">Plastics / Delrin</option>
+          <option value="wood">Wood / MDF</option>
+        </select>
+      </div>
+      <div><label>Tool Type</label>
+        <select id="toolType" onchange="applyPreset()">
+          <option value="carbide">Carbide End Mill</option>
+          <option value="hss">HSS End Mill</option>
+          <option value="ceramic">Ceramic Insert</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>Cutter Diameter (in)</label><input type="number" id="cutterDia" value="0.5" step="0.0625"></div>
+      <div><label>Number of Flutes</label><input type="number" id="flutes" value="4" min="1" max="12"></div>
+    </div>
+    <div class="row">
+      <div><label>Surface Speed SFM</label><input type="number" id="sfm" value="500"></div>
+      <div><label>Chip Load per Tooth (in)</label><input type="number" id="chipLoad" value="0.003" step="0.0005"></div>
+    </div>
+    <div class="row">
+      <div><label>Axial Depth of Cut (in)</label><input type="number" id="axialDoc" value="0.250" step="0.01"></div>
+      <div><label>Radial Width of Cut (in)</label><input type="number" id="radialWoc" value="0.250" step="0.01"></div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rRPM">-</div><div class="lbl">Spindle RPM</div></div>
+        <div class="result-item"><div class="val" id="rFeed">-</div><div class="lbl">Feed Rate (in/min)</div></div>
+        <div class="result-item"><div class="val" id="rMRR">-</div><div class="lbl">Material Removal Rate (in³/min)</div></div>
+        <div class="result-item"><div class="val" id="rHP">-</div><div class="lbl">Est. Power Required (HP)</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How CNC Feed and Speed Calculations Work</h2>
+    <p>Getting feeds and speeds right is the difference between a clean cut and a broken tool. The two key numbers are spindle RPM (how fast the cutter spins) and feed rate (how fast it moves through the material). Both depend on the cutter diameter, the material being cut, and the tool material.</p>
+
+    <h3>RPM Formula</h3>
+    <ul><li>RPM = (SFM x 12) / (&pi; x Cutter Diameter)</li></ul>
+    <p>SFM (Surface Feet per Minute) is the ideal speed for the outer edge of the cutter against a specific material. Carbide tools run 2-4x faster than HSS for the same material.</p>
+
+    <h3>Feed Rate Formula</h3>
+    <ul><li>Feed Rate = RPM x Number of Flutes x Chip Load per Tooth</li></ul>
+    <p>Chip load is the thickness of material each flute removes per revolution. Too low a chip load causes rubbing and heat buildup. Too high causes tool overload and chatter.</p>
+
+    <h3>Typical SFM Ranges (Carbide)</h3>
+    <ul>
+      <li>Aluminum: 500-1000 SFM</li>
+      <li>Mild Steel: 300-500 SFM</li>
+      <li>Stainless Steel: 100-250 SFM</li>
+      <li>Cast Iron: 200-400 SFM</li>
+      <li>Titanium: 50-150 SFM</li>
+      <li>Brass: 400-600 SFM</li>
+      <li>Plastics: 500-1000 SFM</li>
+    </ul>
+
+    <h3>Material Removal Rate</h3>
+    <p>MRR tells you how much material the cutter removes per minute, measured in cubic inches. It equals feed rate times axial depth of cut times radial width of cut. Higher MRR means shorter cycle times, but requires more spindle power and rigidity.</p>
+  </div>
+
+  <footer>Free tool. Built for engineers and machinists.</footer>
+</div>
+<script>
+const presets = {
+  'aluminum':    { carbide: { sfm: 700, cl: 0.004 }, hss: { sfm: 300, cl: 0.004 }, ceramic: { sfm: 1500, cl: 0.003 } },
+  'mild-steel':  { carbide: { sfm: 400, cl: 0.003 }, hss: { sfm: 100, cl: 0.003 }, ceramic: { sfm: 800, cl: 0.002 } },
+  'stainless':   { carbide: { sfm: 170, cl: 0.002 }, hss: { sfm: 60,  cl: 0.002 }, ceramic: { sfm: 500, cl: 0.0015 } },
+  'cast-iron':   { carbide: { sfm: 300, cl: 0.004 }, hss: { sfm: 80,  cl: 0.003 }, ceramic: { sfm: 700, cl: 0.003 } },
+  'titanium':    { carbide: { sfm: 100, cl: 0.002 }, hss: { sfm: 40,  cl: 0.0015 }, ceramic: { sfm: 250, cl: 0.0015 } },
+  'brass':       { carbide: { sfm: 500, cl: 0.004 }, hss: { sfm: 200, cl: 0.004 }, ceramic: { sfm: 800, cl: 0.003 } },
+  'plastic':     { carbide: { sfm: 800, cl: 0.005 }, hss: { sfm: 400, cl: 0.005 }, ceramic: { sfm: 800, cl: 0.005 } },
+  'wood':        { carbide: { sfm: 900, cl: 0.006 }, hss: { sfm: 500, cl: 0.006 }, ceramic: { sfm: 900, cl: 0.006 } },
+};
+
+// Unit power values (HP per in³/min)
+const unitPower = {
+  'aluminum': 0.33, 'mild-steel': 1.0, 'stainless': 1.4, 'cast-iron': 0.62,
+  'titanium': 1.2, 'brass': 0.42, 'plastic': 0.2, 'wood': 0.15, 'custom': 0.8
+};
+
+function applyPreset() {
+  const mat = document.getElementById('material').value;
+  const tool = document.getElementById('toolType').value;
+  if (mat === 'custom') return;
+  const p = presets[mat][tool];
+  document.getElementById('sfm').value = p.sfm;
+  document.getElementById('chipLoad').value = p.cl;
+}
+
+function calculate() {
+  const dia = +document.getElementById('cutterDia').value;
+  const flutes = +document.getElementById('flutes').value;
+  const sfm = +document.getElementById('sfm').value;
+  const cl = +document.getElementById('chipLoad').value;
+  const doc = +document.getElementById('axialDoc').value;
+  const woc = +document.getElementById('radialWoc').value;
+  const mat = document.getElementById('material').value;
+
+  const rpm = (sfm * 12) / (Math.PI * dia);
+  const feedRate = rpm * flutes * cl;
+  const mrr = feedRate * doc * woc;
+  const hp = mrr * (unitPower[mat] || 0.8);
+
+  document.getElementById('rRPM').textContent = Math.round(rpm).toLocaleString();
+  document.getElementById('rFeed').textContent = feedRate.toFixed(1);
+  document.getElementById('rMRR').textContent = mrr.toFixed(2);
+  document.getElementById('rHP').textContent = hp.toFixed(2);
+  document.getElementById('results').style.display = '';
+}
+
+applyPreset();
+</script>
+</body>
+</html>

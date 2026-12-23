@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drill Bit Size Chart - Number, Letter, Fractional &amp; Metric Decimal Equivalents</title>
+<meta name="description" content="Complete drill bit size chart with decimal equivalents. Searchable table of number drills, letter drills, fractional, and metric sizes. Find the closest drill to any size.">
+<meta property="og:title" content="Drill Bit Size Chart - Decimal Equivalents">
+<meta property="og:description" content="Free searchable drill bit size chart. Number, letter, fractional, and metric drill sizes with decimal equivalents.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  input[type="text"], input[type="number"], select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { padding:10px 20px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:0.9rem; font-weight:600; cursor:pointer; }
+  .btn:hover { opacity:0.9; }
+  .search-row { display:flex; gap:8px; margin-bottom:16px; }
+  .search-row input { flex:1; }
+  table { width:100%; border-collapse:collapse; font-size:0.85rem; margin-top:12px; }
+  th { background:var(--section-bg); color:var(--muted); font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.03em; padding:10px 8px; text-align:left; cursor:pointer; border-bottom:2px solid var(--border); }
+  th:hover { color:var(--accent); }
+  td { padding:8px; border-bottom:1px solid var(--border); }
+  tr:hover { background:var(--accent-light); }
+  .type-badge { display:inline-block; font-size:0.7rem; font-weight:600; padding:2px 8px; border-radius:4px; }
+  .type-num { background:#dbeafe; color:#1d4ed8; }
+  .type-let { background:#fef3c7; color:#92400e; }
+  .type-frac { background:#d1fae5; color:#065f46; }
+  .type-met { background:#ede9fe; color:#5b21b6; }
+  .table-info { font-size:0.8rem; color:var(--muted); margin-top:8px; }
+  .sort-arrow { font-size:0.65rem; margin-left:4px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Drill Bit Size Chart</h1>
+    <p>Complete searchable chart of number, letter, fractional, and metric drill bit sizes with decimal equivalents.</p>
+  </header>
+
+  <div class="card">
+    <h2>Search &amp; Filter</h2>
+    <div class="search-row">
+      <input type="text" id="searchBox" placeholder="Search: type a size (0.250), drill (#7, A, 1/4), or mm (6.5)..." oninput="filterTable()">
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.82rem;cursor:pointer"><input type="checkbox" checked onchange="filterTable()" class="typeCb" value="num"> Number</label>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.82rem;cursor:pointer"><input type="checkbox" checked onchange="filterTable()" class="typeCb" value="let"> Letter</label>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.82rem;cursor:pointer"><input type="checkbox" checked onchange="filterTable()" class="typeCb" value="frac"> Fractional</label>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.82rem;cursor:pointer"><input type="checkbox" checked onchange="filterTable()" class="typeCb" value="met"> Metric</label>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">Designation <span class="sort-arrow">▼</span></th>
+            <th onclick="sortTable(1)">Type</th>
+            <th onclick="sortTable(2)">Inches (dec) <span class="sort-arrow">▼</span></th>
+            <th onclick="sortTable(3)">mm</th>
+          </tr>
+        </thead>
+        <tbody id="drillBody"></tbody>
+      </table>
+    </div>
+    <div class="table-info" id="tableInfo">Showing all sizes</div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Drill Bit Sizing Systems</h2>
+    <p>There are four common drill bit sizing systems used in the United States and around the world. Each system evolved to fill gaps in the others, giving machinists access to hundreds of standard sizes to match nearly any hole requirement.</p>
+
+    <h3>Number Drills (#80 through #1)</h3>
+    <p>Number drills range from #80 (the smallest at 0.0135 inches) to #1 (0.228 inches). The numbering goes in reverse: higher numbers are smaller. Number drills fill the gaps between fractional sizes and are commonly used for tap drill holes. They are usually sold in index sets of 60 (#60-#1) or 80 (#80-#1) drills stored in a labeled stand.</p>
+
+    <h3>Letter Drills (A through Z)</h3>
+    <p>Letter drills pick up where number drills leave off, covering sizes from A (0.234 inches) through Z (0.413 inches). Like number drills, they fill gaps between fractional sizes and are frequently specified as tap drills for larger thread sizes. Letter drills are less commonly stocked in hobby shops but are standard in machine shops.</p>
+
+    <h3>Fractional Drills (1/64" to 1"+)</h3>
+    <p>Fractional drills are sized in 64ths of an inch, from 1/64 (0.0156 inches) on up. They are the most familiar system for general-purpose drilling. Standard sets come in 1/64 increments up to 1/2 inch, with 1/32 or 1/16 increments above that. These are the drills most people own and use for woodworking, home repair, and general metalworking.</p>
+
+    <h3>Metric Drills</h3>
+    <p>Metric drills are sized in millimeters, typically from 0.5mm through 25mm+. They are the global standard outside the United States and are increasingly common in US shops that work with metric fasteners or imported components. The metric system offers finer increments than fractional, making it easier to find a close-to-exact size.</p>
+
+    <h3>Finding the Closest Drill to a Given Size</h3>
+    <p>When you need a specific hole size (for example, a tap drill for a 75% thread), use the search box above to enter the decimal size you need. The chart will show the nearest available drills across all four systems, letting you pick whichever one you have on hand. In practice, being within 0.001-0.002 inches of the ideal size is acceptable for most tap drill applications.</p>
+  </div>
+
+  <footer>Free tool. Built for engineers and machinists.</footer>
+</div>
+<script>
+// Build the drill data
+const drills = [];
+
+// Number drills #80 to #1
+const numDrills = {
+  80:0.0135,79:0.0145,78:0.0160,77:0.0180,76:0.0200,75:0.0210,74:0.0225,73:0.0240,72:0.0250,
+  71:0.0260,70:0.0280,69:0.0292,68:0.0310,67:0.0320,66:0.0330,65:0.0350,64:0.0360,63:0.0370,
+  62:0.0380,61:0.0390,60:0.0400,59:0.0410,58:0.0420,57:0.0430,56:0.0465,55:0.0520,54:0.0550,
+  53:0.0595,52:0.0635,51:0.0670,50:0.0700,49:0.0730,48:0.0760,47:0.0785,46:0.0810,45:0.0820,
+  44:0.0860,43:0.0890,42:0.0935,41:0.0960,40:0.0980,39:0.0995,38:0.1015,37:0.1040,36:0.1065,
+  35:0.1100,34:0.1110,33:0.1130,32:0.1160,31:0.1200,30:0.1285,29:0.1360,28:0.1405,27:0.1440,
+  26:0.1470,25:0.1495,24:0.1520,23:0.1540,22:0.1570,21:0.1590,20:0.1610,19:0.1660,18:0.1695,
+  17:0.1730,16:0.1770,15:0.1800,14:0.1820,13:0.1850,12:0.1890,11:0.1910,10:0.1935,9:0.1960,
+  8:0.1990,7:0.2010,6:0.2040,5:0.2055,4:0.2090,3:0.2130,2:0.2210,1:0.2280
+};
+for (const [n, dec] of Object.entries(numDrills)) {
+  drills.push({ name: '#' + n, type: 'num', inches: dec, mm: dec * 25.4 });
+}
+
+// Letter drills A-Z
+const letDrills = {A:0.234,B:0.238,C:0.242,D:0.246,E:0.250,F:0.257,G:0.261,H:0.266,I:0.272,
+  J:0.277,K:0.281,L:0.290,M:0.295,N:0.302,O:0.316,P:0.323,Q:0.332,R:0.339,S:0.348,T:0.358,
+  U:0.368,V:0.377,W:0.386,X:0.397,Y:0.404,Z:0.413};
+for (const [l, dec] of Object.entries(letDrills)) {
+  drills.push({ name: l, type: 'let', inches: dec, mm: dec * 25.4 });
+}
+
+// Fractional drills 1/64 to 1" in 1/64 increments
+function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+for (let i = 1; i <= 64; i++) {
+  const dec = i / 64;
+  const g = gcd(i, 64);
+  const frac = (i/g) + '/' + (64/g) + '"';
+  drills.push({ name: frac, type: 'frac', inches: dec, mm: dec * 25.4 });
+}
+
+// Metric drills 0.5mm to 25mm in common increments
+const metricSizes = [];
+for (let d = 0.5; d <= 13; d += 0.1) metricSizes.push(Math.round(d * 10) / 10);
+for (let d = 13.5; d <= 25; d += 0.5) metricSizes.push(d);
+for (const mm of metricSizes) {
+  drills.push({ name: mm.toFixed(1) + 'mm', type: 'met', inches: mm / 25.4, mm: mm });
+}
+
+// Sort by size ascending
+drills.sort((a, b) => a.inches - b.inches);
+
+let sortCol = 2, sortAsc = true;
+
+const typeLabels = {num:'Number',let:'Letter',frac:'Fractional',met:'Metric'};
+const typeCls = {num:'type-num',let:'type-let',frac:'type-frac',met:'type-met'};
+
+function renderTable(data) {
+  const tbody = document.getElementById('drillBody');
+  tbody.innerHTML = data.map(d =>
+    `<tr><td><strong>${d.name}</strong></td><td><span class="type-badge ${typeCls[d.type]}">${typeLabels[d.type]}</span></td><td>${d.inches.toFixed(4)}</td><td>${d.mm.toFixed(2)}</td></tr>`
+  ).join('');
+  document.getElementById('tableInfo').textContent = `Showing ${data.length} of ${drills.length} sizes`;
+}
+
+function filterTable() {
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  const checkedTypes = [...document.querySelectorAll('.typeCb:checked')].map(c => c.value);
+  let filtered = drills.filter(d => checkedTypes.includes(d.type));
+
+  if (q) {
+    // Try parsing as decimal
+    const asNum = parseFloat(q);
+    if (!isNaN(asNum) && q.match(/^\d*\.?\d+$/)) {
+      // Search by decimal inches (if < 2 it's inches, else mm)
+      const target = asNum < 2 ? asNum : asNum / 25.4;
+      filtered.sort((a, b) => Math.abs(a.inches - target) - Math.abs(b.inches - target));
+      filtered = filtered.slice(0, 20);
+    } else {
+      filtered = filtered.filter(d => d.name.toLowerCase().includes(q));
+    }
+  }
+
+  renderTable(filtered);
+}
+
+function sortTable(col) {
+  if (sortCol === col) sortAsc = !sortAsc;
+  else { sortCol = col; sortAsc = true; }
+  const key = col === 0 ? 'name' : col === 1 ? 'type' : col === 2 ? 'inches' : 'mm';
+  drills.sort((a, b) => {
+    let va = a[key], vb = b[key];
+    if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+    return sortAsc ? (va < vb ? -1 : va > vb ? 1 : 0) : (va > vb ? -1 : va < vb ? 1 : 0);
+  });
+  filterTable();
+}
+
+renderTable(drills);
+</script>
+</body>
+</html>

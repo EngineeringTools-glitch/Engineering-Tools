@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ohm's Law Calculator - Voltage, Current, Resistance & Power</title>
+<meta name="description" content="Free Ohm's Law calculator. Solve for voltage (V), current (I), resistance (R), or power (P) instantly. Includes power triangle formulas, series & parallel circuit basics.">
+<meta property="og:title" content="Ohm's Law Calculator - Voltage, Current, Resistance & Power">
+<meta property="og:description" content="Calculate voltage, current, resistance, and power using Ohm's Law. Enter any two values to find the other two.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+  .input-note { font-size:0.78rem; color:var(--muted); margin-top:4px; font-style:italic; }
+  .solve-select { margin-bottom:16px; }
+  .solve-select label { font-size:0.9rem; margin-bottom:6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Ohm's Law Calculator</h1>
+    <p>Enter any two values to solve for the other two.</p>
+  </header>
+
+  <div class="card">
+    <h2>Calculate Voltage, Current, Resistance & Power</h2>
+    <div class="solve-select">
+      <label>Solve For:</label>
+      <select id="solveFor" onchange="updateInputs()">
+        <option value="auto">Auto (leave two fields blank)</option>
+        <option value="V">Voltage (V)</option>
+        <option value="I">Current (I)</option>
+        <option value="R">Resistance (R)</option>
+        <option value="P">Power (P)</option>
+      </select>
+    </div>
+    <div class="row">
+      <div>
+        <label>Voltage (V)</label>
+        <input type="number" id="inV" placeholder="Volts" step="any">
+      </div>
+      <div>
+        <label>Current (A)</label>
+        <input type="number" id="inI" placeholder="Amps" step="any">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Resistance (Ω)</label>
+        <input type="number" id="inR" placeholder="Ohms" step="any">
+      </div>
+      <div>
+        <label>Power (W)</label>
+        <input type="number" id="inP" placeholder="Watts" step="any">
+      </div>
+    </div>
+    <p class="input-note">Enter exactly two known values and leave the other two blank (or set to 0).</p>
+    <button class="btn" onclick="calculate()">Calculate</button>
+    <div id="results" style="display:none">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rV">-</div><div class="lbl">Voltage (V)</div></div>
+        <div class="result-item"><div class="val" id="rI">-</div><div class="lbl">Current (A)</div></div>
+        <div class="result-item"><div class="val" id="rR">-</div><div class="lbl">Resistance (Ω)</div></div>
+        <div class="result-item"><div class="val" id="rP">-</div><div class="lbl">Power (W)</div></div>
+      </div>
+      <p id="calcNote" style="margin-top:12px; font-size:0.85rem; color:var(--muted); text-align:center;"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Quick Reference — Ohm's Law Formulas</h2>
+    <div class="result-grid">
+      <div class="result-item"><div class="val" style="font-size:1rem;">V = I × R</div><div class="lbl">Voltage</div></div>
+      <div class="result-item"><div class="val" style="font-size:1rem;">I = V / R</div><div class="lbl">Current</div></div>
+      <div class="result-item"><div class="val" style="font-size:1rem;">R = V / I</div><div class="lbl">Resistance</div></div>
+      <div class="result-item"><div class="val" style="font-size:1rem;">P = V × I</div><div class="lbl">Power</div></div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Ohm's Law</h2>
+    <p>Ohm's Law is the most fundamental relationship in electrical engineering, describing how voltage, current, and resistance interact in an electrical circuit. First published by Georg Ohm in 1827, it states that the current flowing through a conductor is directly proportional to the voltage across it and inversely proportional to the resistance. The mathematical expression is V = I × R, where V is voltage in volts, I is current in amperes, and R is resistance in ohms.</p>
+
+    <h3>The Power Triangle</h3>
+    <p>Electrical power, measured in watts, extends Ohm's Law into practical energy calculations. Power can be calculated using three interchangeable formulas depending on which values are known:</p>
+    <ul>
+      <li>P = V × I — power from voltage and current</li>
+      <li>P = I² × R — power from current and resistance</li>
+      <li>P = V² / R — power from voltage and resistance</li>
+    </ul>
+    <p>These relationships form the power triangle, which allows engineers to solve for any electrical quantity given just two known values. This is essential for sizing components like resistors, fuses, wire gauges, and power supplies.</p>
+
+    <h3>Series vs Parallel Circuits</h3>
+    <p>In a series circuit, resistances add directly: R_total = R1 + R2 + R3. The current is the same through every component, while voltage divides proportionally across each resistor. In a parallel circuit, the reciprocals add: 1/R_total = 1/R1 + 1/R2 + 1/R3. Voltage is the same across each branch, while current divides among the paths. Understanding this distinction is critical for circuit design and troubleshooting.</p>
+
+    <h3>Common Wire and Component Resistances</h3>
+    <p>In practice, every component in a circuit contributes some resistance. Copper wire has a resistance of about 10.4 ohms per circular mil-foot at 20°C. A standard 100-watt incandescent bulb has a hot resistance of roughly 144 ohms. LEDs typically have a forward resistance of 10-30 ohms depending on color and type. Knowing these values helps engineers predict current draw, voltage drops, and heat dissipation across a circuit.</p>
+
+    <h3>Practical Applications</h3>
+    <p>Ohm's Law is used every day by electricians, electronics technicians, and engineers to size circuit breakers, select wire gauges, design voltage dividers, calculate battery life, and troubleshoot failures. If a 12V battery drives a 240-ohm load, Ohm's Law tells you the current is 50 mA and the power consumed is 0.6 watts. These calculations are the starting point for every circuit design.</p>
+  </div>
+
+  <footer>Free tool. Built for electricians and engineers.</footer>
+</div>
+<script>
+function updateInputs() {
+  // placeholder - auto mode handles everything
+}
+
+function fmt(n) {
+  if (Math.abs(n) >= 1e6) return (n/1e6).toFixed(2) + ' M';
+  if (Math.abs(n) >= 1e3) return (n/1e3).toFixed(2) + ' k';
+  if (Math.abs(n) < 0.001 && n !== 0) return (n*1e3).toFixed(3) + ' m';
+  if (Math.abs(n) < 1) return n.toFixed(4);
+  return n.toFixed(3);
+}
+
+function calculate() {
+  const vIn = document.getElementById('inV').value;
+  const iIn = document.getElementById('inI').value;
+  const rIn = document.getElementById('inR').value;
+  const pIn = document.getElementById('inP').value;
+
+  const hasV = vIn !== '' && +vIn !== 0;
+  const hasI = iIn !== '' && +iIn !== 0;
+  const hasR = rIn !== '' && +rIn !== 0;
+  const hasP = pIn !== '' && +pIn !== 0;
+
+  const V = +vIn, I = +iIn, R = +rIn, P = +pIn;
+  let rV, rI, rR, rP;
+  let known = (hasV?1:0) + (hasI?1:0) + (hasR?1:0) + (hasP?1:0);
+
+  if (known !== 2) {
+    document.getElementById('calcNote').textContent = '⚠ Please enter exactly two known values. Leave the other two blank or zero.';
+    document.getElementById('results').style.display = '';
+    return;
+  }
+
+  if (hasV && hasI) {
+    rV = V; rI = I; rR = V / I; rP = V * I;
+  } else if (hasV && hasR) {
+    rV = V; rR = R; rI = V / R; rP = V * V / R;
+  } else if (hasV && hasP) {
+    rV = V; rP = P; rI = P / V; rR = V * V / P;
+  } else if (hasI && hasR) {
+    rI = I; rR = R; rV = I * R; rP = I * I * R;
+  } else if (hasI && hasP) {
+    rI = I; rP = P; rV = P / I; rR = P / (I * I);
+  } else if (hasR && hasP) {
+    rR = R; rP = P; rV = Math.sqrt(P * R); rI = Math.sqrt(P / R);
+  }
+
+  document.getElementById('rV').textContent = fmt(rV) + ' V';
+  document.getElementById('rI').textContent = fmt(rI) + ' A';
+  document.getElementById('rR').textContent = fmt(rR) + ' Ω';
+  document.getElementById('rP').textContent = fmt(rP) + ' W';
+  document.getElementById('calcNote').textContent = '✓ All four values calculated from your two known inputs.';
+  document.getElementById('results').style.display = '';
+}
+</script>
+</body>
+</html>

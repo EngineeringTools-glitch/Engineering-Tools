@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pump Head & Power Calculator | Hydraulic HP & Motor Sizing</title>
+<meta name="description" content="Calculate pump horsepower, brake HP, and motor sizing for centrifugal and positive displacement pumps. Input flow rate, head, and efficiency to size your pump motor.">
+<meta property="og:title" content="Pump Head & Power Calculator">
+<meta property="og:description" content="Free pump calculator. Hydraulic HP, brake HP, motor sizing, and NPSH estimation for pump selection.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .motor-rec { background:var(--accent-light); border:2px solid var(--accent); border-radius:10px; padding:16px; text-align:center; margin-top:16px; }
+  .motor-rec .big { font-size:1.6rem; font-weight:800; color:var(--accent); }
+  .motor-rec .sub { font-size:0.85rem; color:var(--muted); margin-top:4px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  .seo-content table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.85rem; }
+  .seo-content th, .seo-content td { padding:8px 12px; border:1px solid var(--border); text-align:left; }
+  .seo-content th { background:var(--section-bg); font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Pump Head &amp; Power Calculator</h1>
+    <p>Hydraulic HP, brake HP, and motor sizing for pump selection.</p>
+  </header>
+
+  <div class="card">
+    <h2>Pump Parameters</h2>
+    <div class="row">
+      <div><label>Flow Rate (GPM)</label><input type="number" id="flowGPM" value="100" step="1" min="0.1"></div>
+      <div><label>Total Dynamic Head (ft)</label><input type="number" id="tdh" value="80" step="1" min="1"></div>
+    </div>
+    <div class="row">
+      <div><label>Pump Efficiency (%)</label><input type="number" id="pumpEff" value="70" step="1" min="1" max="100"></div>
+      <div><label>Fluid Specific Gravity</label><input type="number" id="sg" value="1.0" step="0.01" min="0.1"></div>
+    </div>
+    <div class="row">
+      <div><label>Fluid Preset</label>
+        <select id="fluidPreset" onchange="setFluid()">
+          <option value="1.0">Water (SG = 1.0)</option>
+          <option value="0.85">Gasoline (SG = 0.85)</option>
+          <option value="0.88">SAE 30 Oil (SG = 0.88)</option>
+          <option value="1.26">Glycerin (SG = 1.26)</option>
+          <option value="1.84">Sulfuric Acid (SG = 1.84)</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div><label>Motor Service Factor</label>
+        <select id="sf">
+          <option value="1.0">1.0 (Exact)</option>
+          <option value="1.15" selected>1.15 (Standard)</option>
+          <option value="1.25">1.25 (Heavy Duty)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="calculate()">Calculate Pump Power</button>
+
+    <div id="results" style="display:none;">
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rHydHP">-</div><div class="lbl">Hydraulic HP (Water HP)</div></div>
+        <div class="result-item"><div class="val" id="rBrakeHP">-</div><div class="lbl">Brake HP</div></div>
+        <div class="result-item"><div class="val" id="rKW">-</div><div class="lbl">Power (kW)</div></div>
+        <div class="result-item"><div class="val" id="rEff">-</div><div class="lbl">Efficiency Used</div></div>
+      </div>
+      <div class="motor-rec" id="motorRec" style="display:none;">
+        <div class="sub">Recommended Motor Size</div>
+        <div class="big" id="rMotor">-</div>
+        <div class="sub" id="rMotorNote">-</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Pump Horsepower Calculations</h2>
+    <p>Pump sizing is one of the most common engineering calculations in process, mechanical, and plumbing design. Correctly sizing the pump motor ensures the system delivers the required flow rate against the total system resistance without overloading the motor or wasting energy.</p>
+
+    <h3>Hydraulic Horsepower vs. Brake Horsepower</h3>
+    <p>Hydraulic horsepower (also called water horsepower) represents the theoretical power needed to move a fluid at a given flow rate against a given head: <strong>HHP = (GPM × Head × SG) / 3960</strong>. Brake horsepower is the actual power the pump shaft requires, accounting for internal pump losses: <strong>BHP = HHP / Pump Efficiency</strong>. Typical centrifugal pump efficiencies range from 50% for small pumps to 90% for large, optimized units, with 65-80% being the most common range for industrial pumps.</p>
+
+    <h3>Total Dynamic Head (TDH)</h3>
+    <p>Total dynamic head is the total equivalent height the pump must push the fluid against. It includes static head (the vertical lift from the pump to the discharge point), friction head (the pressure loss due to pipe friction and fittings), pressure head (any pressure difference between suction and discharge vessels), and velocity head (usually negligible). TDH is typically the most misunderstood part of pump sizing. Under-estimating friction losses is the most common error, often resulting in a pump that cannot deliver the required flow rate.</p>
+
+    <h3>Motor Sizing Guidelines</h3>
+    <p>Always select the next standard motor size above the calculated brake horsepower. Standard motor sizes follow the NEMA convention:</p>
+    <table>
+      <tr><th>Standard Motor HP</th><th>Approx. Full Load Amps (460V, 3-phase)</th></tr>
+      <tr><td>1/4, 1/3, 1/2, 3/4</td><td>0.5 - 1.4</td></tr>
+      <tr><td>1, 1.5, 2, 3</td><td>1.8 - 4.8</td></tr>
+      <tr><td>5, 7.5, 10, 15</td><td>7.6 - 21</td></tr>
+      <tr><td>20, 25, 30, 40</td><td>27 - 52</td></tr>
+      <tr><td>50, 60, 75, 100</td><td>65 - 124</td></tr>
+    </table>
+
+    <h3>NPSH: Net Positive Suction Head</h3>
+    <p>NPSH is a critical parameter that determines whether a pump will cavitate. NPSH available (NPSHa) must always exceed NPSH required (NPSHr, from the pump curve) by a safety margin, typically 3-5 ft minimum. NPSHa depends on atmospheric pressure, fluid vapor pressure, static suction head, and suction line friction losses. Cavitation causes noise, vibration, reduced flow, and rapid impeller erosion. If NPSHa is marginal, consider lowering the pump position relative to the suction source or increasing the suction pipe size to reduce friction losses.</p>
+
+    <h3>Pump Affinity Laws</h3>
+    <p>The affinity laws describe how pump performance changes with speed:</p>
+    <ul>
+      <li>Flow varies directly with speed: Q₂/Q₁ = N₂/N₁</li>
+      <li>Head varies with the square of speed: H₂/H₁ = (N₂/N₁)²</li>
+      <li>Power varies with the cube of speed: P₂/P₁ = (N₂/N₁)³</li>
+    </ul>
+    <p>This means a small speed reduction can dramatically reduce power consumption. A variable frequency drive (VFD) operating a pump at 80% speed uses only about 51% of full-speed power, making VFDs one of the most cost-effective energy savings measures in pumping systems.</p>
+
+    <h3>Centrifugal vs. Positive Displacement</h3>
+    <p>Centrifugal pumps are the most common type, offering smooth flow and simple construction. They work best at a fixed head and are well-suited for clean, low-viscosity fluids. Positive displacement pumps (gear, lobe, diaphragm, piston) deliver a fixed volume per revolution regardless of pressure, making them ideal for high-viscosity fluids, precise metering, and high-pressure applications. If the fluid viscosity exceeds about 500 cSt, a positive displacement pump is usually the better choice.</p>
+  </div>
+
+  <footer>
+    <p>Engineering Calculator Suite &mdash; Free tools for mechanical, structural, and manufacturing engineers.</p>
+  </footer>
+</div>
+
+<script>
+const stdMotors = [0.25, 1/3, 0.5, 0.75, 1, 1.5, 2, 3, 5, 7.5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200, 250, 300];
+const motorLabels = ['1/4','1/3','1/2','3/4','1','1.5','2','3','5','7.5','10','15','20','25','30','40','50','60','75','100','125','150','200','250','300'];
+
+function setFluid() {
+  const val = document.getElementById('fluidPreset').value;
+  if (val !== 'custom') {
+    document.getElementById('sg').value = val;
+  }
+}
+
+function calculate() {
+  const gpm = parseFloat(document.getElementById('flowGPM').value);
+  const tdh = parseFloat(document.getElementById('tdh').value);
+  const eff = parseFloat(document.getElementById('pumpEff').value) / 100;
+  const sg = parseFloat(document.getElementById('sg').value);
+  const sf = parseFloat(document.getElementById('sf').value);
+
+  if (!gpm || !tdh || !eff || !sg) return;
+
+  const hydHP = (gpm * tdh * sg) / 3960;
+  const brakeHP = hydHP / eff;
+  const kw = brakeHP * 0.7457;
+
+  document.getElementById('rHydHP').textContent = hydHP.toFixed(2);
+  document.getElementById('rBrakeHP').textContent = brakeHP.toFixed(2);
+  document.getElementById('rKW').textContent = kw.toFixed(2);
+  document.getElementById('rEff').textContent = (eff * 100).toFixed(0) + '%';
+
+  // Find next standard motor size
+  const requiredMotor = brakeHP * sf;
+  let motorIdx = stdMotors.findIndex(m => m >= requiredMotor);
+  if (motorIdx === -1) motorIdx = stdMotors.length - 1;
+
+  document.getElementById('rMotor').textContent = motorLabels[motorIdx] + ' HP';
+  document.getElementById('rMotorNote').textContent =
+    'BHP × ' + sf.toFixed(2) + ' service factor = ' + requiredMotor.toFixed(2) + ' HP required → next standard size';
+  document.getElementById('motorRec').style.display = 'block';
+  document.getElementById('results').style.display = 'block';
+}
+</script>
+</body>
+</html>

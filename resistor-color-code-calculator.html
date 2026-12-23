@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resistor Color Code Calculator - 4 & 5 Band Decoder</title>
+<meta name="description" content="Free resistor color code calculator. Decode 4-band and 5-band resistor colors to find resistance value. Includes reverse lookup, tolerance chart, and E12/E24 standard values.">
+<meta property="og:title" content="Resistor Color Code Calculator - 4 & 5 Band Decoder">
+<meta property="og:description" content="Decode resistor color bands or find color codes from a resistance value. Supports 4-band and 5-band resistors with tolerance.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.75rem; color:var(--muted); margin-top:2px; }
+  .table-wrap { overflow-x:auto; margin-top:16px; }
+  table { width:100%; border-collapse:collapse; font-size:0.82rem; }
+  th, td { padding:8px 10px; border:1px solid var(--border); text-align:center; }
+  th { background:var(--section-bg); font-weight:600; font-size:0.75rem; text-transform:uppercase; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+  .tab-row { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .tab-btn { padding:8px 16px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); cursor:pointer; font-size:0.85rem; font-family:inherit; }
+  .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .resistor-visual { display:flex; align-items:center; justify-content:center; gap:6px; margin:16px 0; padding:16px; background:var(--section-bg); border-radius:8px; }
+  .band-swatch { width:28px; height:48px; border-radius:4px; border:1px solid var(--border); }
+  .band-gap { width:12px; }
+  .band-label { font-size:0.7rem; color:var(--muted); text-align:center; margin-top:4px; }
+  .color-dot { display:inline-block; width:14px; height:14px; border-radius:50%; border:1px solid var(--border); vertical-align:middle; margin-right:6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Resistor Color Code Calculator</h1>
+    <p>Decode color bands or find bands from a value.</p>
+  </header>
+
+  <div class="card">
+    <h2>Color Bands → Resistance Value</h2>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="setBands(4,this)">4-Band</button>
+      <button class="tab-btn" onclick="setBands(5,this)">5-Band</button>
+    </div>
+    <div id="bandInputs"></div>
+    <button class="btn" onclick="decodeColors()">Decode Resistance</button>
+    <div id="decodeResult" style="display:none">
+      <div class="resistor-visual" id="resistorVisual"></div>
+      <div class="result-grid">
+        <div class="result-item"><div class="val" id="rResistance">-</div><div class="lbl">Resistance</div></div>
+        <div class="result-item"><div class="val" id="rTolerance">-</div><div class="lbl">Tolerance</div></div>
+      </div>
+      <div class="result-grid" style="margin-top:8px;">
+        <div class="result-item"><div class="val" id="rMin">-</div><div class="lbl">Min Value</div></div>
+        <div class="result-item"><div class="val" id="rMax">-</div><div class="lbl">Max Value</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Resistance Value → Color Bands</h2>
+    <div class="row">
+      <div>
+        <label>Resistance Value</label>
+        <input type="number" id="revValue" placeholder="e.g. 4700" step="any">
+      </div>
+      <div>
+        <label>Unit</label>
+        <select id="revUnit">
+          <option value="1">Ω (Ohms)</option>
+          <option value="1000" selected>kΩ (Kilohms)</option>
+          <option value="1000000">MΩ (Megohms)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="reverseCalc()">Find Color Bands</button>
+    <div id="reverseResult" style="display:none; margin-top:16px;">
+      <div class="result-item" style="text-align:left; padding:16px;">
+        <div class="lbl" style="margin-bottom:8px;">4-Band Code:</div>
+        <div id="rev4band" style="font-size:0.9rem;"></div>
+        <div class="lbl" style="margin:12px 0 8px;">5-Band Code:</div>
+        <div id="rev5band" style="font-size:0.9rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Resistor Color Code Chart</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Color</th><th>Digit</th><th>Multiplier</th><th>Tolerance</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="color-dot" style="background:#000"></span>Black</td><td>0</td><td>×1 Ω</td><td>—</td></tr>
+          <tr><td><span class="color-dot" style="background:#8B4513"></span>Brown</td><td>1</td><td>×10 Ω</td><td>±1%</td></tr>
+          <tr><td><span class="color-dot" style="background:#ff0000"></span>Red</td><td>2</td><td>×100 Ω</td><td>±2%</td></tr>
+          <tr><td><span class="color-dot" style="background:#ff8c00"></span>Orange</td><td>3</td><td>×1 kΩ</td><td>±0.05%</td></tr>
+          <tr><td><span class="color-dot" style="background:#ffd700"></span>Yellow</td><td>4</td><td>×10 kΩ</td><td>±0.02%</td></tr>
+          <tr><td><span class="color-dot" style="background:#228B22"></span>Green</td><td>5</td><td>×100 kΩ</td><td>±0.5%</td></tr>
+          <tr><td><span class="color-dot" style="background:#0000ff"></span>Blue</td><td>6</td><td>×1 MΩ</td><td>±0.25%</td></tr>
+          <tr><td><span class="color-dot" style="background:#8b00ff"></span>Violet</td><td>7</td><td>×10 MΩ</td><td>±0.1%</td></tr>
+          <tr><td><span class="color-dot" style="background:#808080"></span>Grey</td><td>8</td><td>×100 MΩ</td><td>±0.01%</td></tr>
+          <tr><td><span class="color-dot" style="background:#fff;border-color:#ccc"></span>White</td><td>9</td><td>×1 GΩ</td><td>—</td></tr>
+          <tr><td><span class="color-dot" style="background:linear-gradient(135deg,#FFD700,#DAA520)"></span>Gold</td><td>—</td><td>×0.1 Ω</td><td>±5%</td></tr>
+          <tr><td><span class="color-dot" style="background:#C0C0C0"></span>Silver</td><td>—</td><td>×0.01 Ω</td><td>±10%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>How to Read Resistor Color Codes</h2>
+    <p>Resistor color codes are a standardized system for marking the resistance value and tolerance of axial-lead resistors. The colored bands painted around the body of the resistor each represent a digit, multiplier, or tolerance value. Understanding how to read these bands is a fundamental skill for anyone working with electronics.</p>
+
+    <h3>4-Band vs 5-Band Resistors</h3>
+    <p>A 4-band resistor has two significant digit bands, one multiplier band, and one tolerance band. For example, Red-Violet-Orange-Gold reads as 27 × 1,000 = 27 kΩ ±5%. A 5-band resistor adds a third significant digit for higher precision: Brown-Black-Black-Red-Brown reads as 100 × 100 = 10 kΩ ±1%. The tolerance band is always the last band and is typically gold (±5%) or brown (±1%).</p>
+
+    <h3>Reading Direction</h3>
+    <p>The tolerance band is usually spaced slightly further from the other bands and is typically gold or silver. Start reading from the opposite end. If both ends look similar, the first band is usually closer to one end of the resistor body. On 5-band resistors, the first band is always the one closest to the edge.</p>
+
+    <h3>Standard Resistor Values: E12 and E24 Series</h3>
+    <p>Resistors are manufactured in standard value series. The E12 series (10% tolerance) includes 12 values per decade: 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82. The E24 series (5% tolerance) doubles this to 24 values, adding 11, 13, 16, 20, 24, 30, 36, 43, 51, 62, 75, 91. Each value is multiplied by powers of 10 to cover the full range from 1Ω to 10MΩ and beyond.</p>
+
+    <h3>Tolerance and Precision</h3>
+    <p>Tolerance tells you how close the actual resistance is to the marked value. A 100Ω resistor with ±5% tolerance can be anywhere from 95Ω to 105Ω. For most general-purpose circuits, 5% resistors are adequate. Precision applications like voltage references, instrumentation amplifiers, and measurement circuits often require 1% or better tolerance. Metal film resistors typically achieve 1% tolerance, while carbon film resistors are usually 5%.</p>
+
+    <h3>When Color Codes Don't Apply</h3>
+    <p>Surface-mount (SMD) resistors use a numeric code instead of color bands. A three-digit code like "473" means 47 × 10³ = 47 kΩ. A four-digit code like "4701" means 470 × 10¹ = 4.7 kΩ. Some SMD resistors use an "R" to denote the decimal point: "4R7" = 4.7 Ω. For high-power and specialty resistors, the value is often printed directly on the component.</p>
+  </div>
+
+  <footer>Free tool. Built for electricians and engineers.</footer>
+</div>
+<script>
+const colorData = {
+  'Black':   {digit:0, mult:1,       hex:'#000000',    tol:null},
+  'Brown':   {digit:1, mult:10,      hex:'#8B4513',    tol:1},
+  'Red':     {digit:2, mult:100,     hex:'#ff0000',    tol:2},
+  'Orange':  {digit:3, mult:1e3,     hex:'#ff8c00',    tol:0.05},
+  'Yellow':  {digit:4, mult:1e4,     hex:'#ffd700',    tol:0.02},
+  'Green':   {digit:5, mult:1e5,     hex:'#228B22',    tol:0.5},
+  'Blue':    {digit:6, mult:1e6,     hex:'#0000ff',    tol:0.25},
+  'Violet':  {digit:7, mult:1e7,     hex:'#8b00ff',    tol:0.1},
+  'Grey':    {digit:8, mult:1e8,     hex:'#808080',    tol:0.01},
+  'White':   {digit:9, mult:1e9,     hex:'#ffffff',    tol:null},
+  'Gold':    {digit:null, mult:0.1,  hex:'#DAA520',    tol:5},
+  'Silver':  {digit:null, mult:0.01, hex:'#C0C0C0',    tol:10},
+};
+
+const digitColors = ['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Grey','White'];
+const multColors = ['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Grey','White','Gold','Silver'];
+const tolColors = ['Brown','Red','Orange','Yellow','Green','Blue','Violet','Grey','Gold','Silver'];
+
+let numBands = 4;
+
+function setBands(n, btn) {
+  numBands = n;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildBandInputs();
+}
+
+function makeSelect(colors, id, label) {
+  let html = `<div><label>${label}</label><select id="${id}">`;
+  for (const c of colors) {
+    html += `<option value="${c}">${c}</option>`;
+  }
+  html += '</select></div>';
+  return html;
+}
+
+function buildBandInputs() {
+  let html = '<div class="row">';
+  if (numBands === 4) {
+    html += makeSelect(digitColors, 'b1', 'Band 1 (1st Digit)');
+    html += makeSelect(digitColors, 'b2', 'Band 2 (2nd Digit)');
+    html += '</div><div class="row">';
+    html += makeSelect(multColors, 'b3', 'Band 3 (Multiplier)');
+    html += makeSelect(tolColors, 'b4', 'Band 4 (Tolerance)');
+  } else {
+    html += makeSelect(digitColors, 'b1', 'Band 1 (1st Digit)');
+    html += makeSelect(digitColors, 'b2', 'Band 2 (2nd Digit)');
+    html += '</div><div class="row">';
+    html += makeSelect(digitColors, 'b3', 'Band 3 (3rd Digit)');
+    html += makeSelect(multColors, 'b4', 'Band 4 (Multiplier)');
+    html += '</div><div class="row">';
+    html += makeSelect(tolColors, 'b5', 'Band 5 (Tolerance)');
+    html += '<div></div>';
+  }
+  html += '</div>';
+  document.getElementById('bandInputs').innerHTML = html;
+}
+
+function fmtR(ohms) {
+  if (ohms >= 1e6) return (ohms/1e6).toFixed(ohms%1e6===0?0:2) + ' MΩ';
+  if (ohms >= 1e3) return (ohms/1e3).toFixed(ohms%1e3===0?0:2) + ' kΩ';
+  if (ohms < 1) return ohms.toFixed(2) + ' Ω';
+  return ohms.toFixed(ohms%1===0?0:1) + ' Ω';
+}
+
+function decodeColors() {
+  let digits, multColor, tolColor;
+  if (numBands === 4) {
+    const d1 = colorData[document.getElementById('b1').value].digit;
+    const d2 = colorData[document.getElementById('b2').value].digit;
+    digits = d1 * 10 + d2;
+    multColor = document.getElementById('b3').value;
+    tolColor = document.getElementById('b4').value;
+  } else {
+    const d1 = colorData[document.getElementById('b1').value].digit;
+    const d2 = colorData[document.getElementById('b2').value].digit;
+    const d3 = colorData[document.getElementById('b3').value].digit;
+    digits = d1 * 100 + d2 * 10 + d3;
+    multColor = document.getElementById('b4').value;
+    tolColor = document.getElementById('b5').value;
+  }
+
+  const mult = colorData[multColor].mult;
+  const tol = colorData[tolColor].tol;
+  const resistance = digits * mult;
+
+  document.getElementById('rResistance').textContent = fmtR(resistance);
+  document.getElementById('rTolerance').textContent = '±' + tol + '%';
+  document.getElementById('rMin').textContent = fmtR(resistance * (1 - tol/100));
+  document.getElementById('rMax').textContent = fmtR(resistance * (1 + tol/100));
+
+  // Build visual
+  const bands = numBands === 4
+    ? [document.getElementById('b1').value, document.getElementById('b2').value, document.getElementById('b3').value, document.getElementById('b4').value]
+    : [document.getElementById('b1').value, document.getElementById('b2').value, document.getElementById('b3').value, document.getElementById('b4').value, document.getElementById('b5').value];
+
+  let vis = '';
+  bands.forEach((c,i) => {
+    if (i === bands.length - 1) vis += '<div class="band-gap"></div>';
+    vis += `<div><div class="band-swatch" style="background:${colorData[c].hex};${c==='White'||c==='Yellow'?'border-color:#999':''}"></div><div class="band-label">${c}</div></div>`;
+  });
+  document.getElementById('resistorVisual').innerHTML = vis;
+  document.getElementById('decodeResult').style.display = '';
+}
+
+function reverseCalc() {
+  const val = +document.getElementById('revValue').value;
+  const unit = +document.getElementById('revUnit').value;
+  const ohms = val * unit;
+
+  if (ohms <= 0) return;
+
+  // 4-band: 2 significant digits
+  function getBands4(r) {
+    let exp = 0;
+    let sig = r;
+    if (sig >= 100) { while (sig >= 100) { sig /= 10; exp++; } }
+    else if (sig < 10 && sig >= 1) { sig *= 10; exp--; }
+    else if (sig < 1) { sig *= 100; exp -= 2; }
+    sig = Math.round(sig);
+    if (sig >= 100) { sig /= 10; exp++; }
+    const d1 = Math.floor(sig / 10);
+    const d2 = sig % 10;
+    const multVal = Math.pow(10, exp);
+    return { d1, d2, mult: multVal };
+  }
+
+  // 5-band: 3 significant digits
+  function getBands5(r) {
+    let exp = 0;
+    let sig = r;
+    if (sig >= 1000) { while (sig >= 1000) { sig /= 10; exp++; } }
+    else if (sig < 100 && sig >= 10) { sig *= 10; exp--; }
+    else if (sig < 10 && sig >= 1) { sig *= 100; exp -= 2; }
+    else if (sig < 1) { sig *= 1000; exp -= 3; }
+    sig = Math.round(sig);
+    if (sig >= 1000) { sig /= 10; exp++; }
+    const d1 = Math.floor(sig / 100);
+    const d2 = Math.floor((sig % 100) / 10);
+    const d3 = sig % 10;
+    const multVal = Math.pow(10, exp);
+    return { d1, d2, d3, mult: multVal };
+  }
+
+  function multToColor(m) {
+    for (const [name, data] of Object.entries(colorData)) {
+      if (Math.abs(data.mult - m) / Math.max(data.mult, m) < 0.01) return name;
+    }
+    return 'Black';
+  }
+
+  const b4 = getBands4(ohms);
+  const b5 = getBands5(ohms);
+
+  const r4 = `${digitColors[b4.d1]} – ${digitColors[b4.d2]} – ${multToColor(b4.mult)} – Gold (±5%)`;
+  const r5 = `${digitColors[b5.d1]} – ${digitColors[b5.d2]} – ${digitColors[b5.d3]} – ${multToColor(b5.mult)} – Brown (±1%)`;
+
+  document.getElementById('rev4band').textContent = r4;
+  document.getElementById('rev5band').textContent = r5;
+  document.getElementById('reverseResult').style.display = '';
+}
+
+buildBandInputs();
+</script>
+</body>
+</html>

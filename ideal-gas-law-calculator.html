@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ideal Gas Law Calculator - PV=nRT Solver &amp; Combined Gas Law</title>
+<meta name="description" content="Free ideal gas law calculator. Solve PV=nRT for any variable with automatic unit conversion. Includes combined gas law mode (P1V1/T1 = P2V2/T2) with multiple pressure, volume, and temperature units.">
+<meta property="og:title" content="Ideal Gas Law Calculator (PV=nRT)">
+<meta property="og:description" content="Solve for pressure, volume, moles, or temperature using the ideal gas law. Supports atm, psi, kPa, bar, liters, ft³, K, °C, °F.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706;
+    --section-bg: #f1f5f9; --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24;
+      --section-bg: #162032; --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+</style>
+<style>
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .tabs { display: flex; gap: 0; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .tab { flex: 1; padding: 12px; text-align: center; font-size: 0.95rem; font-weight: 500; cursor: pointer; background: var(--card); border: none; color: var(--muted); transition: background 0.15s, color 0.15s; font-family: inherit; }
+  .tab.active { background: var(--accent); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; color: var(--muted); }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font-size: 0.95rem; font-family: inherit; transition: border-color 0.15s; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .solve-toggle { display: flex; gap: 0; margin-bottom: 16px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex-wrap: wrap; }
+  .solve-btn { flex: 1; min-width: 80px; padding: 10px 8px; text-align: center; font-size: 0.85rem; font-weight: 500; cursor: pointer; background: var(--input-bg); border: none; color: var(--muted); font-family: inherit; transition: background 0.15s; }
+  .solve-btn.active { background: var(--accent); color: #fff; }
+</style>
+<style>
+  .results-card { background: var(--card); border: 2px solid var(--accent); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .results-card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; color: var(--accent); }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .result-box { background: var(--section-bg); border-radius: 10px; padding: 16px; text-align: center; }
+  .result-box .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .result-box .value { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .result-box .secondary { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .result-box.full { grid-column: 1 / -1; }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Ideal Gas Law Calculator</h1>
+    <p>Solve PV = nRT for any variable, or use the combined gas law.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('ideal')">PV = nRT</button>
+    <button class="tab" onclick="setMode('combined')">Combined Gas Law</button>
+  </div>
+
+  <!-- Ideal Gas Law -->
+  <div id="panelIdeal">
+    <div class="card">
+      <h2><span class="icon">🧪</span> Solve For</h2>
+      <div class="solve-toggle">
+        <button class="solve-btn active" onclick="setSolve('P')">Pressure</button>
+        <button class="solve-btn" onclick="setSolve('V')">Volume</button>
+        <button class="solve-btn" onclick="setSolve('n')">Moles</button>
+        <button class="solve-btn" onclick="setSolve('T')">Temperature</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="icon">📐</span> Known Values</h2>
+      <div id="idealFields"></div>
+    </div>
+  </div>
+
+  <!-- Combined Gas Law -->
+  <div id="panelCombined" style="display:none;">
+    <div class="card">
+      <h2><span class="icon">🔄</span> Solve For</h2>
+      <div class="solve-toggle">
+        <button class="solve-btn active" onclick="setCombSolve('P2')">P₂</button>
+        <button class="solve-btn" onclick="setCombSolve('V2')">V₂</button>
+        <button class="solve-btn" onclick="setCombSolve('T2')">T₂</button>
+        <button class="solve-btn" onclick="setCombSolve('P1')">P₁</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="icon">📐</span> State 1 &amp; State 2</h2>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:14px;">P₁V₁/T₁ = P₂V₂/T₂ — leave the unknown blank</p>
+      <div class="field-row">
+        <div class="field"><label>P₁</label><input type="number" id="cP1" value="1" step="0.01" oninput="calc()"></div>
+        <div class="field"><label>V₁</label><input type="number" id="cV1" value="10" step="0.01" oninput="calc()"></div>
+        <div class="field"><label>T₁ (K)</label><input type="number" id="cT1" value="300" step="1" oninput="calc()"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>P₂</label><input type="number" id="cP2" value="" step="0.01" oninput="calc()"></div>
+        <div class="field"><label>V₂</label><input type="number" id="cV2" value="5" step="0.01" oninput="calc()"></div>
+        <div class="field"><label>T₂ (K)</label><input type="number" id="cT2" value="350" step="1" oninput="calc()"></div>
+      </div>
+      <div class="help">All pressures and volumes must use the same units. Temperatures must be in Kelvin.</div>
+    </div>
+  </div>
+
+  <div class="results-card">
+    <h2>📊 Results</h2>
+    <div id="results" class="result-grid"></div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>Understanding the Ideal Gas Law</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The ideal gas law PV = nRT is one of the most fundamental equations in chemistry and physics. It relates four state variables of a gas: pressure (P), volume (V), amount of substance in moles (n), and absolute temperature (T), through the universal gas constant R. This equation assumes the gas molecules have no volume and no intermolecular forces, which is a good approximation for most gases at moderate temperatures and pressures.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">The Gas Constant R</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The value of R depends on the units used. The most common values are R = 8.314 J/(mol·K) when using pascals and cubic meters, R = 0.08206 L·atm/(mol·K) when using liters and atmospheres, and R = 10.731 psi·ft³/(lb-mol·R) for imperial engineering calculations. This calculator automatically selects the correct R value based on your chosen units.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">When the Ideal Gas Law Breaks Down</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The ideal gas law becomes inaccurate at high pressures (above ~10 atm), low temperatures (near the boiling point), and for gases with strong intermolecular forces (like water vapor, ammonia, or hydrogen fluoride). In these conditions, the van der Waals equation provides better accuracy: (P + a/V²)(V − b) = nRT, where a accounts for intermolecular attractions and b for molecular volume. For engineering work at extreme conditions, more sophisticated equations of state like Peng-Robinson or Redlich-Kwong are used.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">The Combined Gas Law</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The combined gas law P₁V₁/T₁ = P₂V₂/T₂ is derived from the ideal gas law by comparing two states of the same gas (same number of moles). It is useful for calculating how a gas responds to changes in conditions — for example, what happens to the volume of a gas when you heat it at constant pressure, or what the final pressure will be when you compress a gas into a smaller container. Temperature must always be in absolute units (Kelvin or Rankine) — using Celsius or Fahrenheit will give wrong answers because they have arbitrary zero points.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Practical Applications</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      Engineers use the ideal gas law for sizing compressed air systems, designing pressure vessels, calculating pneumatic cylinder performance, HVAC load calculations, and chemical process design. In manufacturing, it helps determine how much compressed air is needed for a given volume, how gas pressure changes with temperature in a sealed system, and how to size relief valves and burst discs. The combined gas law is especially useful for calculating tire pressure changes with temperature, gas spring sizing, and autoclave process conditions.
+    </p>
+  </div>
+
+  <footer>
+    <p>Assumes ideal gas behavior. For high pressures (&gt;10 atm), low temperatures, or polar gases, use van der Waals or other real-gas equations.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let mode = 'ideal', solveFor = 'P', combSolve = 'P2';
+
+function setMode(m) {
+  mode = m;
+  $('panelIdeal').style.display = m === 'ideal' ? '' : 'none';
+  $('panelCombined').style.display = m === 'combined' ? '' : 'none';
+  document.querySelectorAll('.tabs .tab').forEach((t,i) => t.classList.toggle('active', (m==='ideal'&&i===0)||(m==='combined'&&i===1)));
+  calc();
+}
+
+function setSolve(s) {
+  solveFor = s;
+  document.querySelectorAll('#panelIdeal .solve-btn').forEach(b => b.classList.toggle('active', b.textContent.trim().startsWith(s === 'n' ? 'Moles' : s)));
+  renderIdealFields();
+  calc();
+}
+
+function setCombSolve(s) {
+  combSolve = s;
+  document.querySelectorAll('#panelCombined .solve-btn').forEach(b => b.classList.toggle('active', b.textContent.trim() === s.replace('1','₁').replace('2','₂')));
+  calc();
+}
+
+function renderIdealFields() {
+  const fields = {
+    P: {label:'Pressure', units:['atm','psi','kPa','bar'], def:'1', defUnit:'atm'},
+    V: {label:'Volume', units:['L','mL','ft³','in³'], def:'22.4', defUnit:'L'},
+    n: {label:'Moles (n)', units:['mol'], def:'1', defUnit:'mol'},
+    T: {label:'Temperature', units:['K','°C','°F','R'], def:'273.15', defUnit:'K'}
+  };
+  let html = '';
+  for (const [key, f] of Object.entries(fields)) {
+    if (key === solveFor) continue;
+    const opts = f.units.map(u => `<option value="${u}" ${u===f.defUnit?'selected':''}>${u}</option>`).join('');
+    html += `<div class="field-row"><div class="field"><label>${f.label}</label><input type="number" id="i_${key}" value="${f.def}" step="any" oninput="calc()"></div>
+    <div class="field"><label>Unit</label><select id="u_${key}" onchange="calc()">${opts}</select></div></div>`;
+  }
+  $('idealFields').innerHTML = html;
+}
+
+function toSI(val, unit, type) {
+  // Convert to: P in Pa, V in m³, T in K
+  if (type === 'P') {
+    if (unit === 'atm') return val * 101325;
+    if (unit === 'psi') return val * 6894.757;
+    if (unit === 'kPa') return val * 1000;
+    if (unit === 'bar') return val * 100000;
+  }
+  if (type === 'V') {
+    if (unit === 'L') return val / 1000;
+    if (unit === 'mL') return val / 1e6;
+    if (unit === 'ft³') return val * 0.0283168;
+    if (unit === 'in³') return val * 1.6387e-5;
+  }
+  if (type === 'T') {
+    if (unit === 'K') return val;
+    if (unit === '°C') return val + 273.15;
+    if (unit === '°F') return (val - 32) * 5/9 + 273.15;
+    if (unit === 'R') return val * 5/9;
+  }
+  return val;
+}
+
+function fromSI(val, unit, type) {
+  if (type === 'P') {
+    if (unit === 'atm') return val / 101325;
+    if (unit === 'psi') return val / 6894.757;
+    if (unit === 'kPa') return val / 1000;
+    if (unit === 'bar') return val / 100000;
+  }
+  if (type === 'V') {
+    if (unit === 'L') return val * 1000;
+    if (unit === 'mL') return val * 1e6;
+    if (unit === 'ft³') return val / 0.0283168;
+    if (unit === 'in³') return val / 1.6387e-5;
+  }
+  if (type === 'T') {
+    if (unit === 'K') return val;
+    if (unit === '°C') return val - 273.15;
+    if (unit === '°F') return (val - 273.15) * 9/5 + 32;
+    if (unit === 'R') return val * 9/5;
+  }
+  return val;
+}
+
+function fmt(n) {
+  if (Math.abs(n) >= 1e6 || (Math.abs(n) < 0.001 && n !== 0)) return n.toExponential(4);
+  if (Math.abs(n) >= 100) return n.toFixed(2);
+  return n.toFixed(4);
+}
+
+const R = 8.314; // J/(mol·K) = Pa·m³/(mol·K)
+
+function calc() {
+  let html = '';
+
+  if (mode === 'ideal') {
+    const vals = {};
+    for (const key of ['P','V','n','T']) {
+      if (key === solveFor) continue;
+      const el = $('i_'+key);
+      const uel = $('u_'+key);
+      if (!el) continue;
+      vals[key] = toSI(parseFloat(el.value)||0, uel.value, key);
+    }
+
+    let result, resultUnit, resultType;
+    if (solveFor === 'P') {
+      result = vals.n * R * vals.T / vals.V; // Pa
+      resultType = 'P';
+    } else if (solveFor === 'V') {
+      result = vals.n * R * vals.T / vals.P; // m³
+      resultType = 'V';
+    } else if (solveFor === 'n') {
+      result = vals.P * vals.V / (R * vals.T); // mol
+      resultType = 'n';
+    } else {
+      result = vals.P * vals.V / (vals.n * R); // K
+      resultType = 'T';
+    }
+
+    if (!isFinite(result) || isNaN(result)) {
+      $('results').innerHTML = '<div class="result-box full"><div class="label">Enter valid values</div><div class="value">—</div></div>';
+      return;
+    }
+
+    const conversions = {
+      P: [['atm',101325],['psi',6894.757],['kPa',1000],['bar',100000]],
+      V: [['L',0.001],['mL',1e-6],['ft³',0.0283168],['in³',1.6387e-5]],
+      n: [['mol',1]],
+      T: [['K',1]]
+    };
+
+    const labels = {P:'Pressure',V:'Volume',n:'Moles',T:'Temperature'};
+
+    if (resultType === 'T') {
+      const K = result;
+      html = `
+        <div class="result-box"><div class="label">Kelvin</div><div class="value">${fmt(K)} K</div></div>
+        <div class="result-box"><div class="label">Celsius</div><div class="value">${fmt(K-273.15)} °C</div></div>
+        <div class="result-box"><div class="label">Fahrenheit</div><div class="value">${fmt((K-273.15)*9/5+32)} °F</div></div>
+        <div class="result-box"><div class="label">Rankine</div><div class="value">${fmt(K*9/5)} R</div></div>
+      `;
+    } else if (resultType === 'n') {
+      html = `<div class="result-box full"><div class="label">Amount of Substance</div><div class="value">${fmt(result)} mol</div><div class="secondary">${fmt(result*6.022e23)} molecules</div></div>`;
+    } else {
+      for (const [u, factor] of conversions[resultType]) {
+        const v = result / factor;
+        html += `<div class="result-box"><div class="label">${labels[resultType]} (${u})</div><div class="value">${fmt(v)}</div></div>`;
+      }
+    }
+
+  } else {
+    // Combined gas law
+    const p1 = parseFloat($('cP1').value);
+    const v1 = parseFloat($('cV1').value);
+    const t1 = parseFloat($('cT1').value);
+    const p2 = parseFloat($('cP2').value);
+    const v2 = parseFloat($('cV2').value);
+    const t2 = parseFloat($('cT2').value);
+
+    let result, label;
+    if (combSolve === 'P2') {
+      result = (p1 * v1 * t2) / (t1 * v2);
+      label = 'P₂';
+    } else if (combSolve === 'V2') {
+      result = (p1 * v1 * t2) / (t1 * p2);
+      label = 'V₂';
+    } else if (combSolve === 'T2') {
+      result = (p2 * v2 * t1) / (p1 * v1);
+      label = 'T₂';
+    } else {
+      result = (p2 * v2 * t1) / (t2 * v1);
+      label = 'P₁';
+    }
+
+    if (!isFinite(result) || isNaN(result)) {
+      $('results').innerHTML = '<div class="result-box full"><div class="label">Enter valid values (5 of 6)</div><div class="value">—</div></div>';
+      return;
+    }
+
+    html = `
+      <div class="result-box full"><div class="label">${label} (Solved)</div><div class="value">${fmt(result)}</div><div class="secondary">same units as inputs</div></div>
+      <div class="result-box"><div class="label">P₁V₁/T₁</div><div class="value">${fmt((combSolve==='P1'?result:p1)*(combSolve==='V1'?result:v1)/(combSolve==='T1'?result:t1))}</div></div>
+      <div class="result-box"><div class="label">P₂V₂/T₂</div><div class="value">${fmt((combSolve==='P2'?result:p2)*(combSolve==='V2'?result:v2)/(combSolve==='T2'?result:t2))}</div></div>
+    `;
+  }
+
+  $('results').innerHTML = html;
+}
+
+renderIdealFields();
+calc();
+</script>
+</body>
+</html>

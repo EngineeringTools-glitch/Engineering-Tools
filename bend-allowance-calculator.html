@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bend Allowance Calculator - Sheet Metal K-Factor & Flat Pattern</title>
+<meta name="description" content="Free bend allowance calculator for sheet metal. Calculate bend allowance, bend deduction, outside setback, and flat pattern length. Supports multiple bends with K-factor presets for air bending and bottom bending.">
+<meta property="og:title" content="Bend Allowance Calculator">
+<meta property="og:description" content="Calculate sheet metal bend allowance, bend deduction, OSSB, and flat pattern length. K-factor presets for air bend and bottom bend methods.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --border: #e5e7eb;
+    --input-bg: #f9fafb;
+    --success: #059669;
+    --warn: #d97706;
+    --section-bg: #f1f5f9;
+    --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-light: #1e3a5f;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --section-bg: #162032;
+      --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+</style>
+<style>
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .unit { font-size: 0.8rem; color: var(--muted); margin-left: 4px; }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 8px;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.9; }
+</style>
+<style>
+  .results-card {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .results-card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .result-box {
+    background: var(--section-bg);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .result-box .label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .result-box .value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-box .secondary {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .result-box.full { grid-column: 1 / -1; }
+  .note-box {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .note-info { background: var(--accent-light); color: var(--accent); }
+  .note-warn { background: #fef3c7; color: #92400e; }
+  @media (prefers-color-scheme: dark) {
+    .note-warn { background: #422006; color: var(--warn); }
+  }
+  .bend-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px;
+    background: var(--section-bg);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+  }
+  .bend-row input {
+    width: 80px;
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
+  .bend-row label { font-size: 0.78rem; color: var(--muted); margin-bottom: 0; }
+  .add-bend-btn {
+    background: var(--section-bg);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    width: 100%;
+    font-size: 0.85rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: inherit;
+    margin-bottom: 12px;
+  }
+  .add-bend-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 4px;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 24px 0;
+  }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Bend Allowance Calculator</h1>
+    <p>Calculate flat pattern length, bend allowance, and bend deduction for sheet metal parts.</p>
+  </header>
+
+  <div class="card">
+    <h2><span class="icon">📐</span> Material & Bend Setup</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Material Thickness (T) <span class="unit">in</span></label>
+        <input type="number" id="thickness" value="0.060" step="0.001" min="0.001">
+      </div>
+      <div class="field">
+        <label>Units</label>
+        <select id="units">
+          <option value="in">Inches</option>
+          <option value="mm">Millimeters</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Inside Bend Radius (R) <span class="unit" id="radiusUnit">in</span></label>
+        <input type="number" id="radius" value="0.060" step="0.001" min="0.001">
+      </div>
+      <div class="field">
+        <label>Bend Angle (A) <span class="unit">degrees</span></label>
+        <input type="number" id="angle" value="90" step="1" min="1" max="180">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>K-Factor</label>
+        <select id="kPreset">
+          <option value="0.33">Air Bend - Soft Material (0.33)</option>
+          <option value="0.40">Air Bend - Medium (0.40)</option>
+          <option value="0.50">Air Bend - Hard (0.50)</option>
+          <option value="0.42">Bottom Bend - Soft (0.42)</option>
+          <option value="0.45">Bottom/Coin - Hard (0.45)</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="field" id="customKField" style="display:none">
+        <label>Custom K-Factor</label>
+        <input type="number" id="customK" value="0.40" step="0.01" min="0.01" max="0.99">
+      </div>
+    </div>
+    <p class="help">K-factor is the ratio of the neutral axis location to the material thickness. Typical range: 0.3 - 0.5.</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">📏</span> Flat Pattern Legs</h2>
+    <div class="field-row">
+      <div class="field">
+        <label>Leg 1 Length <span class="unit" id="leg1Unit">in</span></label>
+        <input type="number" id="leg1" value="1.000" step="0.001" min="0">
+      </div>
+      <div class="field">
+        <label>Leg 2 Length <span class="unit" id="leg2Unit">in</span></label>
+        <input type="number" id="leg2" value="1.000" step="0.001" min="0">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="icon">🔄</span> Multiple Bends (Optional)</h2>
+    <p class="help" style="margin-bottom:10px;">Add up to 3 more bends to calculate total flat blank length.</p>
+    <div id="extraBends"></div>
+    <button class="add-bend-btn" id="addBendBtn" onclick="addBend()">+ Add Another Bend</button>
+  </div>
+
+  <button class="btn" onclick="calc()">Calculate Bend Allowance</button>
+
+  <div class="results-card" id="results">
+    <h2>Results — Single Bend</h2>
+    <div class="result-grid">
+      <div class="result-box">
+        <div class="label">Bend Allowance (BA)</div>
+        <div class="value" id="resBA">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Bend Deduction (BD)</div>
+        <div class="value" id="resBD">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Outside Setback (OSSB)</div>
+        <div class="value" id="resOSSB">—</div>
+      </div>
+      <div class="result-box">
+        <div class="label">Flat Pattern Length</div>
+        <div class="value" id="resFlat">—</div>
+      </div>
+    </div>
+    <div id="multiBendResults" style="display:none;margin-top:20px;">
+      <h2 style="font-size:1rem;font-weight:600;color:var(--accent);margin-bottom:12px;">Multi-Bend Flat Blank</h2>
+      <div class="result-grid">
+        <div class="result-box full">
+          <div class="label">Total Flat Blank Length</div>
+          <div class="value" id="resTotalFlat">—</div>
+          <div class="secondary" id="resTotalBreakdown"></div>
+        </div>
+      </div>
+    </div>
+    <div class="note-box note-info" id="noteBox" style="display:none;margin-top:12px;"></div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>Understanding Bend Allowance</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Bend allowance is the length of the arc of the neutral axis between the bend lines. When sheet metal is bent, the outside surface stretches while the inside surface compresses. The neutral axis — the line where the material neither stretches nor compresses — shifts inward from the geometric center. The K-factor describes where that neutral axis sits as a ratio of the material thickness.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">The Bend Allowance Formula</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:4px;">
+      <strong>BA = (π/180) × (R + K × T) × A</strong>
+    </p>
+    <ul style="font-size:0.92rem;color:var(--muted);line-height:1.8;margin:0 0 12px 20px;">
+      <li><strong>R</strong> = inside bend radius</li>
+      <li><strong>K</strong> = K-factor (neutral axis position / thickness)</li>
+      <li><strong>T</strong> = material thickness</li>
+      <li><strong>A</strong> = bend angle in degrees</li>
+    </ul>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The flat pattern length is calculated by adding the leg lengths (flange dimensions measured to the inside of the bend) plus the bend allowance. Alternatively, you can use bend deduction: flat length = leg1 + leg2 - BD. Both methods produce the same result, but different CAD systems and shops prefer one over the other.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Bend Allowance vs. Bend Deduction</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Bend allowance adds material to account for the stretch in the bend zone — it represents the actual arc length the neutral axis follows. Bend deduction, on the other hand, is the amount of material you subtract from the total of outside dimension measurements. The relationship is: BD = 2 × OSSB − BA, where OSSB (outside setback) is (R + T) × tan(A/2). Many shops use bend deduction tables because outside dimensions are easier to measure on finished parts.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">K-Factor Selection Guide</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The K-factor varies based on the material, thickness, bend method, and tooling. For air bending with soft materials like mild steel and aluminum, K = 0.33 is typical. Medium-hardness materials like cold-rolled steel use K = 0.40. Hard materials like stainless steel and spring steel push K toward 0.50. Bottom bending and coining produce tighter bends with K-factors between 0.40 and 0.45. If your inside bend radius is less than the material thickness, the neutral axis shifts further inward, increasing the effective K-factor. For the most accurate results, run test bends on scrap material and back-calculate your actual K-factor from the flat pattern length.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Air Bending vs. Bottom Bending</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      Air bending is the most common method in modern press brake work. The punch pushes the material into the die opening without bottoming out, so the bend radius is determined by the punch tip and the die opening width. Air bending requires less tonnage than bottom bending and allows different angles from the same tooling. Bottom bending (or bottoming) forces the material to conform to the punch and die angle, producing more consistent results but requiring 3-5 times more tonnage. Coining takes it further, applying enough force to plastically deform the material into the exact tooling shape, requiring 5-8 times the tonnage of air bending. Each method produces different K-factors and springback characteristics.
+    </p>
+  </div>
+
+  <footer>
+    <p>Bend allowance calculated using BA = (π/180) × (R + K × T) × A. Values are theoretical estimates. Always verify with test bends for production work.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let extraBendCount = 0;
+
+$('kPreset').addEventListener('change', function() {
+  $('customKField').style.display = this.value === 'custom' ? '' : 'none';
+});
+
+$('units').addEventListener('change', function() {
+  const u = this.value;
+  document.querySelectorAll('.unit').forEach(el => {
+    if (el.id !== '') return;
+  });
+  $('radiusUnit').textContent = u;
+  $('leg1Unit').textContent = u;
+  $('leg2Unit').textContent = u;
+});
+
+function addBend() {
+  if (extraBendCount >= 3) return;
+  extraBendCount++;
+  const u = $('units').value;
+  const div = document.createElement('div');
+  div.className = 'bend-row';
+  div.id = 'bendRow' + extraBendCount;
+  div.innerHTML = `
+    <div style="flex:1">
+      <label>Angle °</label>
+      <input type="number" class="extra-angle" value="90" step="1" min="1" max="180">
+    </div>
+    <div style="flex:1">
+      <label>Radius <span class="unit">${u}</span></label>
+      <input type="number" class="extra-radius" value="${$('radius').value}" step="0.001" min="0.001">
+    </div>
+    <div style="flex:1">
+      <label>Next Leg <span class="unit">${u}</span></label>
+      <input type="number" class="extra-leg" value="1.000" step="0.001" min="0">
+    </div>
+    <button class="remove-btn" onclick="removeBend(this)">&times;</button>
+  `;
+  $('extraBends').appendChild(div);
+  if (extraBendCount >= 3) $('addBendBtn').style.display = 'none';
+}
+
+function removeBend(btn) {
+  btn.parentElement.remove();
+  extraBendCount--;
+  $('addBendBtn').style.display = '';
+}
+
+function calcSingleBend(R, T, A_deg, K) {
+  const A_rad = A_deg * Math.PI / 180;
+  const BA = (Math.PI / 180) * (R + K * T) * A_deg;
+  const OSSB = (R + T) * Math.tan(A_rad / 2);
+  const BD = 2 * OSSB - BA;
+  return { BA, BD, OSSB };
+}
+
+function calc() {
+  const T = parseFloat($('thickness').value);
+  const R = parseFloat($('radius').value);
+  const A = parseFloat($('angle').value);
+  const K = $('kPreset').value === 'custom' ? parseFloat($('customK').value) : parseFloat($('kPreset').value);
+  const leg1 = parseFloat($('leg1').value) || 0;
+  const leg2 = parseFloat($('leg2').value) || 0;
+  const u = $('units').value;
+
+  if (isNaN(T) || isNaN(R) || isNaN(A) || isNaN(K) || T <= 0 || R <= 0 || A <= 0) return;
+
+  const { BA, BD, OSSB } = calcSingleBend(R, T, A, K);
+  const flatLen = leg1 + BA + leg2;
+
+  const dec = u === 'mm' ? 3 : 4;
+  $('resBA').textContent = BA.toFixed(dec) + ' ' + u;
+  $('resBD').textContent = BD.toFixed(dec) + ' ' + u;
+  $('resOSSB').textContent = OSSB.toFixed(dec) + ' ' + u;
+  $('resFlat').textContent = flatLen.toFixed(dec) + ' ' + u;
+
+  // Multi-bend
+  const extraAngles = document.querySelectorAll('.extra-angle');
+  if (extraAngles.length > 0) {
+    let totalFlat = leg1 + BA + leg2;
+    let breakdown = `Leg1(${leg1.toFixed(dec)}) + BA1(${BA.toFixed(dec)}) + Leg2(${leg2.toFixed(dec)})`;
+    const extraRadii = document.querySelectorAll('.extra-radius');
+    const extraLegs = document.querySelectorAll('.extra-leg');
+    for (let i = 0; i < extraAngles.length; i++) {
+      const eA = parseFloat(extraAngles[i].value) || 90;
+      const eR = parseFloat(extraRadii[i].value) || R;
+      const eL = parseFloat(extraLegs[i].value) || 0;
+      const eb = calcSingleBend(eR, T, eA, K);
+      totalFlat += eb.BA + eL;
+      breakdown += ` + BA${i+2}(${eb.BA.toFixed(dec)}) + Leg${i+3}(${eL.toFixed(dec)})`;
+    }
+    $('resTotalFlat').textContent = totalFlat.toFixed(dec) + ' ' + u;
+    $('resTotalBreakdown').textContent = breakdown;
+    $('multiBendResults').style.display = '';
+  } else {
+    $('multiBendResults').style.display = 'none';
+  }
+
+  // Notes
+  if (R < T) {
+    $('noteBox').textContent = '⚠️ Inside radius is less than material thickness. This is a sharp bend — expect higher K-factor, potential cracking on hard materials, and reduced fatigue life.';
+    $('noteBox').className = 'note-box note-warn';
+    $('noteBox').style.display = '';
+  } else {
+    $('noteBox').textContent = 'Formula: BA = (π/180) × (' + R.toFixed(dec) + ' + ' + K.toFixed(2) + ' × ' + T.toFixed(dec) + ') × ' + A + '° = ' + BA.toFixed(dec) + ' ' + u;
+    $('noteBox').className = 'note-box note-info';
+    $('noteBox').style.display = '';
+  }
+
+  $('results').style.display = '';
+}
+</script>
+</body>
+</html>

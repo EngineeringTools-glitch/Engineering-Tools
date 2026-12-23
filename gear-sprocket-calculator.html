@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gear &amp; Sprocket Calculator - Spur Gear Dimensions, Chain Drive</title>
+<meta name="description" content="Free gear and sprocket calculator. Calculate spur gear pitch diameter, outside diameter, root diameter, center distance, and gear ratio. Includes chain sprocket pitch diameter calculator.">
+<meta property="og:title" content="Gear & Sprocket Calculator">
+<meta property="og:description" content="Calculate spur gear dimensions (module and diametral pitch), gear ratios, and chain sprocket pitch diameters for ANSI roller chains.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706;
+    --section-bg: #f1f5f9; --danger: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24;
+      --section-bg: #162032; --danger: #f87171;
+    }
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+</style>
+<style>
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+  header { text-align: center; margin-bottom: 32px; }
+  header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 4px; }
+  header p { color: var(--muted); font-size: 0.95rem; }
+  .tabs { display: flex; gap: 0; margin-bottom: 24px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .tab { flex: 1; padding: 12px; text-align: center; font-size: 0.95rem; font-weight: 500; cursor: pointer; background: var(--card); border: none; color: var(--muted); transition: background 0.15s, color 0.15s; font-family: inherit; }
+  .tab.active { background: var(--accent); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .icon { font-size: 1.2rem; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; color: var(--muted); }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font-size: 0.95rem; font-family: inherit; transition: border-color 0.15s; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+  .help { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+</style>
+<style>
+  .results-card { background: var(--card); border: 2px solid var(--accent); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .results-card h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; color: var(--accent); }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .result-box { background: var(--section-bg); border-radius: 10px; padding: 16px; text-align: center; }
+  .result-box .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  .result-box .value { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .result-box .secondary { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .result-box.full { grid-column: 1 / -1; }
+  footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card-bg,#fff); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; border-radius:0; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Gear &amp; Sprocket Calculator</h1>
+    <p>Calculate spur gear dimensions and chain sprocket pitch diameters.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setMode('gear')">Spur Gear</button>
+    <button class="tab" onclick="setMode('sprocket')">Chain Sprocket</button>
+  </div>
+
+  <!-- Spur Gear Panel -->
+  <div id="panelGear">
+    <div class="card">
+      <h2><span class="icon">⚙️</span> Gear Parameters</h2>
+      <div class="field">
+        <label>Sizing System</label>
+        <select id="gSystem" oninput="calc()">
+          <option value="dp">Diametral Pitch (Imperial)</option>
+          <option value="mod">Module (Metric)</option>
+        </select>
+      </div>
+      <div class="field" id="dpField">
+        <label>Diametral Pitch (DP) <span style="font-size:0.78rem;color:var(--muted);">teeth per inch</span></label>
+        <select id="gDP" oninput="calc()">
+          <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+          <option value="8">8</option><option value="10">10</option><option value="12" selected>12</option>
+          <option value="16">16</option><option value="20">20</option><option value="24">24</option>
+          <option value="32">32</option><option value="48">48</option><option value="64">64</option>
+        </select>
+      </div>
+      <div class="field" id="modField" style="display:none;">
+        <label>Module (m) <span style="font-size:0.78rem;color:var(--muted);">mm</span></label>
+        <select id="gMod" oninput="calc()">
+          <option value="0.5">0.5</option><option value="0.8">0.8</option><option value="1">1</option>
+          <option value="1.25">1.25</option><option value="1.5">1.5</option><option value="2" selected>2</option>
+          <option value="2.5">2.5</option><option value="3">3</option><option value="4">4</option>
+          <option value="5">5</option><option value="6">6</option><option value="8">8</option>
+          <option value="10">10</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Pressure Angle</label>
+        <select id="gPA" oninput="calc()">
+          <option value="20">20° (Standard)</option>
+          <option value="14.5">14.5° (Legacy)</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Gear 1 — Teeth (N₁)</label>
+          <input type="number" id="gN1" value="20" min="7" step="1" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Gear 2 — Teeth (N₂)</label>
+          <input type="number" id="gN2" value="40" min="7" step="1" oninput="calc()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sprocket Panel -->
+  <div id="panelSprocket" style="display:none;">
+    <div class="card">
+      <h2><span class="icon">🔗</span> Chain Sprocket Parameters</h2>
+      <div class="field">
+        <label>Chain Size (ANSI)</label>
+        <select id="sChain" oninput="calc()">
+          <option value="0.250">#25 — ¼″ pitch</option>
+          <option value="0.375">#35 — ⅜″ pitch</option>
+          <option value="0.500" selected>#40 — ½″ pitch</option>
+          <option value="0.625">#50 — ⅝″ pitch</option>
+          <option value="0.750">#60 — ¾″ pitch</option>
+          <option value="1.000">#80 — 1″ pitch</option>
+          <option value="1.250">#100 — 1¼″ pitch</option>
+          <option value="1.500">#120 — 1½″ pitch</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Sprocket 1 Teeth</label>
+          <input type="number" id="sN1" value="17" min="7" step="1" oninput="calc()">
+        </div>
+        <div class="field">
+          <label>Sprocket 2 Teeth</label>
+          <input type="number" id="sN2" value="34" min="7" step="1" oninput="calc()">
+        </div>
+      </div>
+      <div class="field">
+        <label>Driver RPM (optional)</label>
+        <input type="number" id="sRPM" value="1750" step="1" oninput="calc()">
+      </div>
+    </div>
+  </div>
+
+  <div class="results-card">
+    <h2>📊 Results</h2>
+    <div id="results" class="result-grid"></div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="card" style="margin-top:8px;">
+    <h2>Spur Gear Terminology and Calculations</h2>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Spur gears are the simplest and most common type of gear, with teeth cut parallel to the axis of rotation. They transmit motion between parallel shafts and are found in everything from clocks to industrial gearboxes. The key dimensions of a spur gear are all derived from two values: the number of teeth and the tooth size, which is expressed as either diametral pitch (imperial) or module (metric).
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Diametral Pitch vs. Module</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      Diametral pitch (DP) is the number of teeth per inch of pitch diameter: DP = N / PD. A higher DP means smaller teeth. Module (m) is the metric equivalent and works inversely: m = PD / N, expressed in millimeters. The two are related by m = 25.4 / DP. Two gears must have the same DP or module to mesh correctly. Common DPs include 12, 16, 20, 24, 32, and 48. Common modules include 1, 1.5, 2, 2.5, 3, and 5.
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Key Gear Dimensions</h3>
+    <ul style="font-size:0.92rem;color:var(--muted);line-height:1.8;margin:0 0 12px 20px;">
+      <li><strong>Pitch Diameter (PD)</strong> = N / DP or N × m — the theoretical circle where teeth mesh</li>
+      <li><strong>Outside Diameter (OD)</strong> = (N+2) / DP — the outer edge of the gear</li>
+      <li><strong>Root Diameter</strong> = (N−2.5) / DP — the bottom of the tooth space</li>
+      <li><strong>Center Distance</strong> = (PD₁ + PD₂) / 2 — shaft-to-shaft distance</li>
+      <li><strong>Circular Pitch</strong> = π / DP — tooth-to-tooth arc distance on the pitch circle</li>
+    </ul>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Gear Ratio and Direction</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      The gear ratio equals the number of teeth on the driven gear divided by the teeth on the driver. A 40-tooth gear driven by a 20-tooth pinion gives a 2:1 reduction — half the speed, double the torque. External spur gears always reverse the direction of rotation. To maintain the same direction, an idler gear is added between driver and driven, which changes direction without affecting the ratio (since it appears in both numerator and denominator).
+    </p>
+    <h3 style="font-size:1rem;font-weight:600;margin:14px 0 8px;">Chain Drive Systems</h3>
+    <p style="font-size:0.92rem;color:var(--muted);line-height:1.7;">
+      Roller chain drives use sprockets instead of gears. The sprocket pitch diameter is calculated as PD = pitch / sin(180°/N), where pitch is the chain link spacing and N is the number of teeth. Unlike gear drives, chain drives maintain the same rotation direction between driver and driven sprockets. ANSI chain sizes are numbered by their pitch in eighths of an inch — #40 chain has a ½″ pitch (4/8 = 0.500″). Minimum recommended teeth on the driver sprocket is 17 for smooth operation at moderate speeds, though 11-tooth sprockets work at low speeds. Odd tooth counts on the driver sprocket help distribute chain wear evenly.
+    </p>
+  </div>
+
+  <footer>
+    <p>Gear dimensions are for standard tooth profiles. Consult AGMA standards for profile-shifted, helical, or high-precision gears.</p>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let mode = 'gear';
+
+function setMode(m) {
+  mode = m;
+  $('panelGear').style.display = m === 'gear' ? '' : 'none';
+  $('panelSprocket').style.display = m === 'sprocket' ? '' : 'none';
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', (m==='gear' && i===0) || (m==='sprocket' && i===1));
+  });
+  calc();
+}
+
+$('gSystem').addEventListener('change', () => {
+  const isMod = $('gSystem').value === 'mod';
+  $('dpField').style.display = isMod ? 'none' : '';
+  $('modField').style.display = isMod ? '' : 'none';
+  calc();
+});
+
+function fmt(n, d) {
+  if (n >= 1000) return n.toFixed(d||0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  if (n >= 10) return n.toFixed(d||3);
+  return n.toFixed(d||4);
+}
+
+function calc() {
+  let html = '';
+
+  if (mode === 'gear') {
+    const isMod = $('gSystem').value === 'mod';
+    const N1 = parseInt($('gN1').value) || 0;
+    const N2 = parseInt($('gN2').value) || 0;
+    if (!N1 || !N2) { $('results').innerHTML = '<div class="result-box full"><div class="label">Enter teeth counts</div><div class="value">—</div></div>'; return; }
+
+    let PD1, PD2, OD1, OD2, root1, root2, CP, unit;
+    if (isMod) {
+      const m = parseFloat($('gMod').value);
+      PD1 = N1 * m; PD2 = N2 * m;
+      OD1 = (N1+2) * m; OD2 = (N2+2) * m;
+      root1 = (N1-2.5) * m; root2 = (N2-2.5) * m;
+      CP = Math.PI * m;
+      unit = 'mm';
+    } else {
+      const DP = parseFloat($('gDP').value);
+      PD1 = N1/DP; PD2 = N2/DP;
+      OD1 = (N1+2)/DP; OD2 = (N2+2)/DP;
+      root1 = (N1-2.5)/DP; root2 = (N2-2.5)/DP;
+      CP = Math.PI / DP;
+      unit = 'in';
+    }
+    const CD = (PD1 + PD2) / 2;
+    const ratio = N2 / N1;
+    const toothThk = CP / 2;
+
+    html = `
+      <div class="result-box"><div class="label">Gear 1 Pitch Ø</div><div class="value">${fmt(PD1)} ${unit}</div><div class="secondary">${N1} teeth</div></div>
+      <div class="result-box"><div class="label">Gear 2 Pitch Ø</div><div class="value">${fmt(PD2)} ${unit}</div><div class="secondary">${N2} teeth</div></div>
+      <div class="result-box"><div class="label">Gear 1 OD</div><div class="value">${fmt(OD1)} ${unit}</div></div>
+      <div class="result-box"><div class="label">Gear 2 OD</div><div class="value">${fmt(OD2)} ${unit}</div></div>
+      <div class="result-box"><div class="label">Center Distance</div><div class="value">${fmt(CD)} ${unit}</div></div>
+      <div class="result-box"><div class="label">Gear Ratio</div><div class="value">${fmt(ratio,2)}:1</div><div class="secondary">${ratio > 1 ? 'reduction' : ratio < 1 ? 'overdrive' : 'direct'}</div></div>
+      <div class="result-box"><div class="label">Circular Pitch</div><div class="value">${fmt(CP)} ${unit}</div></div>
+      <div class="result-box"><div class="label">Tooth Thickness</div><div class="value">${fmt(toothThk)} ${unit}</div><div class="secondary">on pitch circle</div></div>
+    `;
+
+  } else {
+    const pitch = parseFloat($('sChain').value);
+    const N1 = parseInt($('sN1').value) || 0;
+    const N2 = parseInt($('sN2').value) || 0;
+    const rpm = parseFloat($('sRPM').value) || 0;
+    if (!N1 || !N2) { $('results').innerHTML = '<div class="result-box full"><div class="label">Enter teeth counts</div><div class="value">—</div></div>'; return; }
+
+    const PD1 = pitch / Math.sin(Math.PI / N1);
+    const PD2 = pitch / Math.sin(Math.PI / N2);
+    const ratio = N2 / N1;
+    const outRPM = rpm > 0 ? rpm / ratio : 0;
+    const chainSpeed = rpm > 0 ? N1 * pitch * rpm / 12 : 0;
+
+    html = `
+      <div class="result-box"><div class="label">Sprocket 1 PD</div><div class="value">${fmt(PD1)} in</div><div class="secondary">${N1} teeth</div></div>
+      <div class="result-box"><div class="label">Sprocket 2 PD</div><div class="value">${fmt(PD2)} in</div><div class="secondary">${N2} teeth</div></div>
+      <div class="result-box"><div class="label">Speed Ratio</div><div class="value">${fmt(ratio,2)}:1</div><div class="secondary">${ratio > 1 ? 'reduction' : 'overdrive'}</div></div>
+      <div class="result-box"><div class="label">Output RPM</div><div class="value">${rpm > 0 ? fmt(outRPM,1) : '—'}</div></div>
+      <div class="result-box"><div class="label">Chain Speed</div><div class="value">${rpm > 0 ? fmt(chainSpeed,0) + ' FPM' : '—'}</div></div>
+      <div class="result-box"><div class="label">Chain Pitch</div><div class="value">${pitch}″</div></div>
+    `;
+  }
+
+  $('results').innerHTML = html;
+}
+
+document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>

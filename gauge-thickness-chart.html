@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sheet Metal Gauge Thickness Chart - Steel, Stainless, Aluminum</title>
+<meta name="description" content="Interactive sheet metal gauge thickness chart. Look up gauge to inches and mm for standard steel, stainless steel, aluminum, and galvanized steel.">
+<meta property="og:title" content="Sheet Metal Gauge Thickness Chart">
+<meta property="og:description" content="Sheet metal gauge to thickness conversion chart for steel, stainless, aluminum, and galvanized. Includes weight per square foot.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .tabs { display:flex; gap:4px; margin-bottom:16px; flex-wrap:wrap; }
+  .tab-btn { padding:8px 16px; border:1px solid var(--border); background:var(--section-bg); border-radius:6px; cursor:pointer; font-size:0.85rem; font-family:inherit; color:var(--text); }
+  .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"], input[type="text"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .gauge-table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+  .gauge-table th { background:var(--section-bg); padding:10px 8px; text-align:left; font-weight:600; border:1px solid var(--border); position:sticky; top:0; }
+  .gauge-table td { padding:8px; border:1px solid var(--border); }
+  .gauge-table tr:hover { background:var(--accent-light); }
+  .gauge-table tr.highlight { background:var(--accent-light); font-weight:600; }
+  .filter-row { margin-bottom:12px; }
+  .filter-row input { max-width:200px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Sheet Metal Gauge Chart</h1>
+    <p>Look up gauge number to thickness in inches and mm for steel, stainless, aluminum, and galvanized.</p>
+  </header>
+
+  <div class="card">
+    <h2>Gauge Thickness Reference</h2>
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" onclick="showTab('steel')">Standard Steel</button>
+      <button class="tab-btn" onclick="showTab('stainless')">Stainless Steel</button>
+      <button class="tab-btn" onclick="showTab('aluminum')">Aluminum</button>
+      <button class="tab-btn" onclick="showTab('galvanized')">Galvanized</button>
+    </div>
+    <div class="filter-row">
+      <label>Filter by Gauge</label>
+      <input type="text" id="filterInput" placeholder="e.g. 16" oninput="renderTable()">
+    </div>
+    <div id="tableContainer" style="overflow-x:auto;"></div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Why Gauge Numbers Differ Between Metals</h2>
+    <p>One of the most confusing aspects of sheet metal gauges is that the same gauge number represents different thicknesses depending on the material. For example, 16-gauge standard steel is 0.0598 inches thick, while 16-gauge aluminum is 0.0508 inches. This is because the gauge systems were developed independently for different industries and metals. Standard (USS) steel gauges are based on the weight of the sheet per square foot, while aluminum and stainless steel use their own gauge standards derived from the Brown and Sharpe wire gauge system.</p>
+
+    <h3>Gauge vs. Millimeters for International Work</h3>
+    <p>The gauge system is primarily used in the United States. International engineering and ISO standards specify sheet metal thickness directly in millimeters, which eliminates the confusion of different gauge scales. When working with overseas suppliers or on international projects, always specify thickness in millimeters rather than gauge numbers. This chart includes both inches and millimeters for each gauge to make conversion easy.</p>
+
+    <h3>Common Gauges by Application</h3>
+    <ul>
+      <li><strong>Automotive body panels:</strong> 18-20 gauge steel (0.048-0.036")</li>
+      <li><strong>HVAC ductwork:</strong> 22-26 gauge galvanized (0.034-0.022")</li>
+      <li><strong>Electrical enclosures:</strong> 14-16 gauge steel (0.075-0.060")</li>
+      <li><strong>Appliance housings:</strong> 20-24 gauge steel (0.036-0.024")</li>
+      <li><strong>Aircraft skin:</strong> 0.032-0.063" aluminum (not typically specified by gauge)</li>
+      <li><strong>Food processing equipment:</strong> 14-18 gauge stainless steel</li>
+      <li><strong>Roofing and siding:</strong> 24-29 gauge galvanized steel</li>
+    </ul>
+
+    <h3>Weight Per Square Foot</h3>
+    <p>Knowing the weight per square foot of sheet metal is essential for shipping estimates, structural load calculations, and material ordering. The weight is calculated by multiplying the thickness by the material density. Steel weighs approximately 490 lb/ft³ (0.284 lb/in³), so a 1-square-foot sheet that is 0.060 inches thick (16 gauge) weighs about 2.5 pounds. Aluminum is roughly one-third the weight of steel for the same thickness, making it preferred for weight-sensitive applications.</p>
+
+    <h3>Ordering Sheet Metal</h3>
+    <p>When ordering, always confirm whether the supplier uses the same gauge standard you are referencing. The safest approach is to specify thickness in decimal inches or millimeters alongside the gauge number. Standard sheet sizes are 48"×96" and 48"×120" for steel, though many suppliers offer custom cut-to-size options. For stainless and aluminum, 48"×96" and 48"×144" are common.</p>
+  </div>
+
+  <footer>Engineering Calculators</footer>
+</div>
+<script>
+const data = {
+  steel: [
+    {g:7,in:0.1793,mm:4.554},{g:8,in:0.1644,mm:4.176},{g:9,in:0.1495,mm:3.797},
+    {g:10,in:0.1345,mm:3.416},{g:11,in:0.1196,mm:3.038},{g:12,in:0.1046,mm:2.657},
+    {g:13,in:0.0897,mm:2.278},{g:14,in:0.0747,mm:1.897},{g:15,in:0.0673,mm:1.709},
+    {g:16,in:0.0598,mm:1.519},{g:17,in:0.0538,mm:1.367},{g:18,in:0.0478,mm:1.214},
+    {g:19,in:0.0418,mm:1.062},{g:20,in:0.0359,mm:0.912},{g:21,in:0.0329,mm:0.836},
+    {g:22,in:0.0299,mm:0.759},{g:23,in:0.0269,mm:0.683},{g:24,in:0.0239,mm:0.607},
+    {g:25,in:0.0209,mm:0.531},{g:26,in:0.0179,mm:0.455},{g:27,in:0.0164,mm:0.417},
+    {g:28,in:0.0149,mm:0.378},{g:29,in:0.0135,mm:0.343},{g:30,in:0.0120,mm:0.305}
+  ],
+  stainless: [
+    {g:7,in:0.1875,mm:4.763},{g:8,in:0.1719,mm:4.366},{g:9,in:0.1563,mm:3.969},
+    {g:10,in:0.1406,mm:3.571},{g:11,in:0.1250,mm:3.175},{g:12,in:0.1094,mm:2.779},
+    {g:13,in:0.0938,mm:2.381},{g:14,in:0.0781,mm:1.984},{g:15,in:0.0703,mm:1.786},
+    {g:16,in:0.0625,mm:1.588},{g:17,in:0.0563,mm:1.429},{g:18,in:0.0500,mm:1.270},
+    {g:19,in:0.0438,mm:1.113},{g:20,in:0.0375,mm:0.953},{g:21,in:0.0344,mm:0.874},
+    {g:22,in:0.0313,mm:0.794},{g:23,in:0.0281,mm:0.714},{g:24,in:0.0250,mm:0.635},
+    {g:25,in:0.0219,mm:0.556},{g:26,in:0.0188,mm:0.478},{g:27,in:0.0172,mm:0.437},
+    {g:28,in:0.0156,mm:0.396},{g:29,in:0.0141,mm:0.358},{g:30,in:0.0125,mm:0.318}
+  ],
+  aluminum: [
+    {g:7,in:0.1443,mm:3.665},{g:8,in:0.1285,mm:3.264},{g:9,in:0.1144,mm:2.906},
+    {g:10,in:0.1019,mm:2.588},{g:11,in:0.0907,mm:2.304},{g:12,in:0.0808,mm:2.052},
+    {g:13,in:0.0720,mm:1.829},{g:14,in:0.0641,mm:1.628},{g:15,in:0.0571,mm:1.450},
+    {g:16,in:0.0508,mm:1.290},{g:17,in:0.0453,mm:1.151},{g:18,in:0.0403,mm:1.024},
+    {g:19,in:0.0359,mm:0.912},{g:20,in:0.0320,mm:0.813},{g:21,in:0.0285,mm:0.724},
+    {g:22,in:0.0253,mm:0.643},{g:23,in:0.0226,mm:0.574},{g:24,in:0.0201,mm:0.511},
+    {g:25,in:0.0179,mm:0.455},{g:26,in:0.0159,mm:0.404},{g:27,in:0.0142,mm:0.361},
+    {g:28,in:0.0126,mm:0.320},{g:29,in:0.0113,mm:0.287},{g:30,in:0.0100,mm:0.254}
+  ],
+  galvanized: [
+    {g:7,in:0.1793,mm:4.554},{g:8,in:0.1681,mm:4.270},{g:9,in:0.1532,mm:3.891},
+    {g:10,in:0.1382,mm:3.510},{g:11,in:0.1233,mm:3.132},{g:12,in:0.1084,mm:2.753},
+    {g:13,in:0.0934,mm:2.372},{g:14,in:0.0785,mm:1.994},{g:15,in:0.0710,mm:1.803},
+    {g:16,in:0.0635,mm:1.613},{g:17,in:0.0575,mm:1.461},{g:18,in:0.0516,mm:1.311},
+    {g:19,in:0.0456,mm:1.158},{g:20,in:0.0396,mm:1.006},{g:21,in:0.0366,mm:0.930},
+    {g:22,in:0.0336,mm:0.853},{g:23,in:0.0306,mm:0.777},{g:24,in:0.0276,mm:0.701},
+    {g:25,in:0.0247,mm:0.627},{g:26,in:0.0217,mm:0.551},{g:27,in:0.0202,mm:0.513},
+    {g:28,in:0.0187,mm:0.475},{g:29,in:0.0172,mm:0.437},{g:30,in:0.0157,mm:0.399}
+  ]
+};
+// densities lb/in³ for weight/sqft calc
+const densities = { steel: 0.284, stainless: 0.289, aluminum: 0.098, galvanized: 0.284 };
+let currentTab = 'steel';
+
+function showTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['steel','stainless','aluminum','galvanized'][i] === tab);
+  });
+  renderTable();
+}
+
+function renderTable() {
+  const filter = document.getElementById('filterInput').value.trim();
+  const rows = data[currentTab].filter(r => !filter || String(r.g).includes(filter));
+  const dens = densities[currentTab];
+  let html = '<table class="gauge-table"><tr><th>Gauge</th><th>Inches</th><th>mm</th><th>lb/ft²</th></tr>';
+  for (const r of rows) {
+    const lbft2 = (r.in * 12 * 12 * dens).toFixed(2);
+    html += `<tr onclick="this.classList.toggle('highlight')"><td>${r.g}</td><td>${r.in.toFixed(4)}</td><td>${r.mm.toFixed(3)}</td><td>${lbft2}</td></tr>`;
+  }
+  html += '</table>';
+  if (!rows.length) html = '<p style="color:var(--muted);padding:20px;text-align:center;">No matching gauges found.</p>';
+  document.getElementById('tableContainer').innerHTML = html;
+}
+renderTable();
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surface Roughness Converter - Ra, Rz, RMS, N-Grade</title>
+<meta name="description" content="Free surface roughness converter. Convert between Ra (microinch, micrometer), Rz, RMS/Rq, CLA, and ISO N-grade with machining process suggestions.">
+<meta property="og:title" content="Surface Roughness Converter - Ra, Rz, RMS, ISO N-Grade">
+<meta property="og:description" content="Convert surface finish values between Ra, Rz, RMS, CLA, and ISO N-grade. Includes machining process suggestions for target finishes.">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.1rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+  .process-box { margin-top:16px; padding:14px; background:var(--section-bg); border-radius:8px; }
+  .process-box .proc-title { font-weight:600; font-size:0.9rem; margin-bottom:4px; }
+  .process-box .proc-text { font-size:0.85rem; color:var(--muted); }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  .seo-content table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.85rem; }
+  .seo-content th, .seo-content td { padding:8px 10px; border:1px solid var(--border); text-align:left; }
+  .seo-content th { background:var(--section-bg); font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav { display:flex; align-items:center; gap:10px; padding:12px 0; margin-bottom:8px; border-bottom:1px solid var(--border); }
+  .nav-home { color:var(--muted); text-decoration:none; font-size:0.85rem; font-weight:600; padding:6px 12px; border-radius:6px; background:var(--section-bg); }
+  .nav-home:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-home.active { background:var(--accent); color:#fff; }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown-btn { background:var(--section-bg); border:1px solid var(--border); color:var(--text); font-size:0.85rem; padding:6px 14px; border-radius:6px; cursor:pointer; font-family:inherit; }
+  .nav-dropdown-btn:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-btn .arrow { font-size:0.7rem; margin-left:4px; }
+  .nav-dropdown-menu { display:none; position:absolute; top:100%; left:0; margin-top:6px; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); min-width:260px; z-index:1000; padding:8px 0; max-height:70vh; overflow-y:auto; }
+  .nav-dropdown.open .nav-dropdown-menu { display:block; }
+  .nav-cat-header { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); padding:10px 16px 4px; }
+  .nav-dropdown-menu a { display:block; padding:6px 16px 6px 24px; color:var(--text); text-decoration:none; font-size:0.82rem; }
+  .nav-dropdown-menu a:hover { background:var(--accent-light); color:var(--accent); }
+  .nav-dropdown-menu a.active { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Surface Roughness Converter</h1>
+    <p>Convert between Ra, Rz, RMS, CLA, and ISO N-grade surface finish values.</p>
+  </header>
+
+  <div class="card">
+    <h2>Convert Surface Roughness</h2>
+    <div class="row">
+      <div><label>Input Parameter</label>
+        <select id="inputType">
+          <option value="ra_uin">Ra (μin)</option>
+          <option value="ra_um">Ra (μm)</option>
+          <option value="rz_uin">Rz (μin)</option>
+          <option value="rz_um">Rz (μm)</option>
+          <option value="rms">RMS / Rq (μin)</option>
+          <option value="ngrade">ISO N-Grade (N1-N12)</option>
+        </select>
+      </div>
+      <div><label>Value</label>
+        <input type="number" id="inputVal" step="0.01" placeholder="e.g. 32">
+      </div>
+    </div>
+    <button class="btn" onclick="convert()">Convert</button>
+    <div id="results" class="result-grid" style="display:none;">
+      <div class="result-item"><div class="val" id="raUin">-</div><div class="lbl">Ra (μin)</div></div>
+      <div class="result-item"><div class="val" id="raUm">-</div><div class="lbl">Ra (μm)</div></div>
+      <div class="result-item"><div class="val" id="rzUin">-</div><div class="lbl">Rz (μin) ≈</div></div>
+      <div class="result-item"><div class="val" id="rzUm">-</div><div class="lbl">Rz (μm) ≈</div></div>
+      <div class="result-item"><div class="val" id="rmsVal">-</div><div class="lbl">RMS/Rq (μin)</div></div>
+      <div class="result-item"><div class="val" id="claVal">-</div><div class="lbl">CLA (μin)</div></div>
+      <div class="result-item"><div class="val" id="nGrade">-</div><div class="lbl">ISO N-Grade</div></div>
+      <div class="result-item"><div class="val" id="nGradeUm">-</div><div class="lbl">N-Grade Ra (μm)</div></div>
+      <div class="result-item"><div class="val" id="nGradeUin">-</div><div class="lbl">N-Grade Ra (μin)</div></div>
+    </div>
+    <div id="processBox" class="process-box" style="display:none;">
+      <div class="proc-title">Suggested Machining Process</div>
+      <div class="proc-text" id="processText">-</div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Surface Roughness Parameters</h2>
+    <p>Surface roughness is a critical specification in engineering drawings that defines the texture of a machined surface. Different parameters measure different aspects of the surface profile, and engineers must understand the differences to specify and verify finishes correctly.</p>
+
+    <h3>Ra vs. Rz vs. RMS (Rq)</h3>
+    <p><strong>Ra (Roughness Average)</strong> is the most commonly specified parameter worldwide. It represents the arithmetic average of the absolute deviations from the mean line over a sampling length. Ra is forgiving of occasional peaks and valleys because it averages everything out.</p>
+    <p><strong>Rz (Mean Roughness Depth)</strong> measures the average of the five highest peaks and five deepest valleys within the sampling length. Rz is more sensitive to occasional deep scratches or burrs than Ra, making it a better indicator of functional surface quality for sealing surfaces.</p>
+    <p><strong>RMS / Rq (Root Mean Square)</strong> is the root-mean-square average of the profile deviations. For typical machined surfaces, Rq ≈ 1.11 × Ra. RMS weights outliers more heavily than Ra.</p>
+    <p><strong>CLA (Center Line Average)</strong> is the British equivalent of Ra and uses the same calculation method.</p>
+
+    <h3>ISO N-Grade System</h3>
+    <table>
+      <tr><th>N-Grade</th><th>Ra (μin)</th><th>Ra (μm)</th><th>Typical Process</th></tr>
+      <tr><td>N1</td><td>1</td><td>0.025</td><td>Superfinishing, lapping</td></tr>
+      <tr><td>N2</td><td>2</td><td>0.05</td><td>Superfinishing</td></tr>
+      <tr><td>N3</td><td>4</td><td>0.1</td><td>Lapping, honing</td></tr>
+      <tr><td>N4</td><td>8</td><td>0.2</td><td>Grinding, honing</td></tr>
+      <tr><td>N5</td><td>16</td><td>0.4</td><td>Fine grinding</td></tr>
+      <tr><td>N6</td><td>32</td><td>0.8</td><td>Grinding, fine turning</td></tr>
+      <tr><td>N7</td><td>63</td><td>1.6</td><td>Fine turning/milling</td></tr>
+      <tr><td>N8</td><td>125</td><td>3.2</td><td>Turning, milling</td></tr>
+      <tr><td>N9</td><td>250</td><td>6.3</td><td>Rough turning/milling</td></tr>
+      <tr><td>N10</td><td>500</td><td>12.5</td><td>Rough machining</td></tr>
+      <tr><td>N11</td><td>1000</td><td>25</td><td>Sawing, shaping</td></tr>
+      <tr><td>N12</td><td>2000</td><td>50</td><td>Flame cutting, forging</td></tr>
+    </table>
+
+    <h3>Surface Finish Symbols on Engineering Drawings</h3>
+    <p>On engineering drawings, surface finish is specified using a check-mark symbol with the roughness value written inside or above it. A circle at the base of the symbol means the surface must be produced without material removal (as-cast, forged, or molded). A horizontal line indicates machining is required. The parameter type (Ra, Rz) should be noted if it is anything other than Ra, since Ra is the default assumed by most standards.</p>
+
+    <h3>Achieving Target Surface Finishes</h3>
+    <p>Each machining process has a range of achievable surface finishes. Lapping and superfinishing can achieve Ra values below 2 μin (0.05 μm). Cylindrical grinding typically produces 4-32 μin (0.1-0.8 μm). Turning and milling range from 32-250 μin (0.8-6.3 μm) depending on feeds, speeds, tool nose radius, and rigidity. Sawing and rough operations typically leave finishes of 500 μin (12.5 μm) or rougher. Specifying a finish finer than what a process can normally achieve drives cost up significantly.</p>
+  </div>
+
+  <footer>Engineering Calculators</footer>
+</div>
+<script>
+const nGrades = [
+  {n:1, uin:1, um:0.025}, {n:2, uin:2, um:0.05}, {n:3, uin:4, um:0.1},
+  {n:4, uin:8, um:0.2}, {n:5, uin:16, um:0.4}, {n:6, uin:32, um:0.8},
+  {n:7, uin:63, um:1.6}, {n:8, uin:125, um:3.2}, {n:9, uin:250, um:6.3},
+  {n:10, uin:500, um:12.5}, {n:11, uin:1000, um:25}, {n:12, uin:2000, um:50}
+];
+function getNGrade(ra_uin) {
+  let closest = nGrades[0];
+  for (let g of nGrades) {
+    if (Math.abs(Math.log(g.uin) - Math.log(ra_uin)) < Math.abs(Math.log(closest.uin) - Math.log(ra_uin))) closest = g;
+  }
+  return closest;
+}
+function getProcess(ra_uin) {
+  if (ra_uin <= 2) return 'Superfinishing, lapping, polishing — mirror-like surfaces for optical or sealing applications.';
+  if (ra_uin <= 8) return 'Precision grinding, honing — bearing journals, hydraulic cylinder bores, gauge surfaces.';
+  if (ra_uin <= 32) return 'Grinding, fine turning/boring — precision fits, gear teeth, valve seats.';
+  if (ra_uin <= 125) return 'Standard turning, milling, boring — general machined surfaces, most functional features.';
+  if (ra_uin <= 500) return 'Rough turning, milling — non-critical surfaces, rough machining before finishing.';
+  return 'Sawing, flame cutting, forging — surfaces that will be further machined or are non-functional.';
+}
+function fmt(v, dec) {
+  if (v >= 1000) return Math.round(v).toLocaleString();
+  if (v >= 100) return v.toFixed(dec || 0);
+  if (v >= 1) return v.toFixed(dec || 1);
+  return v.toFixed(dec || 3);
+}
+function convert() {
+  const type = document.getElementById('inputType').value;
+  const val = parseFloat(document.getElementById('inputVal').value);
+  if (!val || val <= 0) { alert('Enter a positive value.'); return; }
+  let ra_uin;
+  switch(type) {
+    case 'ra_uin': ra_uin = val; break;
+    case 'ra_um': ra_uin = val * 40; break; // 1 μm = ~39.37 μin, round to 40 for simplicity
+    case 'rz_uin': ra_uin = val / 4; break;
+    case 'rz_um': ra_uin = (val / 4) * 40; break;
+    case 'rms': ra_uin = val / 1.11; break;
+    case 'ngrade': {
+      const n = Math.round(val);
+      const g = nGrades.find(x => x.n === n);
+      if (!g) { alert('N-grade must be between 1 and 12.'); return; }
+      ra_uin = g.uin;
+      break;
+    }
+  }
+  const ra_um = ra_uin / 40;
+  const rz_uin = ra_uin * 4;
+  const rz_um = rz_uin / 40;
+  const rms = ra_uin * 1.11;
+  const cla = ra_uin;
+  const ng = getNGrade(ra_uin);
+
+  document.getElementById('raUin').textContent = fmt(ra_uin);
+  document.getElementById('raUm').textContent = fmt(ra_um, 3);
+  document.getElementById('rzUin').textContent = fmt(rz_uin);
+  document.getElementById('rzUm').textContent = fmt(rz_um, 2);
+  document.getElementById('rmsVal').textContent = fmt(rms);
+  document.getElementById('claVal').textContent = fmt(cla);
+  document.getElementById('nGrade').textContent = 'N' + ng.n;
+  document.getElementById('nGradeUm').textContent = ng.um;
+  document.getElementById('nGradeUin').textContent = ng.uin;
+  document.getElementById('processText').textContent = getProcess(ra_uin);
+  document.getElementById('results').style.display = 'grid';
+  document.getElementById('processBox').style.display = '';
+}
+</script>
+</body>
+</html>

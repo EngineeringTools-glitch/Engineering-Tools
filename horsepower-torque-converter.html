@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horsepower & Torque Converter - HP, ft-lbs, Nm, kW Calculator</title>
+<meta name="description" content="Free horsepower and torque converter. Convert between HP, torque (ft-lbs & Nm), RPM, kW, and PS. Includes the HP = Torque × RPM / 5252 formula with unit conversions.">
+<meta property="og:title" content="Horsepower & Torque Converter - HP, ft-lbs, Nm, kW Calculator">
+<meta property="og:description" content="Convert between horsepower, torque, and RPM. Supports ft-lbs, Nm, kW, and PS (metric HP).">
+<meta property="og:type" content="website">
+<style>
+  :root {
+    --bg: #f8f9fa; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+    --accent: #2563eb; --accent-light: #dbeafe; --border: #e5e7eb;
+    --input-bg: #f9fafb; --success: #059669; --warn: #d97706; --section-bg: #f1f5f9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8;
+      --accent: #3b82f6; --accent-light: #1e3a5f; --border: #334155;
+      --input-bg: #0f172a; --success: #34d399; --warn: #fbbf24; --section-bg: #162032;
+    }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  .container { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+  header { text-align:center; margin-bottom:32px; }
+  header h1 { font-size:1.75rem; font-weight:700; margin-bottom:4px; }
+  header p { color:var(--muted); font-size:0.95rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; }
+  .card h2 { font-size:1.1rem; font-weight:600; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:4px; font-weight:500; }
+  select, input[type="number"] { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:0.95rem; font-family:inherit; }
+  .btn { width:100%; padding:12px; background:var(--accent); color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:8px; }
+  .btn:hover { opacity:0.9; }
+  .result-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .result-item { background:var(--section-bg); padding:14px; border-radius:8px; text-align:center; }
+  .result-item .val { font-size:1.3rem; font-weight:700; color:var(--accent); }
+  .result-item .lbl { font-size:0.72rem; color:var(--muted); margin-top:2px; }
+  .seo-content { margin-top:40px; }
+  .seo-content h2 { font-size:1.2rem; font-weight:700; margin:28px 0 10px; }
+  .seo-content h3 { font-size:1rem; font-weight:600; margin:20px 0 8px; }
+  .seo-content p, .seo-content li { font-size:0.9rem; color:var(--muted); line-height:1.7; }
+  .seo-content ul { padding-left:20px; margin:8px 0; }
+  .seo-content table { width:100%; border-collapse:collapse; margin:12px 0; font-size:0.85rem; }
+  .seo-content th, .seo-content td { border:1px solid var(--border); padding:8px 12px; text-align:left; }
+  .seo-content th { background:var(--section-bg); font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:0.78rem; padding:24px 0; }
+  .site-nav{display:flex;align-items:center;gap:10px;padding:12px 0;margin-bottom:8px;border-bottom:1px solid var(--border)}.nav-home{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:600;padding:6px 12px;border-radius:6px;background:var(--section-bg)}.nav-home:hover{background:var(--accent-light);color:var(--accent)}.nav-home.active{background:var(--accent);color:#fff}.nav-dropdown{position:relative}.nav-dropdown-btn{background:var(--section-bg);border:1px solid var(--border);color:var(--text);font-size:.85rem;padding:6px 14px;border-radius:6px;cursor:pointer;font-family:inherit}.nav-dropdown-btn:hover{background:var(--accent-light);color:var(--accent)}.nav-dropdown-btn .arrow{font-size:.7rem;margin-left:4px}.nav-dropdown-menu{display:none;position:absolute;top:100%;left:0;margin-top:6px;background:var(--card);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:260px;z-index:1000;padding:8px 0;max-height:70vh;overflow-y:auto}.nav-dropdown.open .nav-dropdown-menu{display:block}.nav-cat-header{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:10px 16px 4px}.nav-dropdown-menu a{display:block;padding:6px 16px 6px 24px;color:var(--text);text-decoration:none;font-size:.82rem}.nav-dropdown-menu a:hover{background:var(--accent-light);color:var(--accent)}.nav-dropdown-menu a.active{background:var(--accent);color:#fff}
+  .mode-btns { display:flex; gap:8px; margin-bottom:16px; }
+  .mode-btn { flex:1; padding:10px; border:1px solid var(--border); border-radius:8px; background:var(--section-bg); color:var(--text); font-size:0.85rem; font-weight:600; cursor:pointer; text-align:center; }
+  .mode-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+  <script src="nav.js"></script>
+  <header>
+    <h1>Horsepower &amp; Torque Converter</h1>
+    <p>Convert between HP, torque, and RPM with unit conversions.</p>
+  </header>
+
+  <div class="card">
+    <h2>Solve For</h2>
+    <div class="mode-btns">
+      <button class="mode-btn active" onclick="setMode('hp')">Horsepower</button>
+      <button class="mode-btn" onclick="setMode('torque')">Torque</button>
+      <button class="mode-btn" onclick="setMode('rpm')">RPM</button>
+    </div>
+
+    <div class="row" id="torqueRow">
+      <div><label>Torque Value</label><input type="number" id="torqueVal" value="300" step="1"></div>
+      <div><label>Torque Unit</label>
+        <select id="torqueUnit">
+          <option value="ftlb">ft-lbs</option>
+          <option value="nm">Nm</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" id="hpRow">
+      <div><label>Horsepower</label><input type="number" id="hpVal" value="" step="1"></div>
+      <div><label>Power Unit</label>
+        <select id="hpUnit">
+          <option value="hp">HP (Imperial)</option>
+          <option value="kw">kW</option>
+          <option value="ps">PS (Metric HP)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" id="rpmRow">
+      <div><label>RPM</label><input type="number" id="rpmVal" value="5000" step="100"></div>
+      <div></div>
+    </div>
+
+    <button class="btn" onclick="calculate()">Calculate</button>
+
+    <div class="result-grid" id="results" style="display:none;">
+      <div class="result-item"><div class="val" id="resHP">-</div><div class="lbl">Horsepower (HP)</div></div>
+      <div class="result-item"><div class="val" id="resKW">-</div><div class="lbl">Kilowatts (kW)</div></div>
+      <div class="result-item"><div class="val" id="resPS">-</div><div class="lbl">PS (Metric HP)</div></div>
+      <div class="result-item"><div class="val" id="resFtLb">-</div><div class="lbl">Torque (ft-lbs)</div></div>
+      <div class="result-item"><div class="val" id="resNm">-</div><div class="lbl">Torque (Nm)</div></div>
+      <div class="result-item"><div class="val" id="resRPM">-</div><div class="lbl">RPM</div></div>
+    </div>
+  </div>
+
+  <div class="seo-content">
+    <h2>Understanding Horsepower and Torque</h2>
+    <p>Horsepower and torque are the two fundamental measurements of engine performance, but they describe different things. Torque is a rotational force measured in foot-pounds (ft-lbs) or Newton-meters (Nm). It represents the twisting force the engine produces at the crankshaft. Horsepower, on the other hand, is a measure of power — the rate at which work is done. The relationship between them is defined by a simple formula:</p>
+    <p><strong>HP = (Torque in ft-lbs × RPM) / 5252</strong></p>
+
+    <h3>Why Do HP and Torque Cross at 5252 RPM?</h3>
+    <p>On every dyno chart, horsepower and torque curves cross at exactly 5252 RPM. This is not a coincidence — it is a mathematical certainty built into the formula. The constant 5252 comes from unit conversion: one horsepower equals 33,000 foot-pounds of work per minute, and 33,000 divided by 2π equals 5252.11. When torque in ft-lbs equals horsepower numerically, RPM must equal 5252. Below this RPM, torque is always numerically greater than horsepower. Above it, horsepower is always numerically greater.</p>
+
+    <h3>Power Unit Conversions</h3>
+    <table>
+      <tr><th>Unit</th><th>Relative to 1 HP</th><th>Common Use</th></tr>
+      <tr><td>Horsepower (HP)</td><td>1.000</td><td>US, UK, automotive</td></tr>
+      <tr><td>Kilowatt (kW)</td><td>0.7457</td><td>International, EV specs</td></tr>
+      <tr><td>PS (Pferdestärke)</td><td>1.0139</td><td>Europe, Japan (JIS)</td></tr>
+    </table>
+    <p>One imperial horsepower equals 745.7 watts (0.7457 kW). The metric horsepower (PS) is slightly smaller — 1 HP equals approximately 1.014 PS. When reading European car specs listed in PS, multiply by 0.9863 to get imperial HP.</p>
+
+    <h3>Torque Unit Conversions</h3>
+    <p>The two most common torque units are foot-pounds (ft-lbs), used primarily in the United States, and Newton-meters (Nm), used internationally. The conversion factor is 1 ft-lb = 1.3558 Nm. When working on European or Japanese engines, you will frequently need to convert between these units, especially for bolt torque specifications and engine output ratings.</p>
+
+    <h3>Reading a Dyno Chart</h3>
+    <p>A dynamometer (dyno) measures torque at the wheels or crankshaft across the RPM range. Horsepower is then calculated from the measured torque using the formula above. Peak torque occurs at the RPM where volumetric efficiency and combustion pressure are highest, typically in the mid-range. Peak horsepower occurs at a higher RPM because the engine is doing more work per unit of time, even though each individual power stroke produces slightly less torque. The area under the torque curve determines how the engine feels in real-world driving — a broad, flat torque curve provides strong acceleration across a wide RPM range, while a peaky torque curve requires the driver to keep the engine in a narrow band.</p>
+
+    <h3>kW vs HP — Which Should You Use?</h3>
+    <p>Kilowatts are the SI unit of power and are increasingly used worldwide, especially for electric vehicles. The EV industry has largely standardized on kW for motor output since electric motors do not have an RPM-dependent torque relationship like combustion engines. If you are comparing an EV to a gasoline vehicle, converting both to kW provides the most apples-to-apples comparison. For traditional automotive contexts in the US, horsepower remains the standard.</p>
+  </div>
+
+  <footer>Free tools for the engineering community</footer>
+</div>
+
+<script>
+let mode = 'hp';
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i) => {
+    b.classList.toggle('active', (i===0&&m==='hp')||(i===1&&m==='torque')||(i===2&&m==='rpm'));
+  });
+  document.getElementById('hpRow').style.display = m==='hp' ? 'none' : 'grid';
+  document.getElementById('torqueRow').style.display = m==='torque' ? 'none' : 'grid';
+  document.getElementById('rpmRow').style.display = m==='rpm' ? 'none' : 'grid';
+}
+
+function calculate() {
+  let torqueFtLb, hp, rpm;
+
+  if (mode === 'hp') {
+    let tVal = parseFloat(document.getElementById('torqueVal').value);
+    let tUnit = document.getElementById('torqueUnit').value;
+    rpm = parseFloat(document.getElementById('rpmVal').value);
+    torqueFtLb = tUnit === 'nm' ? tVal / 1.3558 : tVal;
+    hp = (torqueFtLb * rpm) / 5252;
+  } else if (mode === 'torque') {
+    let pVal = parseFloat(document.getElementById('hpVal').value);
+    let pUnit = document.getElementById('hpUnit').value;
+    rpm = parseFloat(document.getElementById('rpmVal').value);
+    hp = pUnit === 'kw' ? pVal / 0.7457 : pUnit === 'ps' ? pVal * 0.9863 : pVal;
+    torqueFtLb = (hp * 5252) / rpm;
+  } else {
+    let tVal = parseFloat(document.getElementById('torqueVal').value);
+    let tUnit = document.getElementById('torqueUnit').value;
+    let pVal = parseFloat(document.getElementById('hpVal').value);
+    let pUnit = document.getElementById('hpUnit').value;
+    torqueFtLb = tUnit === 'nm' ? tVal / 1.3558 : tVal;
+    hp = pUnit === 'kw' ? pVal / 0.7457 : pUnit === 'ps' ? pVal * 0.9863 : pVal;
+    rpm = (hp * 5252) / torqueFtLb;
+  }
+
+  let kw = hp * 0.7457;
+  let ps = hp * 1.0139;
+  let nm = torqueFtLb * 1.3558;
+
+  document.getElementById('resHP').textContent = hp.toFixed(1);
+  document.getElementById('resKW').textContent = kw.toFixed(1);
+  document.getElementById('resPS').textContent = ps.toFixed(1);
+  document.getElementById('resFtLb').textContent = torqueFtLb.toFixed(1);
+  document.getElementById('resNm').textContent = nm.toFixed(1);
+  document.getElementById('resRPM').textContent = Math.round(rpm).toLocaleString();
+  document.getElementById('results').style.display = 'grid';
+}
+
+setMode('hp');
+</script>
+</body>
+</html>
